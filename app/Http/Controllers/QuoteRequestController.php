@@ -7,6 +7,7 @@ use App\Mail\ConfirmMarketingSubscription;
 use App\Mail\LeadConfirmation;
 use App\Mail\NewLeadReceived;
 use App\Models\Lead;
+use App\Models\Package;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Support\MarketingConsent;
@@ -16,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 /**
@@ -29,9 +31,12 @@ class QuoteRequestController extends Controller
         $service = $request->filled('service')
             ? Service::published()->where('slug', $request->string('service'))->first()
             : null;
+        $requestedPackage = $request->query('package');
 
         return view('pages.public.quote', [
             'service' => $service,
+            'packages' => Package::published()->ordered()->get(),
+            'selectedPackageSlug' => is_string($requestedPackage) ? $requestedPackage : '',
             'services' => Service::published()->ordered()->with('category')->get()->groupBy(fn (Service $s) => $s->category->name),
             'goals' => ServiceGoal::cases(),
         ]);
@@ -46,6 +51,7 @@ class QuoteRequestController extends Controller
             'organisation_name' => ['nullable', 'string', 'max:255'],
             'organisation_status' => ['nullable', 'in:not-registered,registered,unsure'],
             'service_id' => ['nullable', 'exists:services,id'],
+            'package_slug' => ['nullable', 'string', 'max:255'],
             'goal' => ['nullable', Rule::enum(ServiceGoal::class)],
             'message' => ['nullable', 'string', 'max:2000'],
             'preferred_channel' => ['required', 'in:whatsapp,email,phone'],
@@ -59,9 +65,28 @@ class QuoteRequestController extends Controller
         ]);
 
         [$lead, $subscription] = DB::transaction(function () use ($request, $validated, $marketingConsent): array {
+            $package = null;
+
+            if (isset($validated['package_slug'])) {
+                $package = Package::published()->where('slug', $validated['package_slug'])->first();
+
+                if (! $package) {
+                    throw ValidationException::withMessages([
+                        'package_slug' => __('This package is no longer available. Please choose another package or leave this blank.'),
+                    ]);
+                }
+            }
+
             $lead = Lead::create([
                 'user_id' => Auth::id(),
                 'service_id' => $validated['service_id'] ?? null,
+                'package_snapshot' => $package ? [
+                    'slug' => $package->slug,
+                    'name' => $package->name,
+                    'pricing_lines' => $package->pricing_lines,
+                    'first_year_cents' => $package->pricing_lines ? $package->firstYearCents() : null,
+                    'renewal_cents' => $package->pricing_lines ? $package->renewalCents() : null,
+                ] : null,
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'phone' => $validated['phone'] ?? null,

@@ -16,6 +16,8 @@
                     <h2 class="text-h3 font-semibold tracking-tight">{{ $package->name }}</h2>
                     <p class="card-body mt-2 flex-1">{{ $package->summary }}</p>
 
+                    <x-public.package-pricing :package="$package" />
+
                     @if (filled($package->includes))
                         <ul class="mt-4 flex flex-col gap-2">
                             @foreach ($package->includes as $item)
@@ -27,7 +29,7 @@
                         </ul>
                     @endif
 
-                    <x-ui.button variant="secondary" href="{{ route('quote.create') }}" class="btn-block mt-5">
+                    <x-ui.button variant="secondary" :href="route('quote.create', ['package' => $package->slug])" class="btn-block mt-5">
                         {{ __('Request a Package Quotation') }}
                     </x-ui.button>
                 </x-ui.card>

@@ -56,6 +56,20 @@
                             @endif
                         </dd>
                     </div>
+                    @if ($snapshot = $lead->package_snapshot)
+                        <div>
+                            <dt class="card-meta">{{ __('Requested package') }}</dt>
+                            <dd class="text-ink">{{ $snapshot['name'] }}</dd>
+                            @if ($snapshot['first_year_cents'] !== null)
+                                <dd class="card-meta">
+                                    {{ __('Advertised prices were :first for year one and :renewal for annual renewal.', [
+                                        'first' => \App\Models\Package::formatUsd($snapshot['first_year_cents']),
+                                        'renewal' => \App\Models\Package::formatUsd($snapshot['renewal_cents']),
+                                    ]) }}
+                                </dd>
+                            @endif
+                        </div>
+                    @endif
                     <div>
                         <dt class="card-meta">{{ __('Goal') }}</dt>
                         <dd class="text-ink">{{ $lead->goal ? Str::headline($lead->goal) : '—' }}</dd>

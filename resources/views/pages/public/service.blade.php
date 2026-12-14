@@ -155,6 +155,17 @@
 
             {{-- ── Sidebar ─────────────────────────────────────── --}}
             <aside class="flex flex-col gap-4 lg:sticky lg:top-24 lg:self-start">
+                @if ($flagshipPackage)
+                    <x-ui.card>
+                        <h2 class="card-title">{{ $flagshipPackage->name }}</h2>
+                        <p class="card-body mt-2">{{ $flagshipPackage->summary }}</p>
+                        <x-public.package-pricing :package="$flagshipPackage" />
+                        <x-ui.button variant="secondary" :href="route('quote.create', ['package' => $flagshipPackage->slug, 'service' => $service->slug])" class="btn-block mt-4">
+                            {{ __('Request this package') }}
+                        </x-ui.button>
+                    </x-ui.card>
+                @endif
+
                 <x-ui.card class="elev-md">
                     <p class="card-kicker text-teal">{{ __('Next step') }}</p>
                     <h2 class="card-title mt-2">{{ __('Request a written quotation') }}</h2>

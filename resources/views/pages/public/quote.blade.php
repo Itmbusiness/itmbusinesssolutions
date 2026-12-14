@@ -31,6 +31,19 @@
                 <h2 class="text-h3 font-semibold tracking-tight">{{ __('What do you need?') }}</h2>
 
                 <div class="mt-5 flex flex-col gap-6">
+                    @if ($packages->isNotEmpty() || $errors->has('package_slug'))
+                        <x-ui.field :label="__('Package')" for="package_slug" :error="$errors->first('package_slug')">
+                            <x-ui.select id="package_slug" name="package_slug">
+                                <option value="">{{ __('No package selected') }}</option>
+                                @foreach ($packages as $option)
+                                    <option value="{{ $option->slug }}" @selected(old('package_slug', $selectedPackageSlug) === $option->slug)>
+                                        {{ $option->name }}
+                                    </option>
+                                @endforeach
+                            </x-ui.select>
+                        </x-ui.field>
+                    @endif
+
                     <x-ui.field :label="__('Service')" for="service_id" :error="$errors->first('service_id')"
                         hint="{{ __('Not sure? Leave this blank and describe your goal below.') }}">
                         <x-ui.select id="service_id" name="service_id">

@@ -6,6 +6,7 @@ use App\Enums\LeadStatus;
 use App\Mail\LeadConfirmation;
 use App\Mail\NewLeadReceived;
 use App\Models\Lead;
+use App\Models\Package;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Models\Setting;
@@ -67,6 +68,54 @@ class QuoteRequestTest extends TestCase
             ->assertSee('PRAZ Registration Support');
     }
 
+    public function test_the_flagship_link_preselects_the_package_and_the_enquiry_keeps_the_advertised_prices(): void
+    {
+        $package = Package::where('slug', Package::FLAGSHIP_SLUG)->sole();
+        $quoteUrl = route('quote.create', ['package' => $package->slug]);
+
+        $this->get($quoteUrl)
+            ->assertOk()
+            ->assertSee('value="'.$package->slug.'" selected', false);
+
+        $this->from($quoteUrl)->post(route('quote.store'), $this->validPayload([
+            'email' => 'invalid',
+            'package_slug' => $package->slug,
+        ]))->assertRedirect($quoteUrl)->assertSessionHasErrors('email');
+
+        $this->get(route('quote.create'))
+            ->assertOk()
+            ->assertSee('value="'.$package->slug.'" selected', false);
+
+        $this->post(route('quote.store'), $this->validPayload([
+            'package_slug' => $package->slug,
+            'package_snapshot' => ['first_year_cents' => 1],
+        ]))->assertRedirect(route('quote.received'));
+
+        $package->update(['pricing_lines' => null]);
+
+        $snapshot = Lead::sole()->package_snapshot;
+        $this->assertSame($package->slug, $snapshot['slug']);
+        $this->assertSame($package->name, $snapshot['name']);
+        $this->assertSame(145000, $snapshot['first_year_cents']);
+        $this->assertSame(126000, $snapshot['renewal_cents']);
+        $this->assertSame(15000, $snapshot['pricing_lines'][0]['amount_cents']);
+    }
+
+    public function test_an_unpublished_package_cannot_be_requested(): void
+    {
+        $package = Package::where('slug', Package::FLAGSHIP_SLUG)->sole();
+        $package->update(['is_published' => false]);
+
+        $this->get(route('quote.create', ['package' => $package->slug]))
+            ->assertOk()
+            ->assertDontSee($package->name);
+
+        $this->post(route('quote.store'), $this->validPayload(['package_slug' => $package->slug]))
+            ->assertSessionHasErrors('package_slug');
+
+        $this->assertSame(0, Lead::count());
+    }
+
     public function test_a_guest_can_submit_a_request_without_an_account(): void
     {
         $service = $this->service();
@@ -79,6 +128,7 @@ class QuoteRequestTest extends TestCase
         $this->assertSame('Tendai Moyo', $lead->name);
         $this->assertSame($service->id, $lead->service_id);
         $this->assertNull($lead->user_id);
+        $this->assertNull($lead->package_snapshot);
         $this->assertSame(LeadStatus::New, $lead->status);
         $this->assertNotNull($lead->consent_at);
     }

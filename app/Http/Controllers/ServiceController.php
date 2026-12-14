@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Package;
 use App\Models\Page;
 use App\Models\Service;
 use App\Models\ServiceCategory;
@@ -41,6 +42,9 @@ class ServiceController extends Controller
 
         return view('pages.public.service', [
             'service' => $service,
+            'flagshipPackage' => $service->slug === 'private-limited-company-registration'
+                ? Package::published()->where('slug', Package::FLAGSHIP_SLUG)->first()
+                : null,
             'schema' => $this->schema($service),
         ]);
     }
