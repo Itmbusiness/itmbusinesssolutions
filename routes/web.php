@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\ClientComplianceController;
+use App\Http\Controllers\ClientQuoteController;
+use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeadController;
@@ -27,6 +30,9 @@ Route::get('services/category/{category}', [ServiceController::class, 'category'
 Route::get('services/{service}', [ServiceController::class, 'show'])->name('services.show');
 
 Route::get('packages', [PageController::class, 'packages'])->name('packages');
+Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
+Route::get('consultations/{slot}', [ConsultationController::class, 'create'])->name('consultations.create');
+Route::post('consultations/{slot}', [ConsultationController::class, 'store'])->middleware('throttle:5,1')->name('consultations.store');
 
 Route::get('articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
@@ -65,6 +71,9 @@ if (! app()->isProduction()) {
 
 Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
+    Route::get('dashboard/compliance/{company}', [ClientComplianceController::class, 'show'])->name('compliance.show');
+    Route::get('dashboard/quotes', [ClientQuoteController::class, 'index'])->name('client-quotes.index');
+    Route::post('dashboard/quotes/{quote}/accept', [ClientQuoteController::class, 'accept'])->name('client-quotes.accept');
 
     Route::get('service-requests', [LeadController::class, 'index'])
         ->name('service-requests.index');

@@ -85,6 +85,21 @@ class FlagshipPackageTest extends TestCase
         $this->assertNull(Package::where('slug', 'ask-for-pricing')->sole()->pricing_lines);
     }
 
+    public function test_registration_only_and_annual_compliance_are_priced_offers(): void
+    {
+        $registration = Package::where('slug', 'pvt-ltd-registration-only')->sole();
+        $maintenance = Package::where('slug', 'existing-pvt-ltd-compliance')->sole();
+        $this->assertSame(15000, $registration->firstYearCents());
+        $this->assertSame(0, $registration->renewalCents());
+        $this->assertSame(126000, $maintenance->firstYearCents());
+        $this->assertSame(126000, $maintenance->renewalCents());
+
+        $this->get(route('packages'))->assertOk()->assertSee('One-time price')
+            ->assertSee('Pvt Ltd Annual Compliance')
+            ->assertSee(route('quote.create', ['package' => $registration->slug]))
+            ->assertSee(route('quote.create', ['package' => $maintenance->slug]));
+    }
+
     public function test_an_admin_cannot_save_an_incomplete_price_line(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin]);

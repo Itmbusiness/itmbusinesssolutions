@@ -1,15 +1,17 @@
 @props(['package'])
 
 @if (filled($package->pricing_lines))
-    <dl class="mt-4 grid grid-cols-2 gap-3">
+    <dl class="mt-4 grid gap-3 {{ $package->renewalCents() > 0 ? 'grid-cols-2' : '' }}">
         <div>
-            <dt class="card-meta">{{ __('Year one') }}</dt>
+            <dt class="card-meta">{{ $package->renewalCents() > 0 ? __('Year one') : __('One-time price') }}</dt>
             <dd class="text-lg font-semibold text-ink">{{ $package->formatUsd($package->firstYearCents()) }}</dd>
         </div>
-        <div>
-            <dt class="card-meta">{{ __('Annual renewal') }}</dt>
-            <dd class="text-lg font-semibold text-ink">{{ $package->formatUsd($package->renewalCents()) }}</dd>
-        </div>
+        @if ($package->renewalCents() > 0)
+            <div>
+                <dt class="card-meta">{{ __('Annual renewal') }}</dt>
+                <dd class="text-lg font-semibold text-ink">{{ $package->formatUsd($package->renewalCents()) }}</dd>
+            </div>
+        @endif
     </dl>
 
     <details class="mt-4">

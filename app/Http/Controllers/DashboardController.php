@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Enums\LeadStatus;
+use App\Models\ConsultationBooking;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
 
@@ -31,6 +32,12 @@ class DashboardController extends Controller
             'openLeadCount' => $user->leads()->open()->count(),
             'awaitingInformationCount' => $user->leads()->where('status', LeadStatus::AwaitingInformation)->count(),
             'leadCount' => $user->leads()->count(),
+            'complianceCompanies' => $user->isClient() && $user->email_verified_at
+                ? $user->clientCompanies()->whereHas('engagement', fn ($query) => $query->where('is_active', true))->orderBy('name')->get()
+                : collect(),
+            'consultations' => $user->isClient()
+                ? ConsultationBooking::where('user_id', $user->id)->with('slot')->latest('id')->take(5)->get()
+                : collect(),
         ]);
     }
 }

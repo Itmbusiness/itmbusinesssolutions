@@ -76,13 +76,14 @@
                 </span>
             </a>
 
-            <nav aria-label="{{ __('Primary') }}" class="hidden min-w-0 flex-1 items-center justify-center gap-7 text-meta lg:flex">
+            <nav aria-label="{{ __('Primary') }}" class="hidden min-w-0 flex-1 items-center justify-center gap-4 text-meta lg:flex xl:gap-7">
                 <a href="{{ route('home') }}" @class(['whitespace-nowrap no-underline hover:no-underline', 'text-teal' => request()->routeIs('home'), 'text-navy hover:text-teal' => ! request()->routeIs('home')])>{{ __('Home') }}</a>
                 <a href="{{ route('page', 'about') }}" class="whitespace-nowrap text-navy no-underline hover:text-teal hover:no-underline">{{ __('About') }}</a>
                 <x-public.services-menu :categories="$chrome->categoriesWithServices()" />
                 <a href="{{ route('articles.index') }}" @class(['whitespace-nowrap no-underline hover:no-underline', 'text-teal' => request()->routeIs('articles.*'), 'text-navy hover:text-teal' => ! request()->routeIs('articles.*')])>{{ __('Resources') }}</a>
                 <a href="{{ route('page', 'requirements') }}" class="whitespace-nowrap text-navy no-underline hover:text-teal hover:no-underline">{{ __('Requirements') }}</a>
                 <a href="{{ route('packages') }}" @class(['whitespace-nowrap no-underline hover:no-underline', 'text-teal' => request()->routeIs('packages'), 'text-navy hover:text-teal' => ! request()->routeIs('packages')])>{{ __('Packages') }}</a>
+                <a href="{{ route('consultations.index') }}" @class(['whitespace-nowrap no-underline hover:no-underline', 'text-teal' => request()->routeIs('consultations.*'), 'text-navy hover:text-teal' => ! request()->routeIs('consultations.*')])>{{ __('Consultations') }}</a>
             </nav>
 
             <div class="ms-auto flex flex-none items-center gap-3 lg:ms-0">

@@ -56,5 +56,8 @@
         </x-ui.card>
     </div>
 
+    <div class="page-shell-wide pb-8">
+        <p class="text-muted">Need advice before choosing? <a href="{{ route('consultations.index') }}">Compare consultation sessions and book a time.</a></p>
+    </div>
     <x-public.cta />
 </x-layouts::public>

@@ -92,6 +92,12 @@ class Lead extends Model
         return $this->hasMany(MarketingConsentEvent::class);
     }
 
+    /** @return HasMany<ClientQuote, $this> */
+    public function clientQuotes(): HasMany
+    {
+        return $this->hasMany(ClientQuote::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function responseRecorder(): BelongsTo
     {
