@@ -1,10 +1,17 @@
-<aside class="public-quote-next" aria-labelledby="quote-next-heading">
-    <div class="p-6">
-        <span class="inline-flex size-12 items-center justify-center rounded-full bg-teal-100 text-teal"><x-ui.icon name="file-text" size="24px" /></span>
-        <h2 id="quote-next-heading" class="mt-5 text-h3">{{ __('What happens next') }}</h2>
-        <ol class="mt-7 flex flex-col gap-7">
+<aside class="public-quote-next overflow-hidden" aria-labelledby="quote-next-heading">
+    <div class="relative z-10 p-7">
+        <span class="inline-flex size-11 items-center justify-center rounded-full border border-teal-300/30 bg-teal-500/15 text-teal-300">
+            <x-ui.icon name="file-text" size="22px" />
+        </span>
+        <h2 id="quote-next-heading" class="mt-5 text-h3 font-semibold text-white">{{ __('What happens next') }}</h2>
+        <ol class="mt-6 flex flex-col gap-5">
             @foreach ([['user', __('A consultant reviews your request')], ['file-text', __('You receive a written quotation')], ['check-circle', __('You approve before payment')]] as [$icon, $label])
-                <li class="flex items-start gap-3"><x-ui.icon :name="$icon" size="24px" class="flex-none text-teal" /><span class="font-semibold">{{ $label }}</span></li>
+                <li class="flex items-start gap-3">
+                    <span class="flex size-8 flex-none items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-teal-300">
+                        <x-ui.icon :name="$icon" size="16px" />
+                    </span>
+                    <span class="pt-1 text-meta font-semibold text-slate-100">{{ $label }}</span>
+                </li>
             @endforeach
         </ol>
     </div>

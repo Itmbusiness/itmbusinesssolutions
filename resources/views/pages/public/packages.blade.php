@@ -17,7 +17,7 @@
             <section aria-labelledby="compare-prices">
                 <h2 id="compare-prices" class="text-h2 font-semibold">{{ __('Choose the support your business needs') }}</h2>
                 <p class="card-body mt-2 max-w-[70ch]">{{ __('Start with the complete launch and compliance package, or choose registration or annual support separately. Each price shows its billing period and scope.') }}</p>
-                <div class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                <div @class(['mt-5 grid gap-4 md:grid-cols-2', 'xl:grid-cols-3' => $priced->count() !== 4])>
                     @foreach ($priced as $package)
                         <x-public.package-card :package="$package" />
                     @endforeach

@@ -8,11 +8,14 @@ use App\Models\InboxConversation;
 use App\Models\Lead;
 use App\Models\User;
 use App\Support\Inbox\SendReply;
+use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Validation\Rule;
 use Illuminate\View\View;
+use RuntimeException;
 use Throwable;
 
 class InboxController extends Controller
@@ -35,7 +38,7 @@ class InboxController extends Controller
                 ->when(in_array($channel, ['website', 'email', 'whatsapp', 'messenger', 'instagram'], true), fn ($query) => $query->where('channel', $channel))
                 ->when(in_array($status, ['open', 'pending', 'closed'], true), fn ($query) => $query->where('status', $status))
                 ->when($request->filled('q'), function ($query) use ($request): void {
-                    $term = '%'.$request->string('q').'%';
+                    $term = Sql::likePattern($request->string('q')->toString());
                     $query->where(fn ($q) => $q->where('contact_name', 'like', $term)
                         ->orWhere('contact_email', 'like', $term)->orWhere('contact_phone', 'like', $term));
                 })
@@ -115,9 +118,19 @@ class InboxController extends Controller
 
             return back()->with('status', 'Reply sent.');
         } catch (Throwable $exception) {
-            $message->update(['status' => 'failed', 'error' => $exception->getMessage()]);
+            Log::error('Inbox reply delivery failed.', [
+                'conversation_id' => $conversation->id,
+                'channel' => $conversation->channel,
+                'exception' => $exception,
+            ]);
 
-            return back()->withErrors(['body' => $exception->getMessage()]);
+            $safeMessage = $exception instanceof RuntimeException
+                ? $exception->getMessage()
+                : 'The reply could not be delivered. Check the server logs and try again.';
+
+            $message->update(['status' => 'failed', 'error' => $safeMessage]);
+
+            return back()->withErrors(['body' => $safeMessage]);
         }
     }
 }

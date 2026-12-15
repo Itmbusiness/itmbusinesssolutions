@@ -165,8 +165,8 @@
                 </div>
             </x-ui.card>
 
-            <div class="flex flex-wrap items-center gap-3">
-                <x-ui.button type="submit" icon="paper-plane-tilt" x-bind:disabled="submitting"><span x-show="!submitting">{{ __('Send Request') }}</span><span x-cloak x-show="submitting">{{ __('Sending...') }}</span></x-ui.button>
+            <div class="flex flex-wrap items-center gap-4">
+                <x-ui.button type="submit" icon="paper-plane-tilt" class="btn-pill px-7" x-bind:disabled="submitting"><span x-show="!submitting">{{ __('Send Request') }}</span><span x-cloak x-show="submitting">{{ __('Sending...') }}</span></x-ui.button>
                 <p class="text-meta text-muted">{{ __('No payment is requested until you approve a written quotation.') }}</p>
             </div>
         </form>

@@ -18,7 +18,7 @@
                     <h2 id="legal-section-{{ $loop->index }}" class="text-h3 text-navy">{{ $block['heading'] }}</h2>
                 @endif
                 <div class="prose-itm {{ $block['heading'] ? 'mt-3' : '' }}">
-                    {!! Str::markdown($block['body'], ['html_input' => 'strip', 'allow_unsafe_links' => false]) !!}
+                    {!! \App\Support\SafeMarkdown::toHtml($block['body']) !!}
                 </div>
             </section>
         @endforeach

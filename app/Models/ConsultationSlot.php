@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 #[Fillable(['consultation_service_id', 'starts_at', 'channel', 'status'])]
 class ConsultationSlot extends Model
 {
-    public const string TIMEZONE = 'Africa/Harare';
+    public const TIMEZONE = 'Africa/Harare';
 
     protected function casts(): array
     {

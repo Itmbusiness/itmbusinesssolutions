@@ -29,14 +29,12 @@ class AdminUserSeeder extends Seeder
             return;
         }
 
-        User::updateOrCreate(
-            ['email' => $email],
-            [
-                'name' => 'Admin',
-                'password' => $password,
-                'role' => UserRole::Admin,
-                'email_verified_at' => now(),
-            ]
-        );
+        $admin = User::firstOrNew(['email' => $email]);
+        $admin->forceFill([
+            'name' => 'Admin',
+            'password' => $password,
+            'role' => UserRole::Admin,
+            'email_verified_at' => now(),
+        ])->save();
     }
 }

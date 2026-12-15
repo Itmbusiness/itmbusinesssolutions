@@ -21,18 +21,23 @@ class CreateNewUser implements CreatesNewUsers
      */
     public function create(array $input): User
     {
-        Validator::make($input, [
+        $validated = Validator::make($input, [
             ...$this->profileRules(),
             'password' => $this->passwordRules(),
             // Administrator is granted deliberately, never self-selected here.
             'role' => ['nullable', Rule::enum(UserRole::class)->only(UserRole::selfSelectable())],
         ])->validate();
 
-        return User::create([
-            'name' => $input['name'],
-            'email' => $input['email'],
-            'password' => $input['password'],
-            'role' => $input['role'] ?? UserRole::Client->value,
+        $user = new User([
+            'name' => $validated['name'],
+            'email' => $validated['email'],
+            'password' => $validated['password'],
         ]);
+        $user->role = isset($validated['role'])
+            ? UserRole::from($validated['role'])
+            : UserRole::Client;
+        $user->save();
+
+        return $user;
     }
 }

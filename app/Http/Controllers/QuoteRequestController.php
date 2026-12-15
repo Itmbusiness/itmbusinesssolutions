@@ -52,7 +52,7 @@ class QuoteRequestController extends Controller
             'phone' => ['nullable', 'string', 'max:50'],
             'organisation_name' => ['nullable', 'string', 'max:255'],
             'organisation_status' => ['nullable', 'in:not-registered,registered,unsure'],
-            'service_id' => ['nullable', 'exists:services,id'],
+            'service_id' => ['nullable', Rule::exists('services', 'id')->where('is_published', true)],
             'package_slug' => ['nullable', 'string', 'max:255'],
             'package_versions' => ['sometimes', 'array'],
             'package_versions.*' => ['required', 'string', 'size:64', 'alpha_num:ascii'],

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Service;
 use App\Models\ServiceCategory;
+use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -17,7 +18,7 @@ class ServiceController extends Controller
     {
         return view('pages.admin.services.index', [
             'services' => Service::query()
-                ->when($request->filled('q'), fn ($query) => $query->where('name', 'like', '%'.$request->string('q').'%'))
+                ->when($request->filled('q'), fn ($query) => $query->where('name', 'like', Sql::likePattern($request->string('q')->toString())))
                 ->with('category')
                 ->ordered()
                 ->paginate(30)
@@ -78,6 +79,8 @@ class ServiceController extends Controller
             'requirements' => ['nullable', 'string'],
             'steps' => ['nullable', 'string'],
             'charges_note' => ['nullable', 'string'],
+            'price' => ['nullable', 'regex:/^\d{1,6}(?:\.\d{1,2})?$/'],
+            'price_unit' => ['nullable', 'string', 'max:80'],
             'processing_note' => ['nullable', 'string'],
             'source_note' => ['nullable', 'string'],
             'seo_title' => ['nullable', 'string', 'max:255'],
@@ -93,6 +96,19 @@ class ServiceController extends Controller
         $validated['is_published'] = $request->boolean('is_published');
         $validated['is_featured'] = $request->boolean('is_featured');
         $validated['position'] = $validated['position'] ?? 0;
+
+        $priceInput = $validated['price'] ?? null;
+        unset($validated['price']);
+        if (filled($priceInput)) {
+            [$dollars, $fraction] = array_pad(explode('.', (string) $priceInput, 2), 2, '');
+            $validated['price_cents'] = (int) $dollars * 100 + (int) str_pad($fraction, 2, '0');
+            $validated['price_is_starting'] = $request->boolean('price_is_starting');
+            $validated['price_unit'] = filled($validated['price_unit'] ?? null) ? trim((string) $validated['price_unit']) : null;
+        } else {
+            $validated['price_cents'] = null;
+            $validated['price_is_starting'] = false;
+            $validated['price_unit'] = null;
+        }
 
         // The list fields are edited as one-per-line textareas.
         foreach (['suited_to', 'includes', 'requirements', 'steps'] as $field) {

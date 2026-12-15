@@ -15,7 +15,9 @@ class MetaInboxWebhookController extends Controller
             return response('Forbidden', 403);
         }
 
-        return response((string) $request->query('hub_challenge'));
+        return response((string) $request->query('hub_challenge'), 200, [
+            'Content-Type' => 'text/plain; charset=utf-8',
+        ]);
     }
 
     public function receive(Request $request, IngestMessage $ingest): Response
@@ -31,7 +33,8 @@ class MetaInboxWebhookController extends Controller
             if (($payload['object'] ?? '') === 'whatsapp_business_account') {
                 foreach ($entry['changes'] ?? [] as $change) {
                     $value = $change['value'] ?? [];
-                    if ((string) ($value['metadata']['phone_number_id'] ?? '') !== (string) config('inbox.meta.whatsapp_phone_id')) {
+                    $expectedPhoneId = (string) config('inbox.meta.whatsapp_phone_id');
+                    if ($expectedPhoneId === '' || (string) ($value['metadata']['phone_number_id'] ?? '') !== $expectedPhoneId) {
                         continue;
                     }
                     foreach ($value['messages'] ?? [] as $message) {
@@ -63,8 +66,8 @@ class MetaInboxWebhookController extends Controller
             if ($channel === null) {
                 continue;
             }
-            $expectedId = $channel === 'messenger' ? config('inbox.meta.facebook_page_id') : config('inbox.meta.instagram_account_id');
-            if ((string) ($entry['id'] ?? '') !== (string) $expectedId) {
+            $expectedId = (string) ($channel === 'messenger' ? config('inbox.meta.facebook_page_id') : config('inbox.meta.instagram_account_id'));
+            if ($expectedId === '' || (string) ($entry['id'] ?? '') !== $expectedId) {
                 continue;
             }
             foreach ($entry['messaging'] ?? [] as $event) {

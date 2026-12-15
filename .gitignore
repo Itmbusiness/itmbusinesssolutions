@@ -4,7 +4,8 @@
 /public/fonts-manifest.dev.json
 /public/hot
 /public/storage
-/public/images/uploads
+/public/images/uploads/*
+!/public/images/uploads/.htaccess
 /storage/*.key
 /storage/pail
 /vendor

@@ -36,6 +36,9 @@
                         <a href="{{ route('services.show', $service) }}" class="card card-lift public-image-card group flex flex-col no-underline hover:no-underline" data-reveal="up">
                             <x-public.media :subject="$category->slug" class="public-card-image" />
                             <h3 class="font-semibold text-navy">{{ $service->name }}</h3>
+                            @if ($service->formattedPrice())
+                                <p class="mt-1 text-meta font-semibold text-teal">{{ $service->formattedPrice() }}</p>
+                            @endif
                             <p class="card-body mt-2 flex-1">{{ Str::limit($service->summary, 110) }}</p>
                             <span class="mt-4 inline-flex items-center gap-2 text-meta font-semibold text-teal">
                                 {{ __('View service') }}

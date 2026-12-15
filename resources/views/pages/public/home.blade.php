@@ -121,6 +121,28 @@
                         <a href="{{ route('services.category', $category) }}" class="absolute inset-0" aria-label="{{ $category->name }}"></a>
                     </article>
                 @endforeach
+
+                @if ($categories->count() % 3 === 1)
+                    <aside class="card public-outcomes-guide flex flex-col justify-between gap-6 p-7 sm:col-span-2 lg:col-span-2" data-reveal="up">
+                        <div>
+                            <p class="eyebrow-rule text-teal">{{ __('Guided recommendation') }}</p>
+                            <h3 class="mt-4 text-h2 font-semibold tracking-tight text-navy">
+                                {{ __('Not sure which registration or compliance route fits?') }}
+                            </h3>
+                            <p class="card-body mt-3 max-w-[52ch]">
+                                {{ __('Tell us what your organisation is planning to do. A consultant reviews your goals, confirms the exact statutory requirements, and sends a clear written quotation before you commit.') }}
+                            </p>
+                        </div>
+                        <div class="flex flex-wrap items-center gap-3">
+                            <x-ui.button href="{{ route('quote.create') }}" icon-trailing="arrow-right">
+                                {{ __('Get a Recommendation') }}
+                            </x-ui.button>
+                            <x-ui.button variant="secondary" href="{{ route('packages') }}">
+                                {{ __('Compare package prices') }}
+                            </x-ui.button>
+                        </div>
+                    </aside>
+                @endif
             </div>
         </div>
     </section>
@@ -142,6 +164,9 @@
                             <x-public.media :subject="$service->slug" class="public-card-image" />
                             <p class="card-kicker text-teal">{{ $service->category->name }}</p>
                             <h3 class="mt-2 font-semibold text-navy">{{ $service->name }}</h3>
+                            @if ($service->formattedPrice())
+                                <p class="mt-1 text-meta font-semibold text-teal">{{ $service->formattedPrice() }}</p>
+                            @endif
                             <p class="card-body mt-2 flex-1">{{ $service->summary }}</p>
                             <span class="mt-4 inline-flex items-center gap-2 text-meta font-semibold text-teal">
                                 {{ __('View service') }}

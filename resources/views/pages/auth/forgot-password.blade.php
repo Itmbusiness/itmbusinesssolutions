@@ -24,13 +24,13 @@
             />
         </x-ui.field>
 
-        <x-ui.button type="submit" class="btn-block" data-test="email-password-reset-link-button">
+        <x-ui.button type="submit" icon="envelope-simple" class="btn-block btn-pill" data-test="email-password-reset-link-button">
             {{ __('Email password reset link') }}
         </x-ui.button>
     </form>
 
     <p class="text-center text-meta text-muted">
         {{ __('Or, return to') }}
-        <a href="{{ route('login') }}" wire:navigate>{{ __('log in') }}</a>
+        <a href="{{ route('login') }}" class="font-semibold text-teal" wire:navigate>{{ __('sign in') }}</a>
     </p>
 </x-layouts::auth>

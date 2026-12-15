@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\MustVerifyEmail;
 /* @end-chisel-email-verification */
 use Flux\Flux;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Session;
 use Livewire\Attributes\Computed;
 use Livewire\Attributes\Title;
@@ -60,6 +61,15 @@ new #[Title('Profile settings')] class extends Component {
             return;
         }
 
+        $throttleKey = 'verification-resend:'.$user->getKey();
+        if (RateLimiter::tooManyAttempts($throttleKey, 3)) {
+            $seconds = RateLimiter::availableIn($throttleKey);
+            $this->addError('email', __('Too many verification requests. Please try again in :seconds seconds.', ['seconds' => $seconds]));
+
+            return;
+        }
+
+        RateLimiter::hit($throttleKey, 60);
         $user->sendEmailVerificationNotification();
 
         Session::flash('status', 'verification-link-sent');

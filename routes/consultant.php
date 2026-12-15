@@ -3,6 +3,7 @@
 use App\Http\Controllers\Consultant\CustomerController;
 use App\Http\Controllers\Consultant\CustomerNoteController;
 use App\Http\Controllers\Consultant\TaskController;
+use App\Http\Middleware\PreventPrivateCaching;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -13,7 +14,7 @@ use Illuminate\Support\Facades\Route;
 | a channel into ITM's clients. Guarded by auth + the consultant role.
 */
 
-Route::middleware(['auth', 'verified', 'consultant'])
+Route::middleware(['auth', 'verified', 'consultant', PreventPrivateCaching::class])
     ->prefix('consultant')
     ->name('consultant.')
     ->group(function () {

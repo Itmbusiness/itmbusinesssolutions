@@ -9,6 +9,7 @@ use App\Models\DocumentTemplate;
 use App\Models\Lead;
 use App\Models\MarketingSubscription;
 use App\Models\User;
+use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -27,7 +28,7 @@ class LeadController extends Controller
                 ->when($status !== '', fn ($query) => $query->where('status', $status))
                 ->when($awaitingResponse, fn ($query) => $query->awaitingResponse())
                 ->when($request->filled('q'), function ($query) use ($request) {
-                    $term = '%'.$request->string('q').'%';
+                    $term = Sql::likePattern($request->string('q')->toString());
                     $query->where(fn ($q) => $q
                         ->where('name', 'like', $term)
                         ->orWhere('email', 'like', $term)

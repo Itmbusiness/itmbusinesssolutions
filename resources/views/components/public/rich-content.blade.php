@@ -45,7 +45,7 @@
                 </ul>
             @else
                 <div class="prose-itm {{ $block['heading'] ? 'mt-3' : '' }}">
-                    {!! Str::markdown($block['body']) !!}
+                    {!! \App\Support\SafeMarkdown::toHtml($block['body']) !!}
                 </div>
             @endif
             </div>

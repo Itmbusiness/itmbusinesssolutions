@@ -83,13 +83,13 @@
             />
         </x-ui.field>
 
-        <x-ui.button type="submit" class="btn-block" data-test="register-user-button">
+        <x-ui.button type="submit" icon="user-plus" class="btn-block btn-pill mt-1" data-test="register-user-button">
             {{ __('Create account') }}
         </x-ui.button>
     </form>
 
     <p class="text-center text-meta text-muted">
         {{ __('Already have an account?') }}
-        <a href="{{ route('login') }}" wire:navigate>{{ __('Log in') }}</a>
+        <a href="{{ route('login') }}" class="font-semibold text-teal" wire:navigate>{{ __('Sign in') }}</a>
     </p>
 </x-layouts::auth>

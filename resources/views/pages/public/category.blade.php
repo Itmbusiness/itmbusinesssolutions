@@ -21,7 +21,12 @@
                         <a href="{{ route('services.show', $service) }}" class="card card-lift public-service-row group no-underline hover:no-underline" data-reveal="up">
                             <x-public.media :subject="$service->slug" class="public-service-row-image" />
                             <div class="flex items-start justify-between gap-4">
-                                <h3 class="text-h3 font-semibold text-navy">{{ $service->name }}</h3>
+                                <div>
+                                    <h3 class="text-h3 font-semibold text-navy">{{ $service->name }}</h3>
+                                    @if ($service->formattedPrice())
+                                        <p class="mt-1 text-meta font-semibold text-teal">{{ $service->formattedPrice() }}</p>
+                                    @endif
+                                </div>
                                 <x-ui.icon name="arrow-right" size="18px" class="mt-1 flex-none text-teal transition-transform duration-300 group-hover:translate-x-1" />
                             </div>
                             <p class="card-body mt-2">{{ $service->summary }}</p>
@@ -36,7 +41,7 @@
                 @if ($category->body)
                     <section class="mt-12">
                         <h2 class="text-h3 font-semibold tracking-tight">{{ __('How the quotation process works') }}</h2>
-                        <div class="prose-itm mt-4">{!! Str::markdown($category->body) !!}</div>
+                        <div class="prose-itm mt-4">{!! \App\Support\SafeMarkdown::toHtml($category->body) !!}</div>
                     </section>
                 @endif
             </div>

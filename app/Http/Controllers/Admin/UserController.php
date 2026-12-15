@@ -5,9 +5,12 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class UserController extends Controller
@@ -17,7 +20,7 @@ class UserController extends Controller
         return view('pages.admin.users', [
             'users' => User::query()
                 ->when($request->filled('q'), function ($query) use ($request) {
-                    $term = '%'.$request->string('q').'%';
+                    $term = Sql::likePattern($request->string('q')->toString());
                     $query->where(fn ($q) => $q->where('name', 'like', $term)->orWhere('email', 'like', $term));
                 })
                 ->withCount('leads')
@@ -34,16 +37,30 @@ class UserController extends Controller
             'role' => ['required', Rule::enum(UserRole::class)],
         ]);
 
-        // Never let the last administrator demote themselves out of the admin.
-        if ($user->isAdmin() && $validated['role'] !== UserRole::Admin->value) {
-            $remaining = User::where('role', UserRole::Admin)->whereKeyNot($user->getKey())->count();
+        $nextRole = UserRole::from($validated['role']);
 
-            if ($remaining === 0) {
-                return back()->withErrors(['role' => 'There must be at least one administrator.']);
+        DB::transaction(function () use ($user, $nextRole): void {
+            $record = User::whereKey($user->id)->lockForUpdate()->firstOrFail();
+
+            // Never let the last administrator demote themselves out of the admin.
+            if ($record->isAdmin() && $nextRole !== UserRole::Admin) {
+                $remaining = User::where('role', UserRole::Admin)
+                    ->whereKeyNot($record->getKey())
+                    ->lockForUpdate()
+                    ->count();
+
+                if ($remaining === 0) {
+                    throw ValidationException::withMessages([
+                        'role' => 'There must be at least one administrator.',
+                    ]);
+                }
             }
-        }
 
-        $user->update($validated);
+            $record->role = $nextRole;
+            $record->save();
+        }, 3);
+
+        $user->refresh();
 
         return back()->with('status', "{$user->name} is now a {$user->role->label()}.");
     }

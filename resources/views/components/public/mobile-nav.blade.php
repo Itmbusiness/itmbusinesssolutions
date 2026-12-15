@@ -1,32 +1,35 @@
 @props([
     'categories',
+    'part' => 'both',
 ])
 
 {{--
-    Below `lg:` the primary nav and the "Services" mega menu are both
-    hidden — this is the only way to reach them on a phone, so the drawer
-    carries the full nav, every service category, and the auth actions the
-    desktop header spreads across two areas. It renders its own top bar
-    rather than trying to sit under the real header, so its offset never
-    depends on measuring the sticky header's height.
+    Below `xl:` the primary nav and the "Services" mega menu are both
+    hidden — this is the only way to reach them on phones and tablets. The
+    trigger sits inside `<header>`, while the fixed drawer panel renders
+    outside `</header>` so the sticky header's `backdrop-filter` never clips
+    the full-viewport `position: fixed` drawer.
 --}}
+@if ($part === 'both' || $part === 'trigger')
 <button
     type="button"
     data-menu-trigger
     aria-controls="mobile-nav-panel"
     aria-expanded="false"
-    class="flex size-10 flex-none items-center justify-center rounded-control text-navy lg:hidden"
+    class="flex size-10 flex-none items-center justify-center rounded-control text-navy xl:hidden"
 >
     <span class="sr-only">{{ __('Open menu') }}</span>
     <x-ui.icon name="list" size="22px" />
 </button>
+@endif
 
+@if ($part === 'both' || $part === 'panel')
 <div
     id="mobile-nav-panel"
     data-menu-panel
     data-lock-scroll
     hidden
-    class="fixed inset-0 z-60 overflow-y-auto bg-white lg:hidden"
+    class="fixed inset-0 z-60 overflow-y-auto bg-white xl:hidden"
 >
     <div class="flex items-center justify-between border-b border-line px-4 py-3.5">
         <a href="{{ route('home') }}" class="flex items-center gap-3 no-underline hover:no-underline">
@@ -98,3 +101,4 @@
         </x-ui.button>
     </nav>
 </div>
+@endif

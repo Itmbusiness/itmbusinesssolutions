@@ -118,13 +118,13 @@
                         </thead>
                         <tbody>
                             @foreach ([
-                                [__('Professional fee'), __('Quoted after assessment'), __('Work performed by ITM Business Solutions')],
+                                [__('Professional fee'), $service->formattedPrice() ?? __('Quoted after assessment'), __('Work performed by ITM Business Solutions')],
                                 [__('Statutory / authority fee'), __('Confirmed at quotation'), __('Paid to or for the responsible authority')],
                                 [__('Optional costs'), __('If selected'), __('Courier, certified copies, expedited handling')],
                             ] as [$type, $amount, $note])
                                 <tr>
                                     <th scope="row" class="font-normal">{{ $type }}</th>
-                                    <td class="text-muted">{{ $amount }}</td>
+                                    <td @class(['font-semibold text-navy' => $loop->first && $service->formattedPrice(), 'text-muted' => ! ($loop->first && $service->formattedPrice())])>{{ $amount }}</td>
                                     <td class="text-muted">{{ $note }}</td>
                                 </tr>
                             @endforeach

@@ -67,6 +67,26 @@
                 </x-ui.card>
 
                 <x-ui.card>
+                    <h2 class="card-title">{{ __('Pricing (USD)') }}</h2>
+                    <p class="card-body mt-1">{{ __('Leave blank to show "Quoted after assessment" on the public service page.') }}</p>
+                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                        <x-ui.field :label="__('Professional fee (USD)')" for="price" :error="$errors->first('price')">
+                            <x-ui.input id="price" name="price" type="number" min="0" max="999999" step="0.01"
+                                :value="old('price', $service->price_cents !== null ? number_format($service->price_cents / 100, 2, '.', '') : '')" />
+                        </x-ui.field>
+                        <x-ui.field :label="__('Unit / scope basis')" for="price_unit" :error="$errors->first('price_unit')"
+                            hint="{{ __('Optional, e.g. per return, per category, up to 8 pages.') }}">
+                            <x-ui.input id="price_unit" name="price_unit" :value="old('price_unit', $service->price_unit)" />
+                        </x-ui.field>
+                    </div>
+                    <div class="mt-4">
+                        <x-ui.choice type="checkbox" name="price_is_starting" value="1" :checked="(bool) old('price_is_starting', $service->price_is_starting)">
+                            {{ __('Starting price ("From …")') }}
+                        </x-ui.choice>
+                    </div>
+                </x-ui.card>
+
+                <x-ui.card>
                     <h2 class="card-title">{{ __('Notes') }}</h2>
                     <div class="mt-4 flex flex-col gap-5">
                         <x-ui.field :label="__('Processing note')" for="processing_note">
@@ -147,7 +167,8 @@
 
     @if ($editing)
         <form method="POST" action="{{ route('admin.services.destroy', $service) }}" class="mt-4"
-            onsubmit="return confirm('{{ __('Delete this service permanently?') }}')">
+            data-confirm="{{ __('Delete this service permanently?') }}"
+            onsubmit="return confirm(this.dataset.confirm)">
             @csrf
             @method('DELETE')
             <x-ui.button type="submit" variant="quiet">{{ __('Delete service') }}</x-ui.button>

@@ -26,9 +26,9 @@ class PageController extends Controller
             'title' => ['required', 'string', 'max:255'],
             'seo_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
-            'body' => ['nullable', 'string'],
+            'body' => ['nullable', 'string', 'max:50000'],
             'cta_label' => ['nullable', 'string', 'max:255', 'required_with:cta_url'],
-            'cta_url' => ['nullable', 'string', 'max:2048', 'required_with:cta_label'],
+            'cta_url' => ['nullable', 'string', 'max:2048', 'required_with:cta_label', 'regex:~^(?:/(?!/)|https?://)~i'],
         ]);
 
         $validated['is_published'] = $request->boolean('is_published');

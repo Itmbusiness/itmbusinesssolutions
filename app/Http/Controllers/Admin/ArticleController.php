@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Article;
 use App\Models\ServiceCategory;
+use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
@@ -17,7 +18,7 @@ class ArticleController extends Controller
     {
         return view('pages.admin.articles.index', [
             'articles' => Article::query()
-                ->when($request->filled('q'), fn ($query) => $query->where('title', 'like', '%'.$request->string('q').'%'))
+                ->when($request->filled('q'), fn ($query) => $query->where('title', 'like', Sql::likePattern($request->string('q')->toString())))
                 ->with('category')
                 ->orderBy('position')
                 ->paginate(30)
@@ -72,9 +73,9 @@ class ArticleController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9-]+$/', Rule::unique('articles', 'slug')->ignore($article)],
             'service_category_id' => ['nullable', 'exists:service_categories,id'],
             'excerpt' => ['nullable', 'string', 'max:500'],
-            'body' => ['nullable', 'string'],
+            'body' => ['nullable', 'string', 'max:50000'],
             'cta_label' => ['nullable', 'string', 'max:255', 'required_with:cta_url'],
-            'cta_url' => ['nullable', 'string', 'max:2048', 'required_with:cta_label'],
+            'cta_url' => ['nullable', 'string', 'max:2048', 'required_with:cta_label', 'regex:~^(?:/(?!/)|https?://)~i'],
             'seo_title' => ['nullable', 'string', 'max:255'],
             'meta_description' => ['nullable', 'string', 'max:500'],
             'primary_keyword' => ['nullable', 'string', 'max:255'],

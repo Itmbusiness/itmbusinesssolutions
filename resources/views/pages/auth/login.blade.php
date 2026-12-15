@@ -1,7 +1,7 @@
-<x-layouts::auth :title="__('Log in')">
+<x-layouts::auth :title="__('Sign in')">
     <x-auth-header
-        :title="__('Log in to your account')"
-        :description="__('Enter your email and password below to log in')"
+        :title="__('Sign in')"
+        :description="__('Access your workspace, quotations and compliance tracker.')"
     />
 
     <!-- Session Status -->
@@ -11,7 +11,7 @@
     <x-passkey-verify />
     {{-- @end-chisel-passkeys --}}
 
-    <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-5">
+    <form method="POST" action="{{ route('login.store') }}" class="flex flex-col gap-4">
         @csrf
 
         <x-ui.field
@@ -46,31 +46,32 @@
                 :aria-describedby="$errors->has('password') ? 'password-error' : null"
                 required
                 autocomplete="current-password"
+                :placeholder="__('Enter your password')"
             />
         </x-ui.field>
 
-        @if (Route::has('password.request'))
-            <a class="-mt-2 text-meta" href="{{ route('password.request') }}" wire:navigate>
-                {{ __('Forgot your password?') }}
-            </a>
-        @endif
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+            <label class="inline-flex cursor-pointer items-center gap-2 text-meta text-muted">
+                <input type="checkbox" name="remember" value="1" @checked((bool) old('remember')) class="size-4 rounded border-line accent-teal">
+                <span>{{ __('Remember me') }}</span>
+            </label>
 
-        {{-- The choice tile sizes to its content rather than spanning the form. --}}
-        <div class="flex">
-            <x-ui.choice type="checkbox" name="remember" value="1" :checked="(bool) old('remember')">
-                {{ __('Remember me') }}
-            </x-ui.choice>
+            @if (Route::has('password.request'))
+                <a class="text-meta font-semibold text-teal no-underline hover:underline" href="{{ route('password.request') }}" wire:navigate>
+                    {{ __('Forgot password?') }}
+                </a>
+            @endif
         </div>
 
-        <x-ui.button type="submit" class="btn-block" data-test="login-button">
-            {{ __('Log in') }}
+        <x-ui.button type="submit" icon="sign-in" class="btn-block btn-pill mt-2" data-test="login-button">
+            {{ __('Sign in') }}
         </x-ui.button>
     </form>
 
     {{-- @chisel-registration --}}
     <p class="text-center text-meta text-muted">
-        {{ __('Don\'t have an account?') }}
-        <a href="{{ route('register') }}" wire:navigate>{{ __('Sign up') }}</a>
+        {{ __('New to ITM?') }}
+        <a href="{{ route('register') }}" class="font-semibold text-teal" wire:navigate>{{ __('Create an account') }}</a>
     </p>
     {{-- @end-chisel-registration --}}
 </x-layouts::auth>

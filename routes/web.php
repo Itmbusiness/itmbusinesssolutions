@@ -46,7 +46,7 @@ Route::post('request-a-quotation', [QuoteRequestController::class, 'store'])
 Route::get('request-received', [QuoteRequestController::class, 'received'])->middleware(PreventPrivateCaching::class)->name('quote.received');
 
 Route::get('email-preferences/{token}', [MarketingPreferenceController::class, 'show'])
-    ->whereAlphaNumeric('token')->name('marketing.preferences.show');
+    ->whereAlphaNumeric('token')->middleware('throttle:30,1')->name('marketing.preferences.show');
 Route::post('email-preferences/{token}/confirm', [MarketingPreferenceController::class, 'confirm'])
     ->whereAlphaNumeric('token')->middleware('throttle:10,1')->name('marketing.preferences.confirm');
 Route::post('email-preferences/{token}/unsubscribe', [MarketingPreferenceController::class, 'unsubscribe'])
@@ -85,6 +85,7 @@ Route::middleware(['auth', 'verified', PreventPrivateCaching::class])->group(fun
     Route::get('service-requests/create', [LeadController::class, 'create'])
         ->name('service-requests.create');
     Route::post('service-requests', [LeadController::class, 'store'])
+        ->middleware('throttle:10,1')
         ->name('service-requests.store');
 });
 

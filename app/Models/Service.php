@@ -23,6 +23,9 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property array<int, string>|null $requirements
  * @property array<int, string>|null $steps
  * @property string|null $charges_note
+ * @property int|null $price_cents
+ * @property bool $price_is_starting
+ * @property string|null $price_unit
  * @property string|null $processing_note
  * @property string|null $source_note
  * @property string|null $seo_title
@@ -37,7 +40,8 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  */
 #[Fillable([
     'service_category_id', 'slug', 'name', 'summary', 'intro', 'suited_to', 'includes',
-    'requirements', 'steps', 'charges_note', 'processing_note', 'source_note', 'seo_title',
+    'requirements', 'steps', 'charges_note', 'price_cents', 'price_is_starting', 'price_unit',
+    'processing_note', 'source_note', 'seo_title',
     'meta_description', 'primary_keyword', 'is_featured', 'is_published', 'position',
     'reviewed_on', 'next_review_date', 'reviewer',
 ])]
@@ -50,6 +54,8 @@ class Service extends Model
             'includes' => 'array',
             'requirements' => 'array',
             'steps' => 'array',
+            'price_cents' => 'integer',
+            'price_is_starting' => 'boolean',
             'is_featured' => 'boolean',
             'is_published' => 'boolean',
             'reviewed_on' => 'date',
@@ -107,5 +113,16 @@ class Service extends Model
     public function isStale(): bool
     {
         return $this->next_review_date !== null && $this->next_review_date->isPast();
+    }
+
+    public function formattedPrice(): ?string
+    {
+        if ($this->price_cents === null) {
+            return null;
+        }
+
+        $label = ($this->price_is_starting ? 'From ' : '').Package::formatUsd($this->price_cents);
+
+        return filled($this->price_unit) ? $label.' '.$this->price_unit : $label;
     }
 }

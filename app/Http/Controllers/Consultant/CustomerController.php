@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Consultant;
 use App\Enums\ConsultantCustomerStage;
 use App\Http\Controllers\Controller;
 use App\Models\ConsultantCustomer;
+use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -22,9 +23,12 @@ class CustomerController extends Controller
         $activeStage = $request->string('stage')->toString();
 
         $customers = Auth::user()->consultantCustomers()
-            ->when($request->filled('q'), fn ($query) => $query->where(fn ($query) => $query
-                ->where('name', 'like', '%'.$request->string('q').'%')
-                ->orWhere('email', 'like', '%'.$request->string('q').'%')))
+            ->when($request->filled('q'), function ($query) use ($request): void {
+                $term = Sql::likePattern($request->string('q')->toString());
+                $query->where(fn ($query) => $query
+                    ->where('name', 'like', $term)
+                    ->orWhere('email', 'like', $term));
+            })
             ->when($activeStage !== '', fn ($query) => $query->where('stage', $activeStage))
             ->latest()
             ->paginate(15)

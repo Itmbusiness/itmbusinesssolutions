@@ -44,7 +44,7 @@ class LeadController extends Controller
     {
         $validated = $request->validate([
             'goal' => ['required', Rule::enum(ServiceGoal::class)],
-            'service_id' => ['nullable', 'exists:services,id'],
+            'service_id' => ['nullable', Rule::exists('services', 'id')->where('is_published', true)],
             'message' => ['nullable', 'string', 'max:2000'],
             'preferred_channel' => ['required', 'in:whatsapp,email,phone'],
             'consent' => ['accepted'],

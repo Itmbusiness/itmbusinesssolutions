@@ -10,24 +10,58 @@
     />
 
     <div class="page-shell section-tight">
-        <x-ui.card>
-            <form method="POST" action="{{ route('track.lookup') }}" class="flex flex-col gap-5">
-                @csrf
-
-                <x-ui.field :label="__('Reference')" for="reference" :error="$errors->first('reference')"
-                    hint="{{ __('For example, LEAD-4B7K2M.') }}">
-                    <x-ui.input id="reference" name="reference" :value="old('reference')" :invalid="$errors->has('reference')" required />
-                </x-ui.field>
-
-                <x-ui.field :label="__('Email address')" for="email" :error="$errors->first('email')">
-                    <x-ui.input id="email" name="email" type="email" :value="old('email')" :invalid="$errors->has('email')" required autocomplete="email" />
-                </x-ui.field>
-
-                <div>
-                    <x-ui.button type="submit" icon="magnifying-glass">{{ __('Check progress') }}</x-ui.button>
+        <div class="public-split-form grid overflow-hidden lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)]">
+            <aside class="public-split-showcase relative flex flex-col justify-between p-8 text-white sm:p-10">
+                <div class="auth-orbital-rings" aria-hidden="true"></div>
+                <div class="relative z-10">
+                    <p class="eyebrow-rule text-teal-300">{{ __('Live status check') }}</p>
+                    <h2 class="mt-4 text-h2 font-semibold tracking-tight text-white">
+                        {{ __('Visible progress from request to filing.') }}
+                    </h2>
+                    <p class="mt-3 text-meta leading-relaxed text-slate-300">
+                        {{ __('Both your reference and email address are required so only you can view your enquiry status.') }}
+                    </p>
                 </div>
-            </form>
-        </x-ui.card>
+
+                <ol class="relative z-10 mt-8 flex flex-col gap-4 border-t border-white/12 pt-6 text-meta">
+                    @foreach ([
+                        ['01', __('Received & assigned'), __('A consultant reviews your details and requirements.')],
+                        ['02', __('Written quotation sent'), __('Professional and statutory fees itemized separately.')],
+                        ['03', __('Approved & in progress'), __('Work proceeds after your written approval.')],
+                    ] as [$step, $label, $desc])
+                        <li class="flex items-start gap-3">
+                            <span class="flex size-7 flex-none items-center justify-center rounded-full border border-teal-300/35 bg-teal-500/15 font-mono text-[11px] font-semibold text-teal-300">{{ $step }}</span>
+                            <span>
+                                <span class="block font-semibold text-white">{{ $label }}</span>
+                                <span class="block text-[12px] text-slate-300">{{ $desc }}</span>
+                            </span>
+                        </li>
+                    @endforeach
+                </ol>
+            </aside>
+
+            <div class="public-split-body form-pill-inputs p-8 sm:p-10">
+                <h2 class="text-h3 font-semibold tracking-tight text-navy">{{ __('Look up your reference') }}</h2>
+                <p class="card-body mt-1">{{ __('Find your reference in the confirmation email or WhatsApp message from ITM.') }}</p>
+
+                <form method="POST" action="{{ route('track.lookup') }}" class="mt-6 flex flex-col gap-5">
+                    @csrf
+
+                    <x-ui.field :label="__('Reference')" for="reference" :error="$errors->first('reference')"
+                        hint="{{ __('For example, LEAD-4B7K2M.') }}">
+                        <x-ui.input id="reference" name="reference" :value="old('reference')" :invalid="$errors->has('reference')" placeholder="LEAD-4B7K2M" required />
+                    </x-ui.field>
+
+                    <x-ui.field :label="__('Email address')" for="email" :error="$errors->first('email')">
+                        <x-ui.input id="email" name="email" type="email" :value="old('email')" :invalid="$errors->has('email')" placeholder="email@example.com" required autocomplete="email" />
+                    </x-ui.field>
+
+                    <div class="pt-1">
+                        <x-ui.button type="submit" icon="magnifying-glass" class="btn-block btn-pill">{{ __('Check progress') }}</x-ui.button>
+                    </div>
+                </form>
+            </div>
+        </div>
 
         @if ($searched)
             <div class="mt-8">
