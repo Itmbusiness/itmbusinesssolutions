@@ -152,7 +152,7 @@ class AdminTest extends TestCase
             'is_published' => '1',
         ])->assertRedirect();
 
-        $article = Article::sole();
+        $article = Article::where('slug', 'why-a-tax-clearance-may-be-delayed')->sole();
         $this->assertTrue($article->is_published);
 
         $this->get(route('articles.show', $article))->assertOk()->assertSee('Why a tax clearance may be delayed');
