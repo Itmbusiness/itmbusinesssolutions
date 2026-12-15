@@ -88,13 +88,7 @@ class ComplianceController extends Controller
 
         $advertised = $lead?->package_snapshot;
         if (($advertised['slug'] ?? null) !== $package->slug || ! isset($advertised['first_year_cents'], $advertised['renewal_cents'])) {
-            $advertised = [
-                'slug' => $package->slug,
-                'name' => $package->name,
-                'pricing_lines' => $package->pricing_lines,
-                'first_year_cents' => $package->firstYearCents(),
-                'renewal_cents' => $package->renewalCents(),
-            ];
+            $advertised = $package->offerSnapshot();
         }
 
         $acceptedQuote = $lead?->clientQuotes()->whereNotNull('accepted_at')->first();

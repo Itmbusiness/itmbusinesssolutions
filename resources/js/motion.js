@@ -4,8 +4,7 @@
  * Deliberately dependency-free: reveals ride IntersectionObserver, and the
  * scroll-linked pieces (parallax, progress rail) are pure CSS where the browser
  * supports scroll-driven animations. Nothing here is required for the page to
- * be readable — `resources/css/app.css` only hides a reveal once `html.js` is
- * present, so a script failure leaves the content visible.
+ * be readable. A reveal is only hidden after its observer is installed.
  */
 
 const REDUCED_MOTION = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -66,7 +65,18 @@ function initReveals() {
         { rootMargin: '0px 0px -12% 0px', threshold: 0.1 }
     );
 
-    targets.forEach((el) => observer.observe(el));
+    targets.forEach((el) => {
+        if (el.getBoundingClientRect().top < window.innerHeight) {
+            return;
+        }
+
+        observer.observe(el);
+        el.classList.add('reveal-managed');
+        el.addEventListener('focusin', () => {
+            el.classList.add('is-in');
+            observer.unobserve(el);
+        }, { once: true });
+    });
 }
 
 /** Flip `data-stuck` on the header once the page has scrolled past its height. */

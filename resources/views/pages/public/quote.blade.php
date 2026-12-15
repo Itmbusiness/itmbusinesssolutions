@@ -32,12 +32,24 @@
 
                 <div class="mt-5 flex flex-col gap-6">
                     @if ($packages->isNotEmpty() || $errors->has('package_slug'))
-                        <x-ui.field :label="__('Package')" for="package_slug" :error="$errors->first('package_slug')">
-                            <x-ui.select id="package_slug" name="package_slug">
+                        @foreach ($packages as $option)
+                            <input type="hidden" name="package_versions[{{ $option->slug }}]" value="{{ $option->offerVersion() }}">
+                        @endforeach
+                        <x-ui.field :label="__('Package')" for="package_slug" :error="$errors->first('package_slug')"
+                            hint="{{ __('The price is for the advertised scope. ITM confirms the final total in your written quotation.') }}">
+                            <x-ui.select id="package_slug" name="package_slug"
+                                :aria-describedby="$errors->has('package_slug') ? 'package_slug-error' : 'package_slug-hint'"
+                                :invalid="$errors->has('package_slug')">
                                 <option value="">{{ __('No package selected') }}</option>
                                 @foreach ($packages as $option)
                                     <option value="{{ $option->slug }}" @selected(old('package_slug', $selectedPackageSlug) === $option->slug)>
                                         {{ $option->name }}
+                                        @if ($option->pricing_lines)
+                                            · {{ $option->formatUsd($option->firstYearCents()) }} {{ $option->hasAnnualPricing() ? __('year one') : __('once') }}
+                                            @if ($option->hasAnnualPricing())
+                                                · {{ $option->formatUsd($option->renewalCents()) }} {{ __('annual renewal') }}
+                                            @endif
+                                        @endif
                                     </option>
                                 @endforeach
                             </x-ui.select>

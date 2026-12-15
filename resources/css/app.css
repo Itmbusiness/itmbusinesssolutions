@@ -995,8 +995,8 @@
    Motion.
 
    Two tiers, so nothing depends on JavaScript succeeding:
-     • Reveals are driven by IntersectionObserver, and only ever hide content
-       once `html.js` proves the script ran.
+     • Reveals are driven by IntersectionObserver. Offscreen content opts in
+       after its observer has been installed.
      • Scroll-linked motion (parallax, the progress rail) uses native CSS
        scroll-driven animations where the browser has them — Chrome/Edge/Safari
        today, Firefox behind a flag — and is simply absent elsewhere.
@@ -1006,43 +1006,41 @@
 
 @layer utilities {
     @media (prefers-reduced-motion: no-preference) {
-        .js [data-reveal] {
+        [data-reveal].reveal-managed {
             opacity: 0;
             transition:
                 opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1),
                 transform 0.85s cubic-bezier(0.22, 1, 0.36, 1),
                 filter 0.85s cubic-bezier(0.22, 1, 0.36, 1);
             transition-delay: var(--reveal-delay, 0ms);
-            will-change: opacity, transform;
         }
 
-        .js [data-reveal='up'] {
+        [data-reveal='up'].reveal-managed {
             transform: translateY(28px);
         }
 
-        .js [data-reveal='fade'] {
+        [data-reveal='fade'].reveal-managed {
             filter: blur(6px);
         }
 
-        .js [data-reveal='scale'] {
+        [data-reveal='scale'].reveal-managed {
             transform: scale(0.965);
         }
 
         /* Words of a headline, rising in sequence. */
-        .js [data-reveal='word'] {
+        [data-reveal='word'].reveal-managed {
             transform: translateY(0.7em);
             opacity: 0;
         }
 
-        .js [data-reveal].is-in {
+        [data-reveal].reveal-managed:is(.is-in, :focus-within) {
             opacity: 1;
             transform: none;
             filter: none;
         }
 
-        /* Once revealed, drop the hint so hover transforms stay smooth. */
-        .js [data-reveal].is-in {
-            will-change: auto;
+        [data-reveal].reveal-managed:focus-within {
+            transition: none;
         }
     }
 
