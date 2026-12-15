@@ -2,6 +2,10 @@
 
 ## The short version
 
+On a fresh checkout, run `composer setup` to install the locked PHP dependencies
+and prepare the application. If you previously set `COMPOSER` to the old
+verification manifest, clear it with `Remove-Item Env:COMPOSER` first.
+
 Two terminals:
 
 ```powershell
@@ -34,8 +38,7 @@ credentials in `.env` to send for real.
 
 ## This machine's quirks
 
-Six things had to be worked around to get a first install through. They are
-environmental, not project bugs — but they will bite again on a fresh clone.
+Five Windows environment issues came up during the initial setup.
 
 ### 1. The PHP on PATH needs a `php.ini`
 
@@ -201,28 +204,3 @@ php artisan migrate
 `database/database.sqlite` is still in the repo tree and still gitignored; it is
 simply no longer the database the app uses on this machine. Moving the whole
 project out of OneDrive would remove this and quirks #3 and #4 at once.
-
-### 6. `laravel/boost` does not support Laravel 13
-
-This one is a real project issue, not environmental. `composer.json` requires
-`laravel/boost ^1.0`, whose newest release caps at `illuminate/support ^12.41`.
-**`composer install` cannot resolve against the committed `composer.json`.**
-
-The repo already carries a workaround manifest — `composer.verify.json`, identical
-to `composer.json` minus Boost — and its `composer.verify.lock`. That is what the
-current `vendor/` was installed from:
-
-```powershell
-$env:COMPOSER = "composer.verify.json"
-composer install
-```
-
-Pick one of these to make the normal command work again:
-
-- drop `laravel/boost` from `composer.json` (and the Boost section of `AGENTS.md`), or
-- pin it to a release that supports Laravel 13 once one ships, or
-- keep the split manifest and document it as the intended workflow.
-
-Until then note that `vendor/` was installed with `--no-dev`, so **PHPUnit, Pint and
-PHPStan are not present** and `composer test` / `composer lint` will not run. Install
-dev dependencies once the Boost constraint is resolved.

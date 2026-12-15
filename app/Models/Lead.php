@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/** @property array{slug?: string, first_year_cents?: int|null, renewal_cents?: int|null, ...}|null $package_snapshot */
 #[Fillable([
     'reference', 'user_id', 'service_id', 'name', 'email', 'phone', 'organisation_name',
     'organisation_status', 'goal', 'message', 'preferred_channel', 'urgency', 'source',

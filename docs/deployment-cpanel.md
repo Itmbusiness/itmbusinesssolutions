@@ -109,7 +109,7 @@ Release staging directory: `/home/itmcvepp/itm-release-20261008-153232`.
 
 These files must remain outside all served web roots. They contain sensitive data; do not publish or commit them. The original separate app public directory also remains at `/home/itmcvepp/laravel-itm/public-before-20261008-153232`.
 
-The scripts in `tools/deployment/` record this specific deployment and use fixed confirmed paths. Do not rerun `deploy.sh` unchanged: prepare a fresh release, fresh backups and a reviewed plan for each subsequent deployment. Do not reuse a local lockfile on the server without checking PHP compatibility; this machine's local lock includes PHP 8.4-oriented dependencies while the server runs PHP 8.3.
+The scripts in `tools/deployment/` record this specific deployment and use fixed confirmed paths. Prepare a fresh release, fresh backups and a reviewed plan for each subsequent deployment. Install from the release's committed `composer.lock` using `composer install --no-dev --prefer-dist --optimize-autoloader`, then run `composer check-platform-reqs --no-dev` in the staging directory with the host's PHP binary.
 
 For rollback, first determine whether live data has changed since this backup. Restore only the required code/assets for a code failure, preserve the current `.env` and uploads, account for the public-directory symlink, and rebuild caches. Restoring the database requires explicit approval and a fresh current backup because it could discard new users, enquiries or dashboard edits. Test the restored site before ending maintenance mode.
 

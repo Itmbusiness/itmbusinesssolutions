@@ -75,8 +75,9 @@ class PackageController extends Controller
             preg_split('/\R/', $validated['includes'] ?? '') ?: [],
         )));
 
-        if (array_key_exists('pricing_lines', $validated)) {
-            $lines = collect($validated['pricing_lines'])
+        $pricingLines = $validated['pricing_lines'] ?? null;
+        if (is_array($pricingLines)) {
+            $lines = collect($pricingLines)
                 ->filter(fn (array $line) => filled($line['label'] ?? null))
                 ->map(function (array $line): array {
                     [$dollars, $fraction] = array_pad(explode('.', (string) $line['amount'], 2), 2, '');

@@ -180,8 +180,8 @@ These are non-obvious and were each found the hard way.
     because Avast quarantines Laravel's router script as a false-positive webshell.
 11. The SQLite database lives **outside OneDrive** at `C:\itm-data\database.sqlite`
     (`DB_DATABASE` in `.env`). SQLite writes fail inside a synced folder.
-12. `composer install` needs `$env:COMPOSER = "composer.verify.json"` — the
-    committed `composer.json` cannot resolve (`laravel/boost` vs Laravel 13).
+12. Use `composer install` with the committed `composer.lock`. Dependency updates
+    resolve against the production PHP version set in `composer.json`.
 
 ---
 

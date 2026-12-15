@@ -3,7 +3,7 @@ name: tests
 on:
   push:
     branches:
-      - main
+      - master
   pull_request:
 
 permissions:
@@ -30,6 +30,14 @@ jobs:
         uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7.0.0
         with:
           node-version: '22'
+
+      - name: Verify production dependencies
+        run: |
+          php --version
+          composer validate --no-check-publish
+          composer audit --locked
+          composer install --no-dev --no-interaction --prefer-dist --no-scripts
+          composer check-platform-reqs --no-dev
 
       - name: Setup Application
         run: composer setup
