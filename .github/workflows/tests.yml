@@ -31,8 +31,18 @@ jobs:
         with:
           node-version: '22'
 
+      - name: Verify production dependencies
+        run: |
+          php --version
+          composer validate --no-check-publish
+          composer audit --locked
+          composer install --no-dev --no-interaction --prefer-dist --no-scripts
+          composer check-platform-reqs --no-dev
+
       - name: Setup Application
         run: composer setup
 
       - name: Run CI Checks
-        run: composer ci:check
+        run: |
+          composer ci:check
+          node --test tests/scroll-frames.test.js

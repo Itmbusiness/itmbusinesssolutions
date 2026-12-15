@@ -75,9 +75,8 @@ them into the lead flow.
 
 ## Commands
 
-Local setup on this machine needs four workarounds (PHP not on PATH, Avast TLS
-interception, OneDrive file locks, and a `laravel/boost` conflict with Laravel 13).
-See `docs/running-locally.md` before running any of these.
+See `docs/running-locally.md` for Windows setup. Install PHP dependencies from the
+committed `composer.lock`, which targets the production PHP version.
 
 ```bash
 composer setup
