@@ -12,7 +12,7 @@
                         alt=""
                         class="size-14 rounded-control object-cover"
                     >
-                    <span class="text-h3 text-navy">{{ config('app.name', 'Laravel') }}</span>
+                    <span class="text-h3 text-navy">{{ config('app.name') }}</span>
                     <span class="sr-only">{{ __('Home') }}</span>
                 </a>
 

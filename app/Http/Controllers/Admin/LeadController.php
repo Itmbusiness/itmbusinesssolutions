@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\LeadStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\DocumentTemplate;
 use App\Models\Lead;
 use App\Models\MarketingSubscription;
 use App\Models\User;
@@ -52,6 +53,8 @@ class LeadController extends Controller
                 ? MarketingSubscription::where('email', mb_strtolower(trim($lead->email)))->first()
                 : null,
             'statuses' => LeadStatus::cases(),
+            'documentTemplates' => DocumentTemplate::where('is_active', true)->orderBy('name')->get(),
+            'generatedDocuments' => $lead->generatedDocuments()->latest()->get(),
             'assignees' => User::where('role', UserRole::Admin)->orderBy('name')->get(),
         ]);
     }

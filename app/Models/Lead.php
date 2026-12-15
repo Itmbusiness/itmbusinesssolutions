@@ -105,6 +105,12 @@ class Lead extends Model
         return $this->hasMany(InboxConversation::class);
     }
 
+    /** @return HasMany<GeneratedDocument, $this> */
+    public function generatedDocuments(): HasMany
+    {
+        return $this->hasMany(GeneratedDocument::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function responseRecorder(): BelongsTo
     {

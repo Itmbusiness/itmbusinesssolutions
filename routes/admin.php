@@ -5,6 +5,7 @@ use App\Http\Controllers\Admin\ClientQuoteController;
 use App\Http\Controllers\Admin\ComplianceController;
 use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DashboardController;
+use App\Http\Controllers\Admin\DocumentTemplateController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\LeadController;
@@ -33,6 +34,12 @@ Route::middleware(['auth', 'verified', 'admin'])
 
         Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
         Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
+        Route::get('documents', [DocumentTemplateController::class, 'index'])->name('documents.index');
+        Route::post('documents', [DocumentTemplateController::class, 'store'])->name('documents.store');
+        Route::get('documents/templates/{template}/edit', [DocumentTemplateController::class, 'edit'])->name('documents.edit');
+        Route::put('documents/templates/{template}', [DocumentTemplateController::class, 'update'])->name('documents.update');
+        Route::post('leads/{lead}/documents', [DocumentTemplateController::class, 'generate'])->name('documents.generate');
+        Route::get('documents/generated/{document}', [DocumentTemplateController::class, 'show'])->name('documents.show');
         Route::get('inbox/{conversation}', [InboxController::class, 'show'])->name('inbox.show');
         Route::patch('inbox/{conversation}', [InboxController::class, 'update'])->name('inbox.update');
         Route::post('inbox/{conversation}/notes', [InboxController::class, 'note'])->name('inbox.notes.store');

@@ -48,6 +48,23 @@
                 </x-ui.card>
             @endif
 
+            <x-ui.card>
+                <h2 class="card-title">Documents</h2>
+                <form method="POST" action="{{ route('admin.documents.generate', $lead) }}" class="mt-3 flex flex-wrap items-end gap-2">
+                    @csrf
+                    <x-ui.field label="Template" for="document-template"><x-ui.select id="document-template" name="template_id" required>
+                        <option value="">Choose a template</option>
+                        @foreach ($documentTemplates as $template)<option value="{{ $template->id }}">{{ $template->name }}</option>@endforeach
+                    </x-ui.select></x-ui.field>
+                    <x-ui.button type="submit">Generate draft</x-ui.button>
+                </form>
+                <ul class="mt-4 space-y-2">
+                    @foreach ($generatedDocuments as $document)
+                        <li><a href="{{ route('admin.documents.show', $document) }}" class="text-meta font-semibold text-teal">{{ $document->title }}</a> <span class="card-meta">· {{ $document->created_at->format('j M Y') }}</span></li>
+                    @endforeach
+                </ul>
+            </x-ui.card>
+
             @if ($lead->assignee && ! $lead->assignee->isAdmin())
                 <x-ui.alert variant="attention" :title="__('Review this assignment')">
                     {{ __('This lead is assigned to an account that does not manage ITM Business Solutions leads. Reassign it to an administrator.') }}
