@@ -10,6 +10,7 @@ use App\Models\Lead;
 use App\Models\Package;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Support\Inbox\IngestMessage;
 use App\Support\MarketingConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -43,7 +44,7 @@ class QuoteRequestController extends Controller
         ]);
     }
 
-    public function store(Request $request, MarketingConsent $marketingConsent): RedirectResponse
+    public function store(Request $request, MarketingConsent $marketingConsent, IngestMessage $inbox): RedirectResponse
     {
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -112,6 +113,8 @@ class QuoteRequestController extends Controller
 
             return [$lead, $subscription];
         });
+
+        $inbox->websiteLead($lead);
 
         if ($contactEmail = Setting::get('contact.email')) {
             Mail::to($contactEmail)->send(new NewLeadReceived($lead));

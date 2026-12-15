@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Enums\LeadStatus;
 use App\Mail\LeadConfirmation;
 use App\Mail\NewLeadReceived;
+use App\Models\InboxConversation;
 use App\Models\Lead;
 use App\Models\Package;
 use App\Models\Service;
@@ -96,6 +97,7 @@ class QuoteRequestTest extends TestCase
         $package->update(['pricing_lines' => null]);
 
         $snapshot = Lead::sole()->package_snapshot;
+        $this->assertSame(Lead::sole()->id, InboxConversation::sole()->lead_id);
         $this->assertSame($package->slug, $snapshot['slug']);
         $this->assertSame($package->name, $snapshot['name']);
         $this->assertSame(145000, $snapshot['first_year_cents']);

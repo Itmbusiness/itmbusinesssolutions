@@ -6,6 +6,7 @@ use App\Http\Controllers\Admin\ComplianceController;
 use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
+use App\Http\Controllers\Admin\InboxController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PageController;
@@ -31,6 +32,11 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::get('/', DashboardController::class)->name('dashboard');
 
         Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
+        Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
+        Route::get('inbox/{conversation}', [InboxController::class, 'show'])->name('inbox.show');
+        Route::patch('inbox/{conversation}', [InboxController::class, 'update'])->name('inbox.update');
+        Route::post('inbox/{conversation}/notes', [InboxController::class, 'note'])->name('inbox.notes.store');
+        Route::post('inbox/{conversation}/reply', [InboxController::class, 'reply'])->name('inbox.reply');
         Route::get('leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
         Route::patch('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
         Route::post('leads/{lead}/response', [LeadController::class, 'recordResponse'])->name('leads.response');

@@ -1,0 +1,59 @@
+<?php
+
+namespace App\Support\Inbox;
+
+use App\Mail\InboxReply;
+use App\Models\InboxConversation;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use RuntimeException;
+
+class SendReply
+{
+    public function send(InboxConversation $conversation, string $body): string
+    {
+        if (in_array($conversation->channel, ['email', 'website'], true)) {
+            $address = $conversation->contact_email;
+            if (! $address || ! filter_var($address, FILTER_VALIDATE_EMAIL)) {
+                throw new RuntimeException('A valid contact email is required for this reply.');
+            }
+            Mail::to($address)->send(new InboxReply($body));
+
+            return 'email:'.Str::ulid();
+        }
+
+        if (! $conversation->last_inbound_at || $conversation->last_inbound_at->lt(now()->subHours(24))) {
+            throw new RuntimeException('The platform reply window has expired. Ask the contact to message ITM again.');
+        }
+
+        $meta = config('inbox.meta');
+        [$host, $accountId, $token, $payload] = match ($conversation->channel) {
+            'whatsapp' => [
+                'graph.facebook.com', $meta['whatsapp_phone_id'], $meta['whatsapp_token'],
+                ['messaging_product' => 'whatsapp', 'to' => $conversation->external_key, 'type' => 'text', 'text' => ['body' => $body]],
+            ],
+            'messenger' => [
+                'graph.facebook.com', $meta['facebook_page_id'], $meta['facebook_page_token'],
+                ['recipient' => ['id' => $conversation->external_key], 'messaging_type' => 'RESPONSE', 'message' => ['text' => $body]],
+            ],
+            'instagram' => [
+                'graph.instagram.com', $meta['instagram_account_id'], $meta['instagram_token'],
+                ['recipient' => ['id' => $conversation->external_key], 'message' => ['text' => $body]],
+            ],
+            default => throw new RuntimeException('Unsupported inbox channel.'),
+        };
+
+        if (! $accountId || ! $token) {
+            throw new RuntimeException('This channel is not configured yet.');
+        }
+
+        $url = 'https://'.$host.'/'.$meta['api_version'].'/'.$accountId.'/messages';
+        $response = Http::withToken($token)->timeout(15)->post($url, $payload);
+        if (! $response->successful()) {
+            throw new RuntimeException('Provider rejected the message (HTTP '.$response->status().').');
+        }
+
+        return (string) ($response->json('messages.0.id') ?? $response->json('message_id') ?? Str::ulid());
+    }
+}

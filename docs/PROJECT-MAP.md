@@ -57,6 +57,7 @@ this release.
 | Optional email marketing consent and unsubscribe | `components/public/marketing-opt-in.blade.php`, `app/Support/MarketingConsent.php`, `MarketingPreferenceController`, `marketing_subscriptions` / `marketing_consent_events`; wording version in `config/marketing.php` |
 | Lead notification / confirmation emails | `app/Mail/{NewLeadReceived,LeadConfirmation}.php` + `resources/views/emails/`. Sent from `QuoteRequestController@store` and `LeadController@store`, queued — see `docs/running-locally.md` for running a worker |
 | Lead statuses | `app/Enums/LeadStatus.php` |
+| ITM-owned omnichannel inbox | `Admin/InboxController`, `MetaInboxWebhookController`, `Support/Inbox/`, `Console/Commands/SyncInboxEmail`, `pages/admin/inbox/`; setup in `docs/inbox-operations.md` |
 | ITM lead ownership and first-response queue | `app/Http/Controllers/Admin/LeadController.php`, `Admin/DashboardController.php`, `pages/admin/leads/`, `pages/admin/dashboard.blade.php`; assignees are admins only |
 | Who can reach the admin | `app/Http/Middleware/EnsureUserIsAdmin.php`, `app/Enums/UserRole.php` |
 | Registration fields / roles | `app/Actions/Fortify/CreateNewUser.php` + `resources/views/pages/auth/register.blade.php` |

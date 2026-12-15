@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('compliance:send-reminders')->dailyAt('08:00')->timezone('Africa/Harare')->withoutOverlapping();
+Schedule::command('inbox:sync-email')->everyFiveMinutes()->withoutOverlapping();

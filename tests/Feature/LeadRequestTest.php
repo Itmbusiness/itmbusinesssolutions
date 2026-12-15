@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Mail\LeadConfirmation;
 use App\Mail\NewLeadReceived;
+use App\Models\InboxConversation;
 use App\Models\Lead;
 use App\Models\Setting;
 use App\Models\User;
@@ -54,6 +55,7 @@ class LeadRequestTest extends TestCase
         $this->assertSame($user->id, $lead->user_id);
         $this->assertSame($user->email, $lead->email);
         $this->assertSame('workspace', $lead->source);
+        $this->assertSame($lead->id, InboxConversation::sole()->lead_id);
     }
 
     public function test_a_request_confirms_to_the_client(): void

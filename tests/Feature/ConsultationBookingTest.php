@@ -8,6 +8,7 @@ use App\Mail\ConsultationUpdate;
 use App\Models\ConsultationBooking;
 use App\Models\ConsultationService;
 use App\Models\ConsultationSlot;
+use App\Models\InboxConversation;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
@@ -50,6 +51,7 @@ class ConsultationBookingTest extends TestCase
         $this->post(route('consultations.store', $slot), $payload)->assertRedirect(route('consultations.index'));
         $booking = ConsultationBooking::sole();
         $this->assertSame(ConsultationStatus::Requested, $booking->status);
+        $this->assertStringContainsString($booking->reference, InboxConversation::sole()->messages()->sole()->body);
         $this->post(route('consultations.store', $slot), $payload)->assertSessionHasErrors('slot');
         $this->get(route('dashboard'))->assertOk()->assertSee($booking->reference);
         $this->actingAs(User::factory()->create())->get(route('dashboard'))->assertOk()->assertDontSee($booking->reference);

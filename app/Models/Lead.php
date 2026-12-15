@@ -99,6 +99,12 @@ class Lead extends Model
         return $this->hasMany(ClientQuote::class);
     }
 
+    /** @return HasMany<InboxConversation, $this> */
+    public function inboxConversations(): HasMany
+    {
+        return $this->hasMany(InboxConversation::class);
+    }
+
     /** @return BelongsTo<User, $this> */
     public function responseRecorder(): BelongsTo
     {

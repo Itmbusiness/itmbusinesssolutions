@@ -22,6 +22,7 @@
                 @foreach ([
                     ['admin.dashboard', 'gauge', __('Overview'), null],
                     ['admin.leads.index', 'tray', __('Leads'), 'admin.leads.*'],
+                    ['admin.inbox.index', 'tray', __('Inbox'), 'admin.inbox.*'],
                     ['admin.services.index', 'briefcase', __('Services'), 'admin.services.*'],
                     ['admin.categories.index', 'folders', __('Categories'), 'admin.categories.*'],
                     ['admin.packages.index', 'package', __('Packages'), 'admin.packages.*'],

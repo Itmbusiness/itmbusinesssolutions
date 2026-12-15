@@ -9,6 +9,7 @@ use App\Models\ConsultationService;
 use App\Models\ConsultationSlot;
 use App\Models\Page;
 use App\Models\Setting;
+use App\Support\Inbox\IngestMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -41,7 +42,7 @@ class ConsultationController extends Controller
         return view('pages.public.consultations.create', ['slot' => $slot->load('service')]);
     }
 
-    public function store(Request $request, ConsultationSlot $slot): RedirectResponse
+    public function store(Request $request, ConsultationSlot $slot, IngestMessage $inbox): RedirectResponse
     {
         $data = $request->validate([
             'name' => ['required', 'string', 'max:255'],
@@ -76,6 +77,8 @@ class ConsultationController extends Controller
                 'consent_at' => now(),
             ]);
         }, 3);
+
+        $inbox->websiteBooking($booking);
 
         Mail::to($booking->email)->queue(new ConsultationUpdate($booking, ConsultationStatus::Requested));
         if ($officeEmail = Setting::get('contact.email')) {

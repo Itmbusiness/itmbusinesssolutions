@@ -9,6 +9,7 @@ use App\Mail\NewLeadReceived;
 use App\Models\Lead;
 use App\Models\Service;
 use App\Models\Setting;
+use App\Support\Inbox\IngestMessage;
 use App\Support\MarketingConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -39,7 +40,7 @@ class LeadController extends Controller
         ]);
     }
 
-    public function store(Request $request, MarketingConsent $marketingConsent): RedirectResponse
+    public function store(Request $request, MarketingConsent $marketingConsent, IngestMessage $inbox): RedirectResponse
     {
         $validated = $request->validate([
             'goal' => ['required', Rule::enum(ServiceGoal::class)],
@@ -74,6 +75,8 @@ class LeadController extends Controller
 
             return [$lead, $subscription];
         });
+
+        $inbox->websiteLead($lead);
 
         if ($contactEmail = Setting::get('contact.email')) {
             Mail::to($contactEmail)->send(new NewLeadReceived($lead));

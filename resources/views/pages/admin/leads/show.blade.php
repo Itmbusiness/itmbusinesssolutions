@@ -37,6 +37,17 @@
                 </dl>
             </x-ui.card>
 
+            @if ($lead->inboxConversations->isNotEmpty())
+                <x-ui.card>
+                    <h2 class="card-title">{{ __('Conversations') }}</h2>
+                    <ul class="mt-3 space-y-2">
+                        @foreach ($lead->inboxConversations as $conversation)
+                            <li><a href="{{ route('admin.inbox.show', $conversation) }}" class="text-meta font-semibold text-teal">{{ ucfirst($conversation->channel) }} · {{ ucfirst($conversation->status) }} →</a></li>
+                        @endforeach
+                    </ul>
+                </x-ui.card>
+            @endif
+
             @if ($lead->assignee && ! $lead->assignee->isAdmin())
                 <x-ui.alert variant="attention" :title="__('Review this assignment')">
                     {{ __('This lead is assigned to an account that does not manage ITM Business Solutions leads. Reassign it to an administrator.') }}

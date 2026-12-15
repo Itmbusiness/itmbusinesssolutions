@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\MarketingPreferenceController;
+use App\Http\Controllers\MetaInboxWebhookController;
 use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
 use App\Http\Controllers\ServiceController;
@@ -57,6 +58,9 @@ Route::post('track', [TrackApplicationController::class, 'lookup'])
     ->name('track.lookup');
 
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
+
+Route::get('inbox/meta/webhook', [MetaInboxWebhookController::class, 'verify'])->middleware('throttle:30,1')->name('inbox.meta.verify');
+Route::post('inbox/meta/webhook', [MetaInboxWebhookController::class, 'receive'])->middleware('throttle:120,1')->name('inbox.meta.receive');
 
 // Living reference for the ITM design system. Not linked from any navigation —
 // reachable only by visiting the URL directly, and only outside production.

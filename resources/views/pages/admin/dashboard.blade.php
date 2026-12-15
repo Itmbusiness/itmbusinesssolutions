@@ -7,6 +7,7 @@
 
     <div class="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ([
+            [__('Open conversations'), $openInbox, __('Messages awaiting staff action'), route('admin.inbox.index', ['status' => 'open'])],
             [__('Awaiting response'), $awaitingResponseCount, __('Open leads without a recorded reply'), route('admin.leads.index', ['response' => 'waiting'])],
             [__('Open leads'), $openLeads, __(':count new', ['count' => $newLeads]), route('admin.leads.index')],
             [__('Converted leads'), $convertedLeads, __('Of :total leads, all time', ['total' => $totalLeads]), route('admin.leads.index')],

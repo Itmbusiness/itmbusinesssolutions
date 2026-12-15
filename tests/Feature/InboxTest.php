@@ -1,0 +1,111 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\UserRole;
+use App\Models\InboxConversation;
+use App\Models\InboxMessage;
+use App\Models\Lead;
+use App\Models\User;
+use App\Support\Inbox\IngestMessage;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Mail;
+use Tests\TestCase;
+
+class InboxTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
+    public function test_website_lead_enters_staff_inbox_and_non_admin_cannot_see_it(): void
+    {
+        $lead = Lead::factory()->create(['email' => 'client@example.com', 'message' => 'Please register my company']);
+        app(IngestMessage::class)->websiteLead($lead);
+        $conversation = InboxConversation::sole();
+        $this->assertSame($lead->id, $conversation->lead_id);
+        $this->assertSame('Please register my company', $conversation->messages()->sole()->body);
+
+        $this->actingAs(User::factory()->create())->get(route('admin.inbox.index'))->assertForbidden();
+        $this->actingAs(User::factory()->create(['role' => UserRole::Admin]))
+            ->get(route('admin.inbox.index'))->assertOk()->assertSee('Please register my company');
+        $this->get(route('admin.leads.show', $lead))->assertOk()->assertSee(route('admin.inbox.show', $conversation));
+        $this->get(route('admin.inbox.show', $conversation))->assertOk()->assertSee('Please register my company');
+    }
+
+    public function test_meta_webhook_verifies_signature_deduplicates_and_rejects_wrong_account(): void
+    {
+        config()->set('inbox.meta.app_secret', 'test-secret');
+        config()->set('inbox.meta.verify_token', 'verify-token');
+        config()->set('inbox.meta.whatsapp_phone_id', '123');
+
+        $this->get(route('inbox.meta.verify', ['hub.mode' => 'subscribe', 'hub.verify_token' => 'verify-token', 'hub.challenge' => '987']))
+            ->assertOk()->assertSeeText('987');
+        $this->get(route('inbox.meta.verify', ['hub.mode' => 'subscribe', 'hub.verify_token' => 'bad', 'hub.challenge' => '987']))->assertForbidden();
+
+        $payload = ['object' => 'whatsapp_business_account', 'entry' => [['changes' => [['value' => [
+            'metadata' => ['phone_number_id' => '123'],
+            'contacts' => [['wa_id' => '263771234567', 'profile' => ['name' => 'Tariro']]],
+            'messages' => [['id' => 'wamid.123', 'from' => '263771234567', 'type' => 'text', 'text' => ['body' => 'Hello ITM']]],
+        ]]]]]];
+        $body = json_encode($payload, JSON_THROW_ON_ERROR);
+        $headers = ['X-Hub-Signature-256' => 'sha256='.hash_hmac('sha256', $body, 'test-secret')];
+        $this->call('POST', route('inbox.meta.receive'), [], [], [], ['HTTP_X_HUB_SIGNATURE_256' => 'sha256=bad', 'CONTENT_TYPE' => 'application/json'], $body)->assertForbidden();
+        $this->call('POST', route('inbox.meta.receive'), [], [], [], ['HTTP_X_HUB_SIGNATURE_256' => $headers['X-Hub-Signature-256'], 'CONTENT_TYPE' => 'application/json'], $body)->assertOk();
+        $this->call('POST', route('inbox.meta.receive'), [], [], [], ['HTTP_X_HUB_SIGNATURE_256' => $headers['X-Hub-Signature-256'], 'CONTENT_TYPE' => 'application/json'], $body)->assertOk();
+        $this->assertDatabaseCount('inbox_messages', 1);
+        $this->assertSame('Tariro', InboxConversation::sole()->contact_name);
+
+        $payload['entry'][0]['changes'][0]['value']['metadata']['phone_number_id'] = 'wrong-account';
+        $payload['entry'][0]['changes'][0]['value']['messages'][0]['id'] = 'wamid.other';
+        $body = json_encode($payload, JSON_THROW_ON_ERROR);
+        $this->call('POST', route('inbox.meta.receive'), [], [], [], [
+            'HTTP_X_HUB_SIGNATURE_256' => 'sha256='.hash_hmac('sha256', $body, 'test-secret'),
+            'CONTENT_TYPE' => 'application/json',
+        ], $body)->assertOk();
+        $this->assertDatabaseCount('inbox_messages', 1);
+    }
+
+    public function test_admin_can_assign_note_and_send_whatsapp_reply(): void
+    {
+        config()->set('inbox.meta.whatsapp_phone_id', '123');
+        config()->set('inbox.meta.whatsapp_token', 'test-token');
+        Http::fake(['graph.facebook.com/*' => Http::response(['messages' => [['id' => 'wamid.reply']]], 200)]);
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $lead = Lead::factory()->create();
+        $conversation = InboxConversation::create([
+            'channel' => 'whatsapp', 'external_key' => '263771234567', 'last_inbound_at' => now(), 'last_message_at' => now(),
+        ]);
+        $this->actingAs($admin)->patch(route('admin.inbox.update', $conversation), [
+            'status' => 'open', 'assigned_to' => $admin->id, 'lead_id' => $lead->id,
+        ])->assertSessionHasNoErrors();
+        $this->post(route('admin.inbox.notes.store', $conversation), ['body' => 'Call after lunch'])->assertSessionHasNoErrors();
+        $this->post(route('admin.inbox.reply', $conversation), ['body' => 'Hello from ITM'])->assertSessionHasNoErrors();
+        $this->assertSame('pending', $conversation->refresh()->status);
+        $this->assertSame($lead->id, $conversation->lead_id);
+        $this->assertNotNull($lead->refresh()->first_responded_at);
+        $this->assertSame('sent', InboxMessage::where('direction', 'outbound')->sole()->status);
+        Http::assertSentCount(1);
+    }
+
+    public function test_expired_social_reply_is_recorded_as_failed_and_email_reply_uses_existing_mailer(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $social = InboxConversation::create([
+            'channel' => 'whatsapp', 'external_key' => '263771234567', 'last_inbound_at' => now()->subDays(2),
+        ]);
+        $this->actingAs($admin)->post(route('admin.inbox.reply', $social), ['body' => 'Too late'])->assertSessionHasErrors('body');
+        $this->assertSame('failed', $social->messages()->sole()->status);
+
+        $email = InboxConversation::create(['channel' => 'email', 'external_key' => 'client@example.com', 'contact_email' => 'client@example.com']);
+        $this->post(route('admin.inbox.reply', $email), ['body' => 'Thanks for your email'])->assertSessionHasNoErrors();
+        $this->assertSame('sent', $email->messages()->sole()->status);
+        Mail::assertSentCount(1);
+    }
+}
