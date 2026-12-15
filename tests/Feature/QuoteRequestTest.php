@@ -75,7 +75,8 @@ class QuoteRequestTest extends TestCase
 
         $this->get($quoteUrl)
             ->assertOk()
-            ->assertSee('value="'.$package->slug.'" selected', false);
+            ->assertSee('value="'.$package->slug.'" selected', false)
+            ->assertSee($package->offerVersion());
 
         $this->from($quoteUrl)->post(route('quote.store'), $this->validPayload([
             'email' => 'invalid',
@@ -88,6 +89,7 @@ class QuoteRequestTest extends TestCase
 
         $this->post(route('quote.store'), $this->validPayload([
             'package_slug' => $package->slug,
+            'package_versions' => [$package->slug => $package->offerVersion()],
             'package_snapshot' => ['first_year_cents' => 1],
         ]))->assertRedirect(route('quote.received'));
 
@@ -99,6 +101,30 @@ class QuoteRequestTest extends TestCase
         $this->assertSame(145000, $snapshot['first_year_cents']);
         $this->assertSame(126000, $snapshot['renewal_cents']);
         $this->assertSame(15000, $snapshot['pricing_lines'][0]['amount_cents']);
+    }
+
+    public function test_a_changed_offer_requires_review_before_recording_the_enquiry(): void
+    {
+        $package = Package::where('slug', Package::FLAGSHIP_SLUG)->sole();
+        $before = $package->offerVersion();
+        $lines = $package->pricing_lines;
+        $lines[0]['amount_cents'] = 15500;
+        $package->update(['pricing_lines' => $lines]);
+
+        $url = route('quote.create', ['package' => $package->slug]);
+        $values = ['package_slug' => $package->slug, 'organisation_name' => 'Example Logistics'];
+        $this->from($url)->post(route('quote.store'), $this->validPayload($values + [
+            'package_versions' => [$package->slug => $before],
+        ]))->assertRedirect($url)->assertSessionHasErrors('package_slug')
+            ->assertSessionHasInput('organisation_name', 'Example Logistics');
+        $this->assertDatabaseCount('leads', 0);
+        $this->get($url)->assertSee('US$1,455')->assertSee($package->offerVersion());
+
+        $this->post(route('quote.store'), $this->validPayload($values + [
+            'package_versions' => [$package->slug => $package->offerVersion()],
+        ]))->assertRedirect(route('quote.received'));
+
+        $this->assertSame(145500, Lead::sole()->package_snapshot['first_year_cents']);
     }
 
     public function test_an_unpublished_package_cannot_be_requested(): void

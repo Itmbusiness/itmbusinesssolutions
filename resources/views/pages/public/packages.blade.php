@@ -1,6 +1,7 @@
 <x-layouts::public
-    :title="$page?->seo_title ?? __('Packages')"
-    :meta-description="$page?->meta_description"
+    :title="$page?->seo_title ?? __('Company registration and compliance prices in Zimbabwe')"
+    :meta-description="$page?->meta_description ?? __('Compare Pvt Ltd incorporation, first-year bookkeeping and compliance, and annual renewal prices from ITM Business Solutions.')"
+    :indexable="$indexable"
 >
     <x-public.page-header
         image="registration"
@@ -10,31 +11,41 @@
     />
 
     <div class="page-shell-wide section-tight">
-        <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="80">
-            @foreach ($packages as $package)
-                <x-ui.card class="card-lift flex flex-col" data-reveal="up">
-                    <h2 class="text-h3 font-semibold tracking-tight">{{ $package->name }}</h2>
-                    <p class="card-body mt-2 flex-1">{{ $package->summary }}</p>
+        @php [$priced, $assessed] = $packages->partition(fn ($package) => filled($package->pricing_lines)); @endphp
 
-                    <x-public.package-pricing :package="$package" />
+        @if ($priced->isNotEmpty())
+            <section aria-labelledby="compare-prices">
+                <h2 id="compare-prices" class="text-h3 font-semibold">{{ __('Compare published prices') }}</h2>
+                <p class="card-body mt-2">{{ __('Choose one-time registration, first-year support for a new company, or ongoing support for a company you already operate.') }}</p>
+                <div class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($priced as $package)
+                        <x-public.package-card :package="$package" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
-                    @if (filled($package->includes))
-                        <ul class="mt-4 flex flex-col gap-2">
-                            @foreach ($package->includes as $item)
-                                <li class="flex gap-2.5 text-meta text-ink">
-                                    <x-ui.icon name="check" size="15px" class="mt-0.5 flex-none text-teal" />
-                                    <span>{{ $item }}</span>
-                                </li>
-                            @endforeach
-                        </ul>
-                    @endif
+        @if ($walkthrough)
+            <x-ui.card class="mt-8">
+                <p class="card-kicker">{{ __('Illustrative walkthrough') }}</p>
+                <h2 class="card-title mt-2">{{ $walkthrough->title }}</h2>
+                <p class="card-body mt-2">{{ $walkthrough->excerpt }}</p>
+                <x-ui.button class="mt-4" variant="secondary" :href="route('articles.show', $walkthrough)">
+                    {{ __('Read the first-year example') }}
+                </x-ui.button>
+            </x-ui.card>
+        @endif
 
-                    <x-ui.button variant="secondary" :href="route('quote.create', ['package' => $package->slug])" class="btn-block mt-5">
-                        {{ __('Request a Package Quotation') }}
-                    </x-ui.button>
-                </x-ui.card>
-            @endforeach
-        </div>
+        @if ($assessed->isNotEmpty())
+            <section class="mt-10" aria-labelledby="assessed-packages">
+                <h2 id="assessed-packages" class="text-h3 font-semibold">{{ __('Packages quoted after assessment') }}</h2>
+                <div class="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+                    @foreach ($assessed as $package)
+                        <x-public.package-card :package="$package" />
+                    @endforeach
+                </div>
+            </section>
+        @endif
 
         <x-ui.card class="mt-10">
             <h2 class="text-h3 font-semibold tracking-tight">{{ __('Your quotation will show') }}</h2>

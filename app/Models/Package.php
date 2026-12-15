@@ -41,6 +41,30 @@ class Package extends Model
         return collect($this->pricing_lines ?? [])->where('billing', 'annual')->sum('amount_cents');
     }
 
+    public function hasAnnualPricing(): bool
+    {
+        return collect($this->pricing_lines ?? [])->contains('billing', 'annual');
+    }
+
+    /** @return array<string, mixed> */
+    public function offerSnapshot(): array
+    {
+        return [
+            'slug' => $this->slug,
+            'name' => $this->name,
+            'summary' => $this->summary,
+            'includes' => $this->includes,
+            'pricing_lines' => $this->pricing_lines,
+            'first_year_cents' => $this->pricing_lines ? $this->firstYearCents() : null,
+            'renewal_cents' => $this->pricing_lines ? $this->renewalCents() : null,
+        ];
+    }
+
+    public function offerVersion(): string
+    {
+        return hash('sha256', json_encode($this->offerSnapshot(), JSON_THROW_ON_ERROR));
+    }
+
     public static function formatUsd(int $cents): string
     {
         return 'US$'.number_format($cents / 100, $cents % 100 === 0 ? 0 : 2);

@@ -7,6 +7,7 @@ use App\Mail\ConsultationUpdate;
 use App\Models\ConsultationBooking;
 use App\Models\ConsultationService;
 use App\Models\ConsultationSlot;
+use App\Models\Page;
 use App\Models\Setting;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,9 +21,14 @@ class ConsultationController extends Controller
 {
     public function index(): View
     {
+        $page = Page::where('slug', 'consultations')->first();
+
         return view('pages.public.consultations.index', [
-            'services' => ConsultationService::where('is_published', true)->orderBy('duration_minutes')->get(),
-            'slots' => ConsultationSlot::available()->orderBy('starts_at')->take(60)->get()->groupBy('consultation_service_id'),
+            'page' => $page?->is_published ? $page : null,
+            'indexable' => $page === null || ($page->is_published && $page->is_indexable),
+            'services' => ConsultationService::where('is_published', true)
+                ->with(['slots' => fn ($slots) => $slots->available()->orderBy('starts_at')->limit(8)])
+                ->orderBy('duration_minutes')->get(),
         ]);
     }
 

@@ -1,60 +1,42 @@
-/** Scroll through the registration-to-compliance image sequence. */
+// Use at most 17 distinct source frames across the whole journey, including both endpoints.
+export function frameAtProgress(progress, frameCount) {
+    const steps = Math.min(frameCount - 1, 16);
+    const bounded = Math.min(1, Math.max(0, progress));
+
+    return 1 + Math.round(Math.round(bounded * steps) * (frameCount - 1) / steps);
+}
+
 function initScrollFrames() {
     const sequence = document.querySelector('[data-scroll-frames]');
     const canvas = sequence?.querySelector('canvas');
-    const context = canvas?.getContext('2d');
 
-    if (!sequence || !context) {
+    if (!canvas || !('IntersectionObserver' in window)) {
         return;
     }
 
-    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const saveData = navigator.connection?.saveData ?? false;
     const frameCount = Number(sequence.dataset.frameCount);
     const frameTemplate = sequence.dataset.frameTemplate;
-    const frames = new Map();
-    const pending = new Set();
-    let visible = !('IntersectionObserver' in window);
-    let requestedFrame = 1;
-    let drawnFrame = 0;
-    let animationFrame = 0;
-
-    if (!Number.isInteger(frameCount) || frameCount < 2 || !frameTemplate) {
+    if (!Number.isInteger(frameCount) || frameCount < 2 || !frameTemplate?.endsWith('001.jpg')) {
         return;
     }
 
-    const enabled = () => !reducedMotion.matches && !saveData;
+    const still = window.matchMedia('(prefers-reduced-motion: reduce), (max-width: 767px)');
+    const connection = navigator.connection;
+    const lifecycle = new AbortController();
+    const options = { signal: lifecycle.signal };
+    const frames = new Map();
+    const pending = new Set();
+    const failed = new Set();
+    let context;
+    let visible = false;
+    let animationFrame = 0;
+    let drawnFrame = 0;
+
+    const enabled = () => !lifecycle.signal.aborted && !still.matches && !connection?.saveData;
     const frameUrl = (index) => frameTemplate.replace(/001\.jpg$/, `${String(index).padStart(3, '0')}.jpg`);
 
-    const draw = (image, index) => {
-        const bounds = canvas.getBoundingClientRect();
-        // The source is 1920×1080; a larger canvas only spends memory.
-        const pixelRatio = Math.min(window.devicePixelRatio || 1, 2, 1920 / bounds.width, 1080 / bounds.height);
-        const width = Math.round(bounds.width * pixelRatio);
-        const height = Math.round(bounds.height * pixelRatio);
-
-        if (!width || !height) {
-            return;
-        }
-
-        if (canvas.width !== width || canvas.height !== height) {
-            canvas.width = width;
-            canvas.height = height;
-        }
-
-        // Match the still image's object-fit: cover and right-biased focal point.
-        const sourceWidth = Math.min(image.naturalWidth, image.naturalHeight * width / height);
-        const sourceHeight = Math.min(image.naturalHeight, image.naturalWidth * height / width);
-        const sourceX = (image.naturalWidth - sourceWidth) * 0.75;
-        const sourceY = (image.naturalHeight - sourceHeight) * 0.5;
-
-        context.drawImage(image, sourceX, sourceY, sourceWidth, sourceHeight, 0, 0, width, height);
-        drawnFrame = index;
-        canvas.classList.add('is-ready');
-    };
-
     const loadFrame = (index) => {
-        if (frames.has(index) || pending.has(index) || pending.size >= 3) {
+        if (pending.has(index) || failed.has(index) || pending.size >= 2) {
             return;
         }
 
@@ -63,51 +45,71 @@ function initScrollFrames() {
         image.decoding = 'async';
         image.onload = () => {
             pending.delete(index);
-            frames.delete(index);
-            frames.set(index, image);
-
-            // Retain nearby decoded frames while keeping memory bounded.
-            while (frames.size > 6) {
-                frames.delete(frames.keys().next().value);
+            if (enabled() && visible) {
+                frames.set(index, image);
+                if (frames.size > 4) {
+                    frames.delete(frames.keys().next().value);
+                }
+                schedule();
             }
-
-            if (enabled() && visible && index === requestedFrame) {
-                draw(image, index);
-            }
-
+        };
+        image.onerror = () => {
+            pending.delete(index);
+            failed.add(index);
             schedule();
         };
-        image.onerror = () => pending.delete(index);
         image.src = frameUrl(index);
     };
 
-    const update = () => {
+    function update() {
         animationFrame = 0;
-
         if (!enabled() || !visible) {
             return;
         }
 
-        // The scene fills the section, so its own bounds cover the full story.
+        context ??= canvas.getContext('2d');
         const bounds = sequence.getBoundingClientRect();
-        const progress = Math.min(1, Math.max(0, (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height)));
-        const step = window.innerWidth < 768 ? 4 : 1;
-        const rawFrame = 1 + progress * (frameCount - 1);
-        requestedFrame = Math.min(frameCount, 1 + Math.round((rawFrame - 1) / step) * step);
-
-        if (frames.has(requestedFrame)) {
-            if (drawnFrame !== requestedFrame) {
-                draw(frames.get(requestedFrame), requestedFrame);
-            }
-        } else {
-            loadFrame(requestedFrame);
+        if (!context || !bounds.width || !bounds.height) {
+            return;
         }
 
-        // One adjacent frame smooths normal scrolling without fetching the whole sequence.
-        if (frames.has(requestedFrame)) {
-            loadFrame(Math.min(frameCount, requestedFrame + step));
+        const progress = (window.innerHeight - bounds.top) / (window.innerHeight + bounds.height);
+        const index = frameAtProgress(progress, frameCount);
+        if (failed.has(index)) {
+            canvas.classList.remove('is-ready');
+            drawnFrame = 0;
+
+            return;
         }
-    };
+        if (!frames.has(index)) {
+            loadFrame(index);
+
+            return;
+        }
+        if (drawnFrame === index) {
+            return;
+        }
+
+        const image = frames.get(index);
+        frames.delete(index);
+        frames.set(index, image);
+
+        const ratio = Math.min(window.devicePixelRatio || 1, 1.5, 1920 / bounds.width, 1080 / bounds.height);
+        const width = Math.max(1, Math.round(bounds.width * ratio));
+        const height = Math.max(1, Math.round(bounds.height * ratio));
+        if (canvas.width !== width || canvas.height !== height) {
+            canvas.width = width;
+            canvas.height = height;
+        }
+
+        // Match the still image's cover crop and right-biased focal point.
+        const sourceWidth = Math.min(image.naturalWidth, image.naturalHeight * width / height);
+        const sourceHeight = Math.min(image.naturalHeight, image.naturalWidth * height / width);
+        context.drawImage(image, (image.naturalWidth - sourceWidth) * 0.75, (image.naturalHeight - sourceHeight) * 0.5,
+            sourceWidth, sourceHeight, 0, 0, width, height);
+        drawnFrame = index;
+        canvas.classList.add('is-ready');
+    }
 
     function schedule() {
         if (!animationFrame && enabled() && visible) {
@@ -115,28 +117,51 @@ function initScrollFrames() {
         }
     }
 
-    if ('IntersectionObserver' in window) {
-        new IntersectionObserver(([entry]) => {
-            visible = entry.isIntersecting;
-            schedule();
-        }, { rootMargin: '200px 0px' }).observe(sequence);
+    function releaseFrames() {
+        cancelAnimationFrame(animationFrame);
+        animationFrame = 0;
+        frames.clear();
+        drawnFrame = 0;
+        canvas.classList.remove('is-ready');
+        canvas.width = 0;
+        canvas.height = 0;
     }
 
-    window.addEventListener('scroll', schedule, { passive: true });
+    const observer = new IntersectionObserver(([entry]) => {
+        visible = entry.isIntersecting;
+        if (visible) {
+            schedule();
+        } else if (drawnFrame || frames.size) {
+            releaseFrames();
+        }
+    }, { rootMargin: '150px 0px' });
+    observer.observe(sequence);
+
+    window.addEventListener('scroll', schedule, { ...options, passive: true });
     window.addEventListener('resize', () => {
         drawnFrame = 0;
         schedule();
-    }, { passive: true });
-    reducedMotion.addEventListener('change', () => {
-        canvas.classList.toggle('is-ready', !reducedMotion.matches && drawnFrame > 0);
-        schedule();
-    });
-
-    schedule();
+    }, { ...options, passive: true });
+    const preferenceChanged = () => enabled() ? schedule() : releaseFrames();
+    still.addEventListener('change', preferenceChanged, options);
+    connection?.addEventListener?.('change', preferenceChanged, options);
+    window.addEventListener('pagehide', () => {
+        lifecycle.abort();
+        observer.disconnect();
+        releaseFrames();
+    }, options);
 }
 
-if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initScrollFrames, { once: true });
-} else {
-    initScrollFrames();
+if (typeof document !== 'undefined') {
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initScrollFrames, { once: true });
+    } else {
+        initScrollFrames();
+    }
+
+    window.addEventListener('pageshow', (event) => {
+        if (event.persisted) {
+            initScrollFrames();
+        }
+    });
 }

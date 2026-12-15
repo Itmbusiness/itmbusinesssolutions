@@ -15,7 +15,8 @@ class SitemapController extends Controller
     {
         $urls = [];
         $pages = Page::query()->get()->keyBy('slug');
-        foreach (['home' => 'home', 'services.index' => 'services', 'packages' => 'packages', 'consultations.index' => 'consultations', 'articles.index' => 'resources'] as $route => $slug) {
+        $hubs = ['home' => 'home', 'services.index' => 'services', 'packages' => 'packages', 'consultations.index' => 'consultations', 'articles.index' => 'resources'];
+        foreach ($hubs as $route => $slug) {
             $page = $pages->get($slug);
             if ($page !== null && (! $page->is_published || ! $page->is_indexable)) {
                 continue;
@@ -48,7 +49,7 @@ class SitemapController extends Controller
         }
 
         foreach (Page::published()->where('is_indexable', true)->get() as $page) {
-            if (in_array($page->slug, ['home', 'services', 'packages', 'articles', 'track', 'request-received', 'request-a-quotation', 'login', 'register', 'dashboard', 'admin', 'settings', 'design-system'], true)) {
+            if (in_array($page->slug, [...array_values($hubs), 'articles', 'track', 'request-received', 'request-a-quotation', 'login', 'register', 'dashboard', 'admin', 'settings', 'design-system'], true)) {
                 continue;
             }
 

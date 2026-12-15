@@ -28,8 +28,9 @@ class QuoteRequestController extends Controller
 {
     public function create(Request $request): View
     {
-        $service = $request->filled('service')
-            ? Service::published()->where('slug', $request->string('service'))->first()
+        $requestedService = $request->query('service');
+        $service = is_string($requestedService) && $requestedService !== ''
+            ? Service::published()->where('slug', $requestedService)->first()
             : null;
         $requestedPackage = $request->query('package');
 
@@ -52,6 +53,8 @@ class QuoteRequestController extends Controller
             'organisation_status' => ['nullable', 'in:not-registered,registered,unsure'],
             'service_id' => ['nullable', 'exists:services,id'],
             'package_slug' => ['nullable', 'string', 'max:255'],
+            'package_versions' => ['sometimes', 'array'],
+            'package_versions.*' => ['required', 'string', 'size:64', 'alpha_num:ascii'],
             'goal' => ['nullable', Rule::enum(ServiceGoal::class)],
             'message' => ['nullable', 'string', 'max:2000'],
             'preferred_channel' => ['required', 'in:whatsapp,email,phone'],
@@ -68,11 +71,18 @@ class QuoteRequestController extends Controller
             $package = null;
 
             if (isset($validated['package_slug'])) {
-                $package = Package::published()->where('slug', $validated['package_slug'])->first();
+                $package = Package::published()->where('slug', $validated['package_slug'])->lockForUpdate()->first();
 
                 if (! $package) {
                     throw ValidationException::withMessages([
                         'package_slug' => __('This package is no longer available. Please choose another package or leave this blank.'),
+                    ]);
+                }
+
+                $version = $validated['package_versions'][$package->slug] ?? null;
+                if ($version === null || ! hash_equals($package->offerVersion(), $version)) {
+                    throw ValidationException::withMessages([
+                        'package_slug' => __('This package has changed or needs to be reviewed. Check the current offer below and submit again.'),
                     ]);
                 }
             }
@@ -80,13 +90,7 @@ class QuoteRequestController extends Controller
             $lead = Lead::create([
                 'user_id' => Auth::id(),
                 'service_id' => $validated['service_id'] ?? null,
-                'package_snapshot' => $package ? [
-                    'slug' => $package->slug,
-                    'name' => $package->name,
-                    'pricing_lines' => $package->pricing_lines,
-                    'first_year_cents' => $package->pricing_lines ? $package->firstYearCents() : null,
-                    'renewal_cents' => $package->pricing_lines ? $package->renewalCents() : null,
-                ] : null,
+                'package_snapshot' => $package?->offerSnapshot(),
                 'name' => $validated['name'],
                 'email' => $validated['email'],
                 'phone' => $validated['phone'] ?? null,

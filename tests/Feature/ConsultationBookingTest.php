@@ -84,4 +84,29 @@ class ConsultationBookingTest extends TestCase
         ])->assertSessionHasErrors('slot');
         $this->assertDatabaseCount('consultation_bookings', 0);
     }
+
+    public function test_one_busy_service_does_not_hide_open_times_for_another(): void
+    {
+        $busy = ConsultationService::where('price_cents', 0)->sole();
+        $other = ConsultationService::where('price_cents', 7000)->sole();
+        for ($hour = 1; $hour <= 61; $hour++) {
+            ConsultationSlot::create([
+                'consultation_service_id' => $busy->id,
+                'starts_at' => now()->addHours($hour),
+                'channel' => 'office',
+            ]);
+        }
+        $later = ConsultationSlot::create([
+            'consultation_service_id' => $other->id,
+            'starts_at' => now()->addHours(62),
+            'channel' => 'online',
+        ]);
+
+        $response = $this->get(route('consultations.index'))->assertOk()
+            ->assertSee(route('consultations.create', $later));
+
+        $visible = $response->viewData('services')->keyBy('id');
+        $this->assertCount(8, $visible[$busy->id]->slots);
+        $this->assertCount(1, $visible[$other->id]->slots);
+    }
 }

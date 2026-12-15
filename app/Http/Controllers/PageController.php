@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Article;
 use App\Models\Faq;
 use App\Models\Package;
 use App\Models\Page;
@@ -12,7 +13,7 @@ use Illuminate\View\View;
 class PageController extends Controller
 {
     /** Slugs that have their own route and template rather than the generic one. */
-    private const RESERVED = ['home', 'services', 'packages'];
+    private const RESERVED = ['home', 'services', 'packages', 'consultations'];
 
     public function show(string $slug): View
     {
@@ -74,11 +75,15 @@ class PageController extends Controller
 
     public function packages(): View
     {
+        $page = Page::where('slug', 'packages')->first();
+
         return view('pages.public.packages', [
-            'page' => Page::published()->where('slug', 'packages')->first(),
+            'page' => $page?->is_published ? $page : null,
+            'indexable' => $page === null || ($page->is_published && $page->is_indexable),
             'packages' => Package::published()
                 ->orderByRaw('case when slug = ? then 0 else 1 end', [Package::FLAGSHIP_SLUG])
                 ->ordered()->get(),
+            'walkthrough' => Article::published()->where('slug', 'example-pvt-ltd-launch-and-compliance')->first(),
         ]);
     }
 }

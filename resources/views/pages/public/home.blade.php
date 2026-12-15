@@ -173,6 +173,11 @@
                     </li>
                 @endforeach
             </ol>
+
+            <div class="mt-7 flex flex-wrap gap-3">
+                <x-ui.button :href="route('packages')">{{ __('Compare package prices') }}</x-ui.button>
+                <x-ui.button variant="secondary" class="on-navy" :href="route('track')">{{ __('Track an existing enquiry') }}</x-ui.button>
+            </div>
         </div>
     </section>
 

@@ -1,5 +1,7 @@
-<x-layouts::public title="Business consultancy sessions in Zimbabwe" meta-description="Compare ITM consultancy session prices and book an available time for advice on business setup, compliance or planning.">
-    <x-public.page-header image="quotation" heading="Book a business consultation" lead="Choose a session for your business question. Times are shown in Zimbabwe time." />
+<x-layouts::public :title="$page?->seo_title ?? __('Business consultancy sessions in Zimbabwe')"
+    :meta-description="$page?->meta_description ?? __('Compare ITM consultancy session prices and book a time for advice on business setup, compliance or planning.')"
+    :indexable="$indexable">
+    <x-public.page-header image="quotation" :heading="$page?->title ?? __('Book a business consultation')" lead="Choose a session for your business question. Times are shown in Zimbabwe time." />
     <div class="page-shell-wide section-tight">
         @if (session('status'))
             <x-ui.alert class="mb-6" variant="info" :title="session('status')" />
@@ -13,7 +15,7 @@
                     <p class="card-body mt-2">{{ $service->description }}</p>
                     <h3 class="mt-5 font-semibold">Available times</h3>
                     <ul class="mt-2 grid gap-2">
-                        @forelse ($slots->get($service->id, collect())->take(8) as $slot)
+                        @forelse ($service->slots as $slot)
                             <li>
                                 <x-ui.button variant="secondary" :href="route('consultations.create', $slot)" class="btn-block">
                                     {{ $slot->startsInHarare()->format('D, j M · H:i') }} · {{ $slot->channel === 'online' ? 'Online' : 'At ITM’s office' }}

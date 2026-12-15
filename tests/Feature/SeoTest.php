@@ -110,7 +110,7 @@ class SeoTest extends TestCase
         Article::create(['slug' => 'owner-article', 'title' => 'Owner article', 'body' => 'Owner text']);
         $this->seed(SeoContentSeeder::class);
         $this->seed(SeoContentSeeder::class);
-        $this->assertDatabaseCount('articles', 2);
+        $this->assertDatabaseCount('articles', 3);
         $home = Page::where('slug', 'home')->sole();
         $this->assertFalse($home->is_indexable);
         $this->assertSame('Owner copy', $home->body);
@@ -118,5 +118,26 @@ class SeoTest extends TestCase
         $article = Article::where('slug', 'company-registration-and-compliance-zimbabwe')->sole();
         $this->get(route('articles.show', $article))->assertOk()->assertSee('Registration and tax compliance are different tasks')
             ->assertSee('href="/services/tin-tax-clearance"', false)->assertDontSee('**CTA:**');
+    }
+
+    public function test_public_offer_hubs_follow_cms_indexing_and_link_to_an_illustrative_article(): void
+    {
+        $this->app->detectEnvironment(fn () => 'production');
+        $this->get(route('packages').'?from=example')->assertOk()
+            ->assertSee('rel="canonical" href="https://itmbusinesssolutions.co.zw/packages"', false)
+            ->assertSee('Illustrative walkthrough')
+            ->assertSee(route('articles.show', 'example-pvt-ltd-launch-and-compliance'));
+        $this->get(route('articles.show', 'example-pvt-ltd-launch-and-compliance'))->assertOk()
+            ->assertSee('fictional business')->assertSee('SAMPLE-ONLY');
+
+        Page::create(['slug' => 'packages', 'title' => 'Hidden package heading', 'is_published' => false]);
+        Page::create(['slug' => 'consultations', 'title' => 'Owner consultation heading', 'is_published' => true, 'is_indexable' => false]);
+        $this->get(route('packages'))->assertOk()->assertDontSee('Hidden package heading')
+            ->assertSee('name="robots" content="noindex, follow"', false);
+        $this->get(route('consultations.index'))->assertOk()->assertSee('Owner consultation heading')
+            ->assertSee('name="robots" content="noindex, follow"', false);
+        $this->get(route('sitemap'))->assertDontSee('https://itmbusinesssolutions.co.zw/packages')
+            ->assertDontSee('https://itmbusinesssolutions.co.zw/consultations')
+            ->assertDontSee('https://itmbusinesssolutions.co.zw/track');
     }
 }

@@ -13,6 +13,7 @@ use App\Http\Controllers\QuoteRequestController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
 use App\Http\Controllers\TrackApplicationController;
+use App\Http\Middleware\PreventPrivateCaching;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -30,18 +31,18 @@ Route::get('services/category/{category}', [ServiceController::class, 'category'
 Route::get('services/{service}', [ServiceController::class, 'show'])->name('services.show');
 
 Route::get('packages', [PageController::class, 'packages'])->name('packages');
-Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
-Route::get('consultations/{slot}', [ConsultationController::class, 'create'])->name('consultations.create');
+Route::get('consultations', [ConsultationController::class, 'index'])->middleware(PreventPrivateCaching::class)->name('consultations.index');
+Route::get('consultations/{slot}', [ConsultationController::class, 'create'])->middleware(PreventPrivateCaching::class)->name('consultations.create');
 Route::post('consultations/{slot}', [ConsultationController::class, 'store'])->middleware('throttle:5,1')->name('consultations.store');
 
 Route::get('articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
 
-Route::get('request-a-quotation', [QuoteRequestController::class, 'create'])->name('quote.create');
+Route::get('request-a-quotation', [QuoteRequestController::class, 'create'])->middleware(PreventPrivateCaching::class)->name('quote.create');
 Route::post('request-a-quotation', [QuoteRequestController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('quote.store');
-Route::get('request-received', [QuoteRequestController::class, 'received'])->name('quote.received');
+Route::get('request-received', [QuoteRequestController::class, 'received'])->middleware(PreventPrivateCaching::class)->name('quote.received');
 
 Route::get('email-preferences/{token}', [MarketingPreferenceController::class, 'show'])
     ->whereAlphaNumeric('token')->name('marketing.preferences.show');
@@ -50,9 +51,9 @@ Route::post('email-preferences/{token}/confirm', [MarketingPreferenceController:
 Route::post('email-preferences/{token}/unsubscribe', [MarketingPreferenceController::class, 'unsubscribe'])
     ->whereAlphaNumeric('token')->middleware('throttle:10,1')->name('marketing.preferences.unsubscribe');
 
-Route::get('track', [TrackApplicationController::class, 'show'])->name('track');
+Route::get('track', [TrackApplicationController::class, 'show'])->middleware(PreventPrivateCaching::class)->name('track');
 Route::post('track', [TrackApplicationController::class, 'lookup'])
-    ->middleware('throttle:10,1')
+    ->middleware(['throttle:10,1', PreventPrivateCaching::class])
     ->name('track.lookup');
 
 Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
@@ -69,7 +70,7 @@ if (! app()->isProduction()) {
 |--------------------------------------------------------------------------
 */
 
-Route::middleware(['auth', 'verified'])->group(function () {
+Route::middleware(['auth', 'verified', PreventPrivateCaching::class])->group(function () {
     Route::get('dashboard', DashboardController::class)->name('dashboard');
     Route::get('dashboard/compliance/{company}', [ClientComplianceController::class, 'show'])->name('compliance.show');
     Route::get('dashboard/quotes', [ClientQuoteController::class, 'index'])->name('client-quotes.index');
