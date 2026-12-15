@@ -61,7 +61,11 @@ class SendComplianceReminders extends Command
             ->chunkById(100, function ($engagements) {
                 foreach ($engagements as $engagement) {
                     $company = $engagement->company;
-                    $date = $engagement->renews_on->toDateString();
+                    $date = $engagement->renews_on?->toDateString();
+                    if ($date === null) {
+                        continue;
+                    }
+
                     $price = Package::formatUsd($engagement->package_snapshot['agreed_renewal_cents']);
                     $this->deliver('renewal:'.$engagement->id.':'.$date, $company->user->email, 'Your ITM renewal is approaching',
                         "Your package renewal is scheduled for {$date} at {$price}. View your workspace or contact ITM to confirm the next term.\n".route('compliance.show', $company));

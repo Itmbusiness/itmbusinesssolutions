@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** @property ConsultationStatus $status */
 #[Fillable(['consultation_slot_id', 'user_id', 'reference', 'name', 'email', 'phone', 'topic', 'service_snapshot', 'status', 'joining_details', 'consent_at'])]
 class ConsultationBooking extends Model
 {

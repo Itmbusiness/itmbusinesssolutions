@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
+/** @property CarbonInterface $starts_at */
 #[Fillable(['consultation_service_id', 'starts_at', 'channel', 'status'])]
 class ConsultationSlot extends Model
 {

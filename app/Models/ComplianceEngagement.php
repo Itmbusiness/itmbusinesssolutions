@@ -2,11 +2,17 @@
 
 namespace App\Models;
 
+use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
+/**
+ * @property array{agreed_renewal_cents: int, ...} $package_snapshot
+ * @property CarbonInterface $starts_on
+ * @property CarbonInterface|null $renews_on
+ */
 #[Fillable(['lead_id', 'package_snapshot', 'starts_on', 'renews_on', 'is_active'])]
 class ComplianceEngagement extends Model
 {

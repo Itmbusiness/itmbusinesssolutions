@@ -73,7 +73,7 @@ class ComplianceController extends Controller
             'accepted' => ['accepted'],
         ]);
 
-        $package = Package::published()->whereNotNull('pricing_lines')->find($data['package_id']);
+        $package = Package::published()->whereNotNull('pricing_lines')->find($request->integer('package_id'));
         if (! $package) {
             throw ValidationException::withMessages(['package_id' => __('Choose a published package with pricing.')]);
         }
@@ -103,7 +103,7 @@ class ComplianceController extends Controller
             'package_snapshot' => [
                 ...$advertised,
                 'accepted_quote_id' => $acceptedQuote?->id,
-                'agreed_first_year_cents' => $acceptedQuote?->first_year_cents ?? (isset($data['agreed_first_year'])
+                'agreed_first_year_cents' => $acceptedQuote->first_year_cents ?? (isset($data['agreed_first_year'])
                     ? (int) round((float) $data['agreed_first_year'] * 100) : $advertised['first_year_cents']),
                 'agreed_renewal_cents' => $acceptedQuote ? ($acceptedQuote->renewal_cents ?? 0) : (isset($data['agreed_renewal'])
                     ? (int) round((float) $data['agreed_renewal'] * 100) : $advertised['renewal_cents']),
