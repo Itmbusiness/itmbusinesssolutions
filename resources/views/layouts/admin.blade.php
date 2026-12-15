@@ -25,6 +25,8 @@
                     ['admin.services.index', 'briefcase', __('Services'), 'admin.services.*'],
                     ['admin.categories.index', 'folders', __('Categories'), 'admin.categories.*'],
                     ['admin.packages.index', 'package', __('Packages'), 'admin.packages.*'],
+                    ['admin.compliance.index', 'list-checks', __('Compliance'), 'admin.compliance.*'],
+                    ['admin.consultations.index', 'calendar', __('Consultations'), 'admin.consultations.*'],
                     ['admin.articles.index', 'article', __('Articles'), 'admin.articles.*'],
                     ['admin.faqs.index', 'question', __('FAQs'), 'admin.faqs.*'],
                     ['admin.pages.index', 'file-text', __('Pages'), 'admin.pages.*'],

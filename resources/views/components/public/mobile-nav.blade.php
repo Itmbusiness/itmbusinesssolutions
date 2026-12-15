@@ -56,6 +56,9 @@
         <a href="{{ route('packages') }}" class="mt-2 rounded-control px-3 py-3 font-semibold text-navy no-underline hover:bg-page hover:no-underline">
             {{ __('Packages') }}
         </a>
+        <a href="{{ route('consultations.index') }}" class="mt-2 rounded-control px-3 py-3 font-semibold text-navy no-underline hover:bg-page hover:no-underline">
+            {{ __('Consultations') }}
+        </a>
         <a href="{{ route('page', 'requirements') }}" class="rounded-control px-3 py-3 font-semibold text-navy no-underline hover:bg-page hover:no-underline">
             {{ __('Requirements') }}
         </a>

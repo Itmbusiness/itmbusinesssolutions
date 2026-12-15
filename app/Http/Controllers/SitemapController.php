@@ -15,7 +15,7 @@ class SitemapController extends Controller
     {
         $urls = [];
         $pages = Page::query()->get()->keyBy('slug');
-        foreach (['home' => 'home', 'services.index' => 'services', 'packages' => 'packages', 'articles.index' => 'resources'] as $route => $slug) {
+        foreach (['home' => 'home', 'services.index' => 'services', 'packages' => 'packages', 'consultations.index' => 'consultations', 'articles.index' => 'resources'] as $route => $slug) {
             $page = $pages->get($slug);
             if ($page !== null && (! $page->is_published || ! $page->is_indexable)) {
                 continue;

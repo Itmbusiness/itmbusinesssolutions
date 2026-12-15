@@ -13,18 +13,37 @@ use Illuminate\Database\Eloquent\Model;
  * @property string|null $summary
  * @property string|null $body
  * @property array<int, string>|null $includes
+ * @property array<int, array{label: string, billing: string, amount_cents: int}>|null $pricing_lines
  * @property bool $is_published
  * @property int $position
  */
-#[Fillable(['slug', 'name', 'summary', 'body', 'includes', 'is_published', 'position'])]
+#[Fillable(['slug', 'name', 'summary', 'body', 'includes', 'pricing_lines', 'is_published', 'position'])]
 class Package extends Model
 {
+    public const FLAGSHIP_SLUG = 'pvt-ltd-launch-and-compliance';
+
     protected function casts(): array
     {
         return [
             'includes' => 'array',
+            'pricing_lines' => 'array',
             'is_published' => 'boolean',
         ];
+    }
+
+    public function firstYearCents(): int
+    {
+        return array_sum(array_column($this->pricing_lines ?? [], 'amount_cents'));
+    }
+
+    public function renewalCents(): int
+    {
+        return collect($this->pricing_lines ?? [])->where('billing', 'annual')->sum('amount_cents');
+    }
+
+    public static function formatUsd(int $cents): string
+    {
+        return 'US$'.number_format($cents / 100, $cents % 100 === 0 ? 0 : 2);
     }
 
     public function getRouteKeyName(): string

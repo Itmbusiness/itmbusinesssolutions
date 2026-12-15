@@ -76,7 +76,9 @@ class PageController extends Controller
     {
         return view('pages.public.packages', [
             'page' => Page::published()->where('slug', 'packages')->first(),
-            'packages' => Package::published()->ordered()->get(),
+            'packages' => Package::published()
+                ->orderByRaw('case when slug = ? then 0 else 1 end', [Package::FLAGSHIP_SLUG])
+                ->ordered()->get(),
         ]);
     }
 }

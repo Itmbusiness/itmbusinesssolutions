@@ -25,6 +25,42 @@
         documents in your written quotation.
     </x-ui.alert>
 
+    @if (auth()->user()->isClient())
+        <div class="mt-4">
+            <x-ui.button variant="secondary" :href="route('client-quotes.index')">Review written quotations</x-ui.button>
+        </div>
+    @endif
+
+    @if ($complianceCompanies->isNotEmpty())
+        <section class="mt-8" aria-labelledby="dash-compliance">
+            <h2 id="dash-compliance" class="text-h3">Company compliance</h2>
+            <div class="mt-3 grid gap-3 sm:grid-cols-2">
+                @foreach ($complianceCompanies as $company)
+                    <x-ui.card>
+                        <a class="font-semibold" href="{{ route('compliance.show', $company) }}">{{ $company->name }}</a>
+                        <p class="card-meta mt-1">View due dates, work in progress and recent filings.</p>
+                    </x-ui.card>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    <section class="mt-8" aria-labelledby="dash-consultations">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 id="dash-consultations" class="text-h3">Business consultations</h2>
+            <x-ui.button variant="secondary" :href="route('consultations.index')">Book a consultation</x-ui.button>
+        </div>
+        @foreach ($consultations as $booking)
+            <x-ui.card class="mt-3">
+                <h3 class="card-title">{{ $booking->service_snapshot['name'] }}</h3>
+                <p class="card-meta">{{ $booking->slot->startsInHarare()->format('j M Y, H:i') }} Zimbabwe time · {{ $booking->status->label() }} · {{ $booking->reference }}</p>
+                @if ($booking->status === \App\Enums\ConsultationStatus::Confirmed && $booking->joining_details)
+                    <p class="card-body mt-2">{{ $booking->joining_details }}</p>
+                @endif
+            </x-ui.card>
+        @endforeach
+    </section>
+
     <section class="mt-8" aria-labelledby="dash-applications">
         <h2 id="dash-applications" class="text-h3">{{ __('Latest requests') }}</h2>
 

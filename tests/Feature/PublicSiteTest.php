@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Article;
 use App\Models\Faq;
+use App\Models\Package;
 use App\Models\Page;
 use App\Models\Service;
 use App\Models\ServiceCategory;
@@ -91,10 +92,10 @@ class PublicSiteTest extends TestCase
             ->assertSee('"@type":"FAQPage"', false);
     }
 
-    /** Charges must never show an invented amount — the board forbids it. */
-    public function test_a_service_page_never_shows_an_invented_fee(): void
+    public function test_the_service_remains_quote_only_without_a_published_package(): void
     {
         $service = $this->service($this->category());
+        Package::where('slug', Package::FLAGSHIP_SLUG)->update(['is_published' => false]);
 
         $this->get(route('services.show', $service))
             ->assertSee('Quoted after assessment')

@@ -59,6 +59,11 @@ class PackageController extends Controller
             'summary' => ['nullable', 'string', 'max:500'],
             'body' => ['nullable', 'string'],
             'includes' => ['nullable', 'string'],
+            'pricing_lines' => ['sometimes', 'array', 'list', 'max:12'],
+            'pricing_lines.*' => ['array:label,amount,billing'],
+            'pricing_lines.*.label' => ['nullable', 'required_with:pricing_lines.*.amount', 'string', 'max:100'],
+            'pricing_lines.*.amount' => ['nullable', 'required_with:pricing_lines.*.label', 'regex:/^\d{1,6}(?:\.\d{1,2})?$/'],
+            'pricing_lines.*.billing' => ['required_with:pricing_lines.*.label', Rule::in(['one_time', 'annual'])],
             'position' => ['nullable', 'integer', 'min:0'],
         ]);
 
@@ -69,6 +74,25 @@ class PackageController extends Controller
             'trim',
             preg_split('/\R/', $validated['includes'] ?? '') ?: [],
         )));
+
+        $pricingLines = $validated['pricing_lines'] ?? null;
+        if (is_array($pricingLines)) {
+            $lines = collect($pricingLines)
+                ->filter(fn (array $line) => filled($line['label'] ?? null))
+                ->map(function (array $line): array {
+                    [$dollars, $fraction] = array_pad(explode('.', (string) $line['amount'], 2), 2, '');
+
+                    return [
+                        'label' => $line['label'],
+                        'billing' => $line['billing'],
+                        'amount_cents' => (int) $dollars * 100 + (int) str_pad($fraction, 2, '0'),
+                    ];
+                })
+                ->values()
+                ->all();
+
+            $validated['pricing_lines'] = $lines === [] ? null : $lines;
+        }
 
         return $validated;
     }

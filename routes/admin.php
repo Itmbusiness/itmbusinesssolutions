@@ -1,6 +1,9 @@
 <?php
 
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\ClientQuoteController;
+use App\Http\Controllers\Admin\ComplianceController;
+use App\Http\Controllers\Admin\ConsultationController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\LeadController;
@@ -31,12 +34,28 @@ Route::middleware(['auth', 'verified', 'admin'])
         Route::get('leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
         Route::patch('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
         Route::post('leads/{lead}/response', [LeadController::class, 'recordResponse'])->name('leads.response');
+        Route::post('leads/{lead}/quotes', [ClientQuoteController::class, 'store'])->name('leads.quotes.store');
         Route::delete('leads/{lead}', [LeadController::class, 'destroy'])->name('leads.destroy');
 
         Route::resource('categories', ServiceCategoryController::class)->except('show');
         Route::resource('services', ServiceController::class)->except('show');
         Route::resource('articles', ArticleController::class)->except('show');
         Route::resource('packages', PackageController::class)->except('show');
+
+        Route::get('compliance', [ComplianceController::class, 'index'])->name('compliance.index');
+        Route::post('compliance', [ComplianceController::class, 'storeCompany'])->name('compliance.store');
+        Route::get('compliance/{company}', [ComplianceController::class, 'show'])->name('compliance.show');
+        Route::post('compliance/{company}/engagement', [ComplianceController::class, 'activate'])->name('compliance.activate');
+        Route::patch('compliance/{company}/engagement', [ComplianceController::class, 'updateEngagement'])->name('compliance.update');
+        Route::post('compliance/{company}/obligations', [ComplianceController::class, 'storeObligation'])->name('compliance.obligations.store');
+        Route::patch('compliance/{company}/obligations/{obligation}', [ComplianceController::class, 'updateObligation'])->name('compliance.obligations.update');
+
+        Route::get('consultations', [ConsultationController::class, 'index'])->name('consultations.index');
+        Route::post('consultations/services', [ConsultationController::class, 'saveService'])->name('consultations.services.store');
+        Route::put('consultations/services/{service}', [ConsultationController::class, 'saveService'])->name('consultations.services.update');
+        Route::post('consultations/slots', [ConsultationController::class, 'storeSlot'])->name('consultations.slots.store');
+        Route::patch('consultations/slots/{slot}', [ConsultationController::class, 'updateSlot'])->name('consultations.slots.update');
+        Route::patch('consultations/bookings/{booking}', [ConsultationController::class, 'updateBooking'])->name('consultations.bookings.update');
         Route::resource('faqs', FaqController::class)->except('show');
 
         // Pages are seeded system records: editable, never created or deleted.

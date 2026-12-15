@@ -26,9 +26,11 @@ Source of truth for requirements: `docs/ITM_Website_PRD_and_Content_Pack/`.
 (their own requests to ITM), and a consultant dashboard/CRM (an independent
 consultant's own customers, notes and tasks — unrelated to ITM's leads; see
 `docs/dashboards-spec.md`).
-**Not built** (PRD Releases 2–4, needs a CRM spine first — do not half-build
-these into the lead flow): organisations and teams, versioned quotations,
-payments, document vault, applications workflow, compliance calendar.
+**Service operations:** published package prices, versioned client quotations,
+company compliance engagements and obligations, reminders and renewals, and a
+staff-managed consultancy booking calendar. See [launch operations](launch-operations.md).
+Organisation team access, integrated payments and a document vault are outside
+this release.
 
 ---
 
@@ -59,6 +61,9 @@ payments, document vault, applications workflow, compliance calendar.
 | Who can reach the admin | `app/Http/Middleware/EnsureUserIsAdmin.php`, `app/Enums/UserRole.php` |
 | Registration fields / roles | `app/Actions/Fortify/CreateNewUser.php` + `resources/views/pages/auth/register.blade.php` |
 | Client vs consultant dashboard | `app/Http/Controllers/DashboardController.php` prepares role-scoped data; `resources/views/dashboard.blade.php` dispatches to `pages/dashboard/{client,consultant}.blade.php`; shared linked stat at `components/ui/dashboard-stat.blade.php` |
+| Written quotations and acceptance | `Admin/ClientQuoteController` issues versions against leads and `ClientQuoteController` handles client review and acceptance |
+| Company compliance and reminders | `Admin/ComplianceController`, `ClientComplianceController`, and `SendComplianceReminders` scheduled in `routes/console.php` |
+| Consultancy offers and bookings | `ConsultationController` and `Admin/ConsultationController`; public slots at `/consultations` |
 | Consultant's own customers/notes/tasks | `routes/consultant.php` + `app/Http/Controllers/Consultant/` + `resources/views/pages/consultant/customers/` |
 | Workspace sidebar | `resources/views/layouts/app/sidebar.blade.php` |
 | Re-import the PRD content pack | `database/seeders/ContentPackSeeder.php`, then `php artisan db:seed` |
@@ -175,8 +180,8 @@ These are non-obvious and were each found the hard way.
     because Avast quarantines Laravel's router script as a false-positive webshell.
 11. The SQLite database lives **outside OneDrive** at `C:\itm-data\database.sqlite`
     (`DB_DATABASE` in `.env`). SQLite writes fail inside a synced folder.
-12. `composer install` needs `$env:COMPOSER = "composer.verify.json"` — the
-    committed `composer.json` cannot resolve (`laravel/boost` vs Laravel 13).
+12. Use `composer install` with the committed `composer.lock`. Dependency updates
+    resolve against the production PHP version set in `composer.json`.
 
 ---
 

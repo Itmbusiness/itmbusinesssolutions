@@ -56,6 +56,20 @@
                             @endif
                         </dd>
                     </div>
+                    @if ($snapshot = $lead->package_snapshot)
+                        <div>
+                            <dt class="card-meta">{{ __('Requested package') }}</dt>
+                            <dd class="text-ink">{{ $snapshot['name'] }}</dd>
+                            @if ($snapshot['first_year_cents'] !== null)
+                                <dd class="card-meta">
+                                    {{ __('Advertised prices were :first for year one and :renewal for annual renewal.', [
+                                        'first' => \App\Models\Package::formatUsd($snapshot['first_year_cents']),
+                                        'renewal' => \App\Models\Package::formatUsd($snapshot['renewal_cents']),
+                                    ]) }}
+                                </dd>
+                            @endif
+                        </div>
+                    @endif
                     <div>
                         <dt class="card-meta">{{ __('Goal') }}</dt>
                         <dd class="text-ink">{{ $lead->goal ? Str::headline($lead->goal) : '—' }}</dd>
@@ -65,6 +79,42 @@
                         <dd class="mt-1 whitespace-pre-line text-ink">{{ $lead->message ?: '—' }}</dd>
                     </div>
                 </dl>
+            </x-ui.card>
+
+            <x-ui.card>
+                <h2 class="card-title">Written quotations</h2>
+                @foreach ($clientQuotes as $clientQuote)
+                    <p class="mt-3 card-body">{{ $clientQuote->title }} · Version {{ $clientQuote->version }} · {{ $clientQuote->statusLabel() }} · {{ \App\Models\Package::formatUsd($clientQuote->first_year_cents) }}</p>
+                @endforeach
+                @unless ($clientQuotes->contains(fn ($clientQuote) => $clientQuote->accepted_at !== null))
+                    <p class="card-meta mt-2">Issue to a verified client account. A new version replaces any version awaiting acceptance.</p>
+                    @if ($errors->hasAny(['quote', 'title', 'first_year', 'renewal', 'scope', 'valid_until']))
+                        <x-ui.alert class="mt-3" variant="problem" title="Check quotation details">
+                            {{ $errors->first('quote') ?: $errors->first() }}
+                        </x-ui.alert>
+                    @endif
+                    <form method="POST" action="{{ route('admin.leads.quotes.store', $lead) }}" class="mt-4 grid gap-3">
+                        @csrf
+                        <x-ui.field label="Quotation title" for="quote-title">
+                            <x-ui.input id="quote-title" name="title" :value="old('title', $lead->package_snapshot['name'] ?? $lead->service?->name)" required />
+                        </x-ui.field>
+                        <div class="grid gap-3 sm:grid-cols-3">
+                            <x-ui.field label="Initial total (USD)" for="quote-first">
+                                <x-ui.input id="quote-first" name="first_year" type="number" min="0" step="0.01" :value="old('first_year', isset($lead->package_snapshot['first_year_cents']) ? $lead->package_snapshot['first_year_cents'] / 100 : '')" required />
+                            </x-ui.field>
+                            <x-ui.field label="Annual renewal (USD)" for="quote-renewal">
+                                <x-ui.input id="quote-renewal" name="renewal" type="number" min="0" step="0.01" :value="old('renewal', isset($lead->package_snapshot['renewal_cents']) ? $lead->package_snapshot['renewal_cents'] / 100 : '')" />
+                            </x-ui.field>
+                            <x-ui.field label="Valid through" for="quote-valid">
+                                <x-ui.input id="quote-valid" name="valid_until" type="date" :value="old('valid_until')" required />
+                            </x-ui.field>
+                        </div>
+                        <x-ui.field label="Itemised scope and terms" for="quote-scope" hint="Specify professional fees, authority charges, exclusions and payment terms.">
+                            <x-ui.textarea id="quote-scope" name="scope" maxlength="5000" required>{{ old('scope') }}</x-ui.textarea>
+                        </x-ui.field>
+                        <x-ui.button type="submit" class="self-start">Issue written quotation</x-ui.button>
+                    </form>
+                @endunless
             </x-ui.card>
 
             @if ($lead->consent_at)

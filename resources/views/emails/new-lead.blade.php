@@ -6,6 +6,9 @@
 **Phone:** {{ $lead->phone ?? 'Not provided' }}
 **Organisation:** {{ $lead->organisation_name ?? 'Not provided' }}
 **Service:** {{ $lead->service?->name ?? 'Not specified' }}
+@if ($lead->package_snapshot)
+**Package:** {{ $lead->package_snapshot['name'] }}
+@endif
 **Preferred contact:** {{ ucfirst($lead->preferred_channel) }}
 
 @if ($lead->message)
