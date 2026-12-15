@@ -40,9 +40,15 @@ class FlagshipPackageTest extends TestCase
 
         $this->get(route('packages'))
             ->assertOk()
+            ->assertSee('Recommended for a new Pvt Ltd')
             ->assertSeeInOrder(['Pvt Ltd Launch and Compliance', 'US$1,450', 'US$1,260', 'Pvt Ltd company registration', 'US$150', $unpriced->name])
             ->assertSee(route('quote.create', ['package' => Package::FLAGSHIP_SLUG]))
             ->assertSee(route('quote.create', ['package' => $unpriced->slug]));
+
+        $this->get(route('home'))
+            ->assertOk()
+            ->assertSeeInOrder(['Recommended for a new Pvt Ltd', 'Pvt Ltd Launch and Compliance', 'US$1,450', 'US$1,260'])
+            ->assertSee(route('quote.create', ['package' => Package::FLAGSHIP_SLUG]));
 
         $this->get(route('services.show', $service))
             ->assertOk()

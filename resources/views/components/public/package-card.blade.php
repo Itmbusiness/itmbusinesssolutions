@@ -1,6 +1,11 @@
 @props(['package'])
 
-<x-ui.card class="flex flex-col">
+@php $featured = $package->slug === \App\Models\Package::FLAGSHIP_SLUG; @endphp
+
+<x-ui.card @class(['flex flex-col', 'package-card-featured' => $featured])>
+    @if ($featured)
+        <p class="package-recommendation mb-4"><x-ui.icon name="star" weight="fill" size="15px" /> {{ __('Recommended for a new Pvt Ltd') }}</p>
+    @endif
     <h3 class="text-h3 font-semibold tracking-tight">{{ $package->name }}</h3>
     <p class="card-body mt-2">{{ $package->summary }}</p>
 
@@ -18,11 +23,11 @@
     @endif
 
     <div class="mt-auto pt-5">
-        <x-ui.button :variant="$package->slug === \App\Models\Package::FLAGSHIP_SLUG ? 'primary' : 'secondary'"
+        <x-ui.button :variant="$featured ? 'primary' : 'secondary'"
             :href="route('quote.create', ['package' => $package->slug])"
             :aria-label="__('Request a quotation for :package', ['package' => $package->name])"
             class="btn-block">
-            {{ __('Request a Package Quotation') }}
+            {{ $featured ? __('Start with this package') : __('Request a Package Quotation') }}
         </x-ui.button>
     </div>
 </x-ui.card>

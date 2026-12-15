@@ -69,6 +69,7 @@ class AdminTest extends TestCase
 
         $this->actingAs($this->admin())->get(route('admin.dashboard'))
             ->assertOk()
+            ->assertSeeInOrder(['Work needing attention', 'Reply to unanswered enquiries', 'At a glance'])
             ->assertSee('Awaiting response')
             ->assertSee(route('admin.leads.index', ['response' => 'waiting']))
             ->assertSee($waiting->reference)

@@ -11,35 +11,52 @@
     <section class="ground-navy edge-light public-hero public-hero-image public-home-hero">
         <x-public.media subject="registration" priority class="public-hero-backdrop" />
 
-        <div class="page-shell-wide public-hero-content grid items-center gap-10 pb-14 pt-14 lg:grid-cols-[1fr_0.65fr_0.45fr] lg:pb-20 lg:pt-20">
+        <div class="page-shell-wide public-hero-content grid items-center gap-10 pb-14 pt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:pb-20 lg:pt-20">
             <div>
                 <p class="eyebrow-rule text-teal-300" data-reveal="fade">
                     {{ __('Zimbabwean registration & compliance') }}
                 </p>
 
-                <h1 class="public-heading mt-6 text-balance font-semibold text-white">
-                    @foreach (explode(' ', $headline) as $i => $word)
-                        <span class="word-line"><span data-reveal="word" style="--reveal-delay: {{ 120 + $i * 70 }}ms">{{ $word }}</span></span>{{ ' ' }}
-                    @endforeach
-                </h1>
+                <h1 class="public-heading mt-6 text-balance font-semibold text-white" data-reveal="up">{{ $headline }}</h1>
 
-                <p class="mt-7 max-w-[56ch] text-pretty text-[1.0625rem] leading-relaxed text-navy-300" data-reveal="up" data-reveal-delay="620">
+                <p class="mt-7 max-w-[56ch] text-pretty text-[1.0625rem] leading-relaxed text-navy-300">
                     {{ __('Company registration, tax, NSSA, PRAZ, licensing and business documents — with clear requirements, a written quotation before you pay, and visible progress from start to finish.') }}
                 </p>
 
-                <div class="mt-9 flex flex-wrap items-center gap-3" data-reveal="up" data-reveal-delay="720">
-                    <x-ui.button href="{{ route('services.index') }}" icon-trailing="arrow-right">
-                        {{ __('Find the Right Service') }}
+                <div class="mt-9 flex flex-wrap items-center gap-3">
+                    <x-ui.button href="{{ $flagship ? route('quote.create', ['package' => $flagship->slug]) : route('services.index') }}" icon-trailing="arrow-right">
+                        {{ $flagship ? __('Start with the Pvt Ltd package') : __('Find the Right Service') }}
                     </x-ui.button>
-                    @if ($whatsapp = \App\Models\Setting::get('contact.whatsapp'))
-                        <x-ui.button variant="secondary" icon="whatsapp-logo" href="{{ 'https://wa.me/'.preg_replace('/\D/', '', $whatsapp) }}" class="on-navy">
-                            {{ __('Chat on WhatsApp') }}
-                        </x-ui.button>
-                    @endif
+                    <x-ui.button variant="secondary" href="{{ $flagship ? route('packages') : route('page', 'contact') }}" class="on-navy">
+                        {{ $flagship ? __('Compare packages') : __('Contact us') }}
+                    </x-ui.button>
                 </div>
+                @if ($whatsapp = \App\Models\Setting::get('contact.whatsapp'))
+                    <a class="mt-5 inline-flex min-h-12 items-center gap-2 text-meta font-semibold text-teal-300 hover:text-white" href="{{ 'https://wa.me/'.preg_replace('/\D/', '', $whatsapp) }}">
+                        <x-ui.icon name="whatsapp-logo" size="18px" />{{ __('Questions? Chat on WhatsApp') }}
+                    </a>
+                @endif
             </div>
 
-            <div class="glass public-promise-panel p-6" data-reveal="scale" data-reveal-delay="480">
+            @if ($flagship && filled($flagship->pricing_lines))
+                <aside class="glass public-promise-panel p-6" aria-label="{{ __('Featured package') }}">
+                    <p class="eyebrow-rule text-gold">{{ __('Recommended for a new Pvt Ltd') }}</p>
+                    <h2 class="mt-5 text-h3 font-semibold text-white">{{ $flagship->name }}</h2>
+                    <p class="mt-2 text-meta text-navy-100">{{ $flagship->summary }}</p>
+                    <dl class="mt-6 grid grid-cols-2 gap-4 border-y border-white/15 py-5">
+                        <div><dt class="text-meta text-navy-300">{{ __('Year one') }}</dt><dd class="mt-1 text-h2 font-semibold text-white">{{ $flagship->formatUsd($flagship->firstYearCents()) }}</dd></div>
+                        <div><dt class="text-meta text-navy-300">{{ __('Annual renewal') }}</dt><dd class="mt-1 text-h2 font-semibold text-white">{{ $flagship->formatUsd($flagship->renewalCents()) }}</dd></div>
+                    </dl>
+                    <p class="mt-5 text-meta font-semibold text-white">{{ __('Package highlights') }}</p>
+                    <ul class="mt-2 grid gap-2 text-meta text-navy-100">
+                        @foreach (array_slice($flagship->pricing_lines, 0, 3) as $line)
+                            <li class="flex gap-2"><x-ui.icon name="check-circle" size="17px" class="mt-0.5 flex-none text-teal-300" /><span>{{ $line['label'] }}</span></li>
+                        @endforeach
+                    </ul>
+                    <a class="mt-5 inline-flex min-h-12 items-center gap-2 font-semibold text-teal-300 hover:text-white" href="{{ route('packages') }}">{{ __('See full scope and price breakdown') }} <x-ui.icon name="arrow-right" size="16px" /></a>
+                </aside>
+            @else
+            <div class="glass public-promise-panel p-6">
                 <p class="eyebrow-rule text-gold">{{ __('How we work') }}</p>
 
                 <ul class="mt-6 flex flex-col gap-5" data-reveal-stagger="90">
@@ -62,6 +79,7 @@
 
                 <x-public.safety-note class="mt-7 border-t border-white/10 pt-5 text-navy-300" />
             </div>
+            @endif
         </div>
     </section>
 

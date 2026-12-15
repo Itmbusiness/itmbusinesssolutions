@@ -34,6 +34,7 @@ class DashboardTest extends TestCase
 
         $this->get(route('dashboard'))
             ->assertOk()
+            ->assertSeeInOrder(['Your next step', 'At a glance'])
             ->assertSee('Open requests')
             ->assertSee('Request a Service')
             ->assertDontSee('My customers');
@@ -83,6 +84,7 @@ class DashboardTest extends TestCase
 
         $this->withoutVite()->actingAs($consultant)->get(route('dashboard'))
             ->assertOk()
+            ->assertSeeInOrder(['Follow up on overdue work', 'Next follow-ups'])
             ->assertSee('Overdue follow-ups')
             ->assertSee('Call today')
             ->assertSee('Overdue')

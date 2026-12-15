@@ -18,6 +18,13 @@ navy-to-teal page gradient, translucent navy cards, light text and the same
 restrained gold accent. Gradients and glass stay behind content, never behind
 text without a solid-enough surface for contrast.
 
+The public home hero shows the published flagship package and its current
+first-year and renewal totals. Package cards have one featured state, and
+dashboards start with a useful next action before summary counts. Cards and
+public panels share `--radius-card`; controls use `--radius-control`. Hover
+movement is brief and stops when reduced motion is requested. The home package
+panel remains visible on mobile.
+
 | Layer | File |
 | --- | --- |
 | Tokens (`@theme`) and component classes | `resources/css/app.css` |

@@ -6,15 +6,23 @@
             <p class="mt-2 text-muted">{{ __('Customers and follow-ups in your own book.') }}</p>
         </div>
 
-        <x-ui.button icon="user-plus" href="{{ route('consultant.customers.create') }}">
-            {{ __('Add customer') }}
-        </x-ui.button>
     </header>
 
     @if (session('status'))
         <x-ui.alert class="mt-6" variant="success" title="{{ session('status') }}" />
     @endif
 
+    <section class="priority-panel mt-6" aria-labelledby="consultant-priority-heading">
+        <div>
+            <p class="card-kicker">{{ __('Your next step') }}</p>
+            <h2 id="consultant-priority-heading" class="mt-2 text-h3 font-semibold">{{ $overdueTaskCount > 0 ? __('Follow up on overdue work') : ($openTaskCount > 0 ? __('Review your next follow-ups') : ($customerCount === 0 ? __('Add your first customer') : __('Your follow-ups are clear'))) }}</h2>
+            <p class="mt-2 text-ink">{{ $customerCount === 0 ? __('Build your customer book to start tracking follow-ups.') : __(':overdue overdue · :open open follow-ups', ['overdue' => $overdueTaskCount, 'open' => $openTaskCount]) }}</p>
+        </div>
+        <x-ui.button :href="$openTaskCount > 0 ? '#dash-tasks' : ($customerCount === 0 ? route('consultant.customers.create') : route('consultant.customers.index'))">{{ $openTaskCount > 0 ? __('View follow-ups') : ($customerCount === 0 ? __('Add customer') : __('View customers')) }}</x-ui.button>
+    </section>
+
+    <section class="mt-8" aria-labelledby="consultant-summary-heading">
+    <h2 id="consultant-summary-heading" class="text-h3">{{ __('At a glance') }}</h2>
     {{--
         This is entirely the consultant's own book — never ITM's leads,
         quotations or clients. See docs/dashboards-spec.md.
@@ -24,6 +32,7 @@
         <x-ui.dashboard-stat :label="__('Open follow-ups')" :value="$openTaskCount" :note="__('Incomplete tasks')" href="#dash-tasks" />
         <x-ui.dashboard-stat :label="__('Overdue follow-ups')" :value="$overdueTaskCount" :note="__('Due before today')" href="#dash-tasks" />
     </div>
+    </section>
 
     <div class="mt-8 grid gap-6 lg:grid-cols-2">
         <section aria-labelledby="dash-customers">
@@ -34,7 +43,7 @@
                     Add your first customer to start tracking your own work here.
 
                     <x-slot:action>
-                        <x-ui.button icon="user-plus" href="{{ route('consultant.customers.create') }}">
+                        <x-ui.button variant="secondary" icon="user-plus" href="{{ route('consultant.customers.create') }}">
                             {{ __('Add customer') }}
                         </x-ui.button>
                     </x-slot:action>

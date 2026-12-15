@@ -1,10 +1,26 @@
 <x-layouts::admin :title="__('Overview')">
     <header>
         <p class="text-eyebrow uppercase text-teal">{{ __('Admin') }}</p>
-        <h1 class="mt-2 text-h2">{{ __('Work overview') }}</h1>
-        <p class="mt-2 text-muted">{{ __('Lead follow-up and content requiring review.') }}</p>
+        <h1 class="mt-2 text-h2">{{ __('Work needing attention') }}</h1>
+        <p class="mt-2 text-muted">{{ __('Start with conversations and enquiries that need a reply.') }}</p>
     </header>
 
+    <section class="priority-panel mt-6" aria-labelledby="admin-priority-heading">
+        <div>
+            <p class="card-kicker">{{ __('Next action') }}</p>
+            <h2 id="admin-priority-heading" class="mt-2 text-h3 font-semibold">{{ $awaitingResponseCount > 0 ? __('Reply to unanswered enquiries') : ($openInbox > 0 ? __('Review open conversations') : __('You are up to date')) }}</h2>
+            <p class="mt-2 text-ink">{{ __(':leads enquiries need a first response · :messages conversations are open', ['leads' => $awaitingResponseCount, 'messages' => $openInbox]) }}</p>
+        </div>
+        <div class="flex flex-wrap gap-3">
+            @if ($awaitingResponseCount > 0)
+                <x-ui.button :href="route('admin.leads.index', ['response' => 'waiting'])">{{ __('Open response queue') }}</x-ui.button>
+            @endif
+            <x-ui.button variant="secondary" :href="route('admin.inbox.index', ['status' => 'open'])">{{ __('Open inbox') }}</x-ui.button>
+        </div>
+    </section>
+
+    <section class="mt-8" aria-labelledby="admin-summary-heading">
+    <h2 id="admin-summary-heading" class="text-h3">{{ __('At a glance') }}</h2>
     <div class="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
         @foreach ([
             [__('Open conversations'), $openInbox, __('Messages awaiting staff action'), route('admin.inbox.index', ['status' => 'open'])],
@@ -16,6 +32,7 @@
             <x-ui.dashboard-stat :label="$label" :value="$value" :note="$note" :href="$route" />
         @endforeach
     </div>
+    </section>
 
     <section class="mt-8" aria-labelledby="awaiting-response">
         <div class="flex flex-wrap items-end justify-between gap-4">

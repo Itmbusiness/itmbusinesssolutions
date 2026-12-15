@@ -5,20 +5,29 @@
             <h1 class="mt-2 text-h2">{{ __('Your requests') }}</h1>
             <p class="mt-2 text-muted">{{ __('Follow the requests you have sent to ITM.') }}</p>
         </div>
-        <x-ui.button icon="paper-plane-tilt" href="{{ route('service-requests.create') }}">
-            {{ __('Request a Service') }}
-        </x-ui.button>
     </header>
 
     @if (session('status'))
         <x-ui.alert class="mt-6" variant="success" title="{{ session('status') }}" />
     @endif
 
+    <section class="priority-panel mt-6" aria-labelledby="client-priority-heading">
+        <div>
+            <p class="card-kicker">{{ __('Your next step') }}</p>
+            <h2 id="client-priority-heading" class="mt-2 text-h3 font-semibold">{{ $awaitingInformationCount > 0 ? __('Provide details for your request') : ($openLeadCount > 0 ? __('Check your request progress') : __('Ready to get started?')) }}</h2>
+            <p class="mt-2 text-ink">{{ $awaitingInformationCount > 0 ? __(':count request(s) are waiting for information from you.', ['count' => $awaitingInformationCount]) : ($openLeadCount > 0 ? __('Your open requests and latest updates are ready to review.') : __('Tell us what your business needs and receive a written quotation.')) }}</p>
+        </div>
+        <x-ui.button :href="$openLeadCount > 0 ? route('service-requests.index') : route('service-requests.create')">{{ $openLeadCount > 0 ? __('Review requests') : __('Request a service') }}</x-ui.button>
+    </section>
+
+    <section class="mt-8" aria-labelledby="client-summary-heading">
+    <h2 id="client-summary-heading" class="text-h3">{{ __('At a glance') }}</h2>
     <div class="mt-6 grid gap-3.5 sm:grid-cols-3">
         <x-ui.dashboard-stat :label="__('Open requests')" :value="$openLeadCount" :note="__('Current open status')" :href="route('service-requests.index')" />
         <x-ui.dashboard-stat :label="__('Awaiting information')" :value="$awaitingInformationCount" :note="__('ITM may need more details')" :href="route('service-requests.index')" />
         <x-ui.dashboard-stat :label="__('All requests')" :value="$leadCount" :note="__('Since you joined')" :href="route('service-requests.index')" />
     </div>
+    </section>
 
     <x-ui.alert class="mt-3.5" variant="info" title="Requirements may change after assessment">
         This workspace helps you prepare. A consultant confirms the final list of

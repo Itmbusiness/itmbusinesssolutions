@@ -65,11 +65,11 @@
 
     {{-- ── Header ──────────────────────────────────────────────────── --}}
     <header class="site-header border-b border-transparent">
-        <div class="page-shell-wide relative flex items-center gap-6 py-3.5">
-            <a href="{{ route('home') }}" class="flex flex-none items-center gap-3 no-underline hover:no-underline">
+        <div class="page-shell-wide relative flex items-center gap-3 py-3.5 lg:gap-6">
+            <a href="{{ route('home') }}" class="flex flex-none items-center gap-2 no-underline hover:no-underline sm:gap-3">
                 <img src="{{ asset('images/itm-logo.png') }}" alt="" class="size-10 rounded-control object-cover">
                 <span class="leading-tight">
-                    <span class="block font-semibold tracking-tight text-navy">{{ config('app.name') }}</span>
+                    <span class="block max-w-[12ch] text-[13px] font-semibold leading-tight tracking-tight text-navy sm:max-w-none sm:text-base">{{ config('app.name') }}</span>
                     @if ($chrome->has('site.tagline'))
                         <span class="hidden text-[11px] text-muted sm:block">{{ $chrome->setting('site.tagline') }}</span>
                     @endif
@@ -86,7 +86,7 @@
                 <a href="{{ route('consultations.index') }}" @class(['whitespace-nowrap no-underline hover:no-underline', 'text-teal' => request()->routeIs('consultations.*'), 'text-navy hover:text-teal' => ! request()->routeIs('consultations.*')])>{{ __('Consultations') }}</a>
             </nav>
 
-            <div class="ms-auto flex flex-none items-center gap-3 lg:ms-0">
+            <div class="ms-auto flex flex-none items-center gap-2 sm:gap-3 lg:ms-0">
                 <x-ui.theme-toggle />
                 @auth
                     <x-public.account-menu class="hidden sm:flex" />

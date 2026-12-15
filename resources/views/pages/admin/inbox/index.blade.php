@@ -1,14 +1,17 @@
 <x-layouts::admin title="Inbox">
     <h1 class="text-h2 text-navy-900">{{ __('Inbox') }}</h1>
-    <p class="mb-6 mt-2 text-meta text-slate-600">{{ __('Website, email, WhatsApp, Messenger and Instagram conversations.') }}</p>
-    <div class="mb-5 flex flex-wrap gap-2" aria-label="{{ __('Channel connection status') }}">
-        <span class="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900">{{ __('Website active') }}</span>
-        @foreach ($connections as $name => $connected)
-            <span @class(['rounded-full px-3 py-1 text-xs font-semibold', 'bg-teal-50 text-teal-900' => $connected, 'bg-amber-50 text-amber-900' => ! $connected])>{{ $name }}: {{ $connected ? __('configured') : __('setup needed') }}</span>
-        @endforeach
-    </div>
+    <p class="mb-6 mt-2 text-meta text-slate-600">{{ __('Find a conversation, reply and track who owns the follow-up.') }}</p>
+    <details class="inbox-connections mb-5 rounded-card border border-line p-4">
+        <summary class="cursor-pointer font-semibold">{{ __('Channel connections') }} <span class="ms-2 text-meta font-normal text-muted">{{ collect($connections)->filter()->count() + 1 }} {{ __('active') }}</span></summary>
+        <div class="mt-4 flex flex-wrap gap-2" aria-label="{{ __('Channel connection status') }}">
+            <span class="rounded-full bg-teal-50 px-3 py-1 text-xs font-semibold text-teal-900">{{ __('Website active') }}</span>
+            @foreach ($connections as $name => $connected)
+                <span @class(['rounded-full px-3 py-1 text-xs font-semibold', 'bg-teal-50 text-teal-900' => $connected, 'bg-amber-50 text-amber-900' => ! $connected])>{{ $name }}: {{ $connected ? __('configured') : __('setup needed') }}</span>
+            @endforeach
+        </div>
+    </details>
     @if ($emailSync?->last_error)<p class="mb-5 rounded-card bg-red-50 p-3 text-sm text-red-800">{{ __('Email sync needs attention:') }} {{ $emailSync->last_error }}</p>@endif
-    <form method="GET" action="{{ route('admin.inbox.index') }}" class="mb-5 grid gap-3 rounded-card border border-slate-200 bg-white p-4 sm:grid-cols-4">
+    <form method="GET" action="{{ route('admin.inbox.index') }}" class="mb-5 grid gap-3 rounded-card border border-slate-200 bg-white p-4 sm:grid-cols-4" aria-label="{{ __('Filter conversations') }}">
         <div><label for="inbox-search" class="mb-1 block font-semibold">{{ __('Search contact') }}</label><input id="inbox-search" name="q" value="{{ request('q') }}" class="w-full rounded-control border border-slate-300 px-3 py-2"></div>
         <div><label for="inbox-channel" class="mb-1 block font-semibold">{{ __('Channel') }}</label><select id="inbox-channel" name="channel" class="w-full rounded-control border border-slate-300 px-3 py-2"><option value="">{{ __('All channels') }}</option>@foreach (['website', 'email', 'whatsapp', 'messenger', 'instagram'] as $value)<option value="{{ $value }}" @selected($channel === $value)>{{ ucfirst($value) }}</option>@endforeach</select></div>
         <div><label for="inbox-status" class="mb-1 block font-semibold">{{ __('Status') }}</label><select id="inbox-status" name="status" class="w-full rounded-control border border-slate-300 px-3 py-2"><option value="">{{ __('All statuses') }}</option>@foreach (['open' => 'Open', 'pending' => 'Awaiting contact', 'closed' => 'Closed'] as $value => $label)<option value="{{ $value }}" @selected($status === $value)>{{ $label }}</option>@endforeach</select></div>

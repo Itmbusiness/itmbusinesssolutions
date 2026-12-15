@@ -4,12 +4,12 @@
     <dl class="mt-4 grid gap-3 {{ $package->hasAnnualPricing() ? 'sm:grid-cols-2' : '' }}">
         <div>
             <dt class="card-meta">{{ $package->hasAnnualPricing() ? __('Year one') : __('One-time price') }}</dt>
-            <dd class="text-lg font-semibold text-ink">{{ $package->formatUsd($package->firstYearCents()) }}</dd>
+            <dd @class(['font-semibold text-navy', 'text-h2' => $package->slug === \App\Models\Package::FLAGSHIP_SLUG, 'text-lg' => $package->slug !== \App\Models\Package::FLAGSHIP_SLUG])>{{ $package->formatUsd($package->firstYearCents()) }}</dd>
         </div>
         @if ($package->hasAnnualPricing())
             <div>
                 <dt class="card-meta">{{ __('Annual renewal') }}</dt>
-                <dd class="text-lg font-semibold text-ink">{{ $package->formatUsd($package->renewalCents()) }}</dd>
+                <dd class="text-lg font-semibold text-navy">{{ $package->formatUsd($package->renewalCents()) }}</dd>
             </div>
         @endif
     </dl>
