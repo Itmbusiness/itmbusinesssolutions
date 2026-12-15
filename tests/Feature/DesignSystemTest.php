@@ -19,6 +19,16 @@ class DesignSystemTest extends TestCase
         $response->assertSee('ITM Business Solutions');
     }
 
+    public function test_theme_toggle_uses_the_existing_appearance_preference(): void
+    {
+        $html = Blade::render('<x-ui.theme-toggle />');
+
+        $this->assertStringContainsString('Toggle colour theme', $html);
+        $this->assertStringContainsString('data-theme-toggle', $html);
+        $this->assertStringContainsString('Dark mode', $html);
+        $this->assertStringContainsString('Light mode', $html);
+    }
+
     public function test_buttons_default_to_the_filled_teal_primary(): void
     {
         $html = Blade::render('<x-ui.button>Request a Quotation</x-ui.button>');

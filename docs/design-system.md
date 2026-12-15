@@ -1,15 +1,22 @@
-# ITM design system
+# ITM Business Solutions design system
 
-The source of truth is `docs/Waiting on screen selections/ITM Design System.dc.html`
+The light palette source is `docs/Waiting on screen selections/ITM Design System.dc.html`
 (prompt 01, "Master visual system"). Open it in a browser to see the original board.
 
 The `_ds/nocturne-*` folder shipped alongside it is **not** the ITM system. The board
-says so explicitly: Nocturne is a dark blurple interface, incompatible with ITM's
-gold-on-navy mark and the off-white page rule. ITM's palette wins; what we inherited
+said so explicitly: Nocturne is a dark blurple interface, incompatible with the
+gold-on-navy mark and the off-white page rule. The brand palette wins; what we inherited
 from Nocturne is its *method* — Inter, tonal ramps, a compact spacing scale, outlined
 secondary actions, themed focus rings, Phosphor icons.
 
 ## Where it lives
+
+The site now supports Light, Dark and System appearance through Flux's existing
+preference. A shared theme button is available on public, admin and workspace
+layouts. Light mode keeps the source board's off-white ground. Dark mode uses a
+navy-to-teal page gradient, translucent navy cards, light text and the same
+restrained gold accent. Gradients and glass stay behind content, never behind
+text without a solid-enough surface for contrast.
 
 | Layer | File |
 | --- | --- |

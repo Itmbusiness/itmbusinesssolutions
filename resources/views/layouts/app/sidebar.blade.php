@@ -38,6 +38,7 @@
             <flux:spacer />
 
             <flux:sidebar.nav>
+                <x-ui.theme-toggle class="mb-2" />
                 @if (auth()->user()->isAdmin())
                     <flux:sidebar.item icon="cog-6-tooth" :href="route('admin.dashboard')">
                         {{ __('Site admin') }}

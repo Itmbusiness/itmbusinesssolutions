@@ -87,6 +87,7 @@
             </nav>
 
             <div class="ms-auto flex flex-none items-center gap-3 lg:ms-0">
+                <x-ui.theme-toggle />
                 @auth
                     <x-public.account-menu class="hidden sm:flex" />
                 @else

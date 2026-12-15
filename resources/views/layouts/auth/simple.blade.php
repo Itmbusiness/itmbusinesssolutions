@@ -23,6 +23,7 @@
                 <p class="text-center text-meta text-muted">
                     ITM Business Solutions will never ask for your password, banking PIN or a one-time code.
                 </p>
+                <div class="flex justify-center"><x-ui.theme-toggle /></div>
             </div>
         </div>
 

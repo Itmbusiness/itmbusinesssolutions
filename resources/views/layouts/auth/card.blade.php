@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', app()->getLocale()) }}" class="dark">
+<html lang="{{ str_replace('_', '-', app()->getLocale()) }}">
     <head>
         @include('partials.head')
     </head>
@@ -19,6 +19,7 @@
                         <div class="px-10 py-8">{{ $slot }}</div>
                     </div>
                 </div>
+                <div class="flex justify-center"><x-ui.theme-toggle /></div>
             </div>
         </div>
 

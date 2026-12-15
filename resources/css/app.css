@@ -1131,20 +1131,7 @@ select:focus[data-flux-control] {
     @apply outline-hidden ring-2 ring-accent ring-offset-2 ring-offset-white;
 }
 
-/* ==========================================================================
-   Light-only guard. Deliberately unlayered.
-
-   The ITM board defines a light system only, but Flux's `@fluxAppearance`
-   adds `.dark` to <html> whenever the visitor's OS prefers dark, and injects
-   an inline `<style>:root.dark { color-scheme: dark }</style>` into the head.
-   Native controls then paint dark — unchecked radios and checkboxes render as
-   solid blobs — on an otherwise light page.
-
-   That injected style is unlayered, and unlayered CSS beats everything in a
-   cascade layer no matter how specific, so this override cannot live in
-   `@layer base`. Kept here, unlayered, where `html:root.dark` (0,2,1)
-   out-specifies Flux's `:root.dark` (0,2,0).
-   ========================================================================== */
+/* Public page layouts and media. Appearance overrides follow below. */
 @layer components {
     [x-cloak] { display: none !important; }
 
@@ -1234,8 +1221,98 @@ select:focus[data-flux-control] {
     }
 }
 
+/* Shared appearance. Flux owns the light/dark/system choice and persists it. */
 html:root.dark {
-    color-scheme: light;
+    color-scheme: dark;
+    --color-page: #0b1524;
+    --color-ink: #c8d5e1;
+    --color-muted: #a8bbcb;
+    --color-line: #3d5870;
+    --color-line-soft: #2a4359;
+    --color-teal-100: #173c50;
+    --color-teal-tint: #173c50;
+    --color-teal-tint-line: #346277;
+    --color-success-tint: #183c35;
+    --color-success-tint-line: #356b59;
+    --color-success-ink: #b1e8cd;
+    --color-attention-tint: #47361f;
+    --color-attention-tint-line: #806338;
+    --color-attention-ink: #f2d29b;
+    --color-problem-tint: #442b31;
+    --color-problem-tint-line: #824a52;
+    --color-problem-ink: #f2bbc1;
+}
+
+body {
+    background: radial-gradient(circle at 85% 5%, rgb(36 123 160 / 0.09), transparent 40%),
+        linear-gradient(160deg, #f8fafb, var(--color-page) 65%);
+}
+
+html:root.dark body {
+    color: #edf4f8;
+    background: radial-gradient(circle at 88% 4%, rgb(36 123 160 / 0.25), transparent 38%),
+        radial-gradient(circle at 8% 75%, rgb(21 74 103 / 0.2), transparent 48%),
+        linear-gradient(150deg, #0b1524, #10263a 58%, #0b1524);
+}
+
+.theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 48px;
+    min-width: 48px;
+    padding: 10px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: rgb(255 255 255 / 0.82);
+    color: #152a45;
+    font-size: var(--text-meta);
+    font-weight: 600;
+    cursor: pointer;
+}
+.theme-toggle:hover { border-color: var(--color-teal); }
+.theme-toggle i { font-size: 19px; }
+.theme-icon-dark, .theme-label-dark { display: none; }
+html:root.dark .theme-icon-dark, html:root.dark .theme-label-dark { display: inline; }
+html:root.dark .theme-icon-light, html:root.dark .theme-label-light { display: none; }
+.ground-navy .theme-toggle, .sidebar-navy .theme-toggle {
+    color: #f4f7f9;
+    background: rgb(255 255 255 / 0.09);
+    border-color: rgb(255 255 255 / 0.22);
+}
+
+html:root.dark :is(.card, .choice, .input, .btn-icon, .site-header, .public-contact-form, .public-content-band, .public-quote-next, .admin-image-item),
+html:root.dark .bg-white {
+    background: rgb(21 42 69 / 0.88);
+    border-color: var(--color-line);
+    color: #edf4f8;
+    backdrop-filter: blur(14px);
+}
+html:root.dark .card-navy { background: #152a45; }
+html:root.dark .site-header { background: rgb(11 21 36 / 0.88); }
+html:root.dark .theme-toggle { background: rgb(21 42 69 / 0.8); color: #edf4f8; }
+html:root.dark :is(.text-navy, .text-navy-900, .text-navy-800, .text-navy-700, .btn-quiet, .btn-whatsapp) { color: #edf4f8; }
+html:root.dark :is(.text-slate-600, .text-slate-700, .text-slate-900, .text-stone-800) { color: #c8d5e1; }
+html:root.dark :is(.bg-slate-50, .bg-slate-100, .bg-teal-50) { background-color: #19354b; }
+html:root.dark :is(.border-slate-200, .border-slate-300) { border-color: var(--color-line); }
+html:root.dark :is(.input, textarea, select) { color: #edf4f8; background-color: #142b43; border-color: var(--color-line); }
+html:root.dark .input::placeholder { color: #a8bbcb; }
+html:root.dark main a:not(.btn):not(.theme-toggle),
+html:root.dark .card a:not(.btn):not(.theme-toggle) { color: #8dd4e3; }
+html:root.dark main a:not(.btn):not(.theme-toggle):hover,
+html:root.dark .card a:not(.btn):not(.theme-toggle):hover { color: #b4e7f0; }
+html:root.dark .site-header a:not(.btn) { color: #edf4f8; }
+html:root.dark .site-header a.text-teal { color: #8dd4e3; }
+html:root.dark .btn-primary { background: linear-gradient(135deg, #247ba0, #195a79); color: white; }
+html:root.dark .btn-primary:hover { background: linear-gradient(135deg, #318bad, #216b8b); }
+html:root.dark .btn-secondary { color: #b4e7f0; border-color: #6cb8cf; }
+html:root.dark .badge-info { color: #b4e7f0; }
+html:root.dark .public-hero-image, html:root.dark .public-process-sequence { background-color: #0b1524; }
+html:root.dark .site-header .scroll-rail { opacity: 0.55; }
+
+@media (max-width: 640px) {
+    .site-header .theme-toggle :is(.theme-label-light, .theme-label-dark) { display: none; }
 }
 
 /* Flux uses utility-layer text colours; keep the navy sidebar overrides unlayered. */

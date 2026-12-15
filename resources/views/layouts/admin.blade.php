@@ -51,6 +51,7 @@
             </nav>
 
             <div class="border-t border-white/10 px-3 py-4">
+                <x-ui.theme-toggle class="mb-2" />
                 <a href="{{ route('home') }}" class="flex items-center gap-3 rounded-control px-3 py-2 text-meta text-navy-300 no-underline hover:bg-white/5 hover:text-white hover:no-underline">
                     <x-ui.icon name="arrow-left" size="17px" />{{ __('Back to website') }}
                 </a>
