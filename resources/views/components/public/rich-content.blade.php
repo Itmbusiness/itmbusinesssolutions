@@ -44,7 +44,7 @@
                     @endforeach
                 </ul>
             @else
-                <div class="prose-itm {{ $block['heading'] ? 'mt-3' : '' }}">
+                <div class="prose-itm overflow-x-auto {{ $block['heading'] ? 'mt-3' : '' }}">
                     {!! \App\Support\SafeMarkdown::toHtml($block['body']) !!}
                 </div>
             @endif

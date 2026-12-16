@@ -1,5 +1,5 @@
-<div class="relative mb-6 w-full">
-    <flux:heading size="xl" level="1">{{ __('Settings') }}</flux:heading>
-    <flux:subheading size="lg" class="mb-6">{{ __('Manage your profile and account settings') }}</flux:subheading>
-    <flux:separator variant="subtle" />
-</div>
+<header class="border-b border-line pb-6">
+    <p class="text-eyebrow uppercase text-teal">{{ __('Workspace') }}</p>
+    <h1 class="mt-2 text-h2">{{ __('Settings') }}</h1>
+    <p class="mt-2 text-muted">{{ __('Manage your profile, security, and appearance preferences.') }}</p>
+</header>

@@ -49,6 +49,31 @@
                 </x-ui.card>
 
                 <x-ui.card>
+                    <h2 class="card-title">{{ __('Quick Facts & Direct Answer (AEO)') }}</h2>
+                    <p class="card-body mt-1">{{ __('Concise factual summary shown directly below the service header for visitors and AI answer engines.') }}</p>
+                    <div class="mt-4 flex flex-col gap-5">
+                        <x-ui.field :label="__('Direct answer (40–60 words)')" for="quick_answer" :error="$errors->first('quick_answer')"
+                            hint="{{ __('Plain-English definition of what this service covers in Zimbabwe.') }}">
+                            <x-ui.textarea id="quick_answer" name="quick_answer" :invalid="$errors->has('quick_answer')">{{ old('quick_answer', $service->quick_answer) }}</x-ui.textarea>
+                        </x-ui.field>
+                        <div class="grid gap-4 sm:grid-cols-2">
+                            <x-ui.field :label="__('Governing authority')" for="governing_authority" :error="$errors->first('governing_authority')"
+                                hint="{{ __('e.g. Companies & Intellectual Property Zimbabwe (CIPZ)') }}">
+                                <x-ui.input id="governing_authority" name="governing_authority" :value="old('governing_authority', $service->governing_authority)" />
+                            </x-ui.field>
+                            <x-ui.field :label="__('Key statutory forms / portals')" for="statutory_forms" :error="$errors->first('statutory_forms')"
+                                hint="{{ __('e.g. CR5, CR6, ITF263, PRAZ eGP') }}">
+                                <x-ui.input id="statutory_forms" name="statutory_forms" :value="old('statutory_forms', $service->statutory_forms)" />
+                            </x-ui.field>
+                        </div>
+                        <x-ui.field :label="__('Typical processing window')" for="typical_turnaround" :error="$errors->first('typical_turnaround')"
+                            hint="{{ __('Realistic range with authority caveat, e.g. Typically 5–7 working days post-name approval.') }}">
+                            <x-ui.input id="typical_turnaround" name="typical_turnaround" :value="old('typical_turnaround', $service->typical_turnaround)" />
+                        </x-ui.field>
+                    </div>
+                </x-ui.card>
+
+                <x-ui.card>
                     <h2 class="card-title">{{ __('Page sections') }}</h2>
                     <p class="card-body mt-1">{{ __('One item per line. Leave a section empty to hide it.') }}</p>
 
@@ -83,6 +108,12 @@
                         <x-ui.choice type="checkbox" name="price_is_starting" value="1" :checked="(bool) old('price_is_starting', $service->price_is_starting)">
                             {{ __('Starting price ("From …")') }}
                         </x-ui.choice>
+                    </div>
+                    <div class="mt-4">
+                        <x-ui.field :label="__('Statutory / authority fee summary')" for="statutory_fee_summary" :error="$errors->first('statutory_fee_summary')"
+                            hint="{{ __('Optional note shown in the Charges table, e.g. Official CIPZ tariffs itemized separately in your written quote.') }}">
+                            <x-ui.input id="statutory_fee_summary" name="statutory_fee_summary" :value="old('statutory_fee_summary', $service->statutory_fee_summary)" />
+                        </x-ui.field>
                     </div>
                 </x-ui.card>
 

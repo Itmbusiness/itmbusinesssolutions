@@ -3,10 +3,10 @@
 <aside class="public-contact-channels" aria-labelledby="contact-channels-heading">
     <h2 id="contact-channels-heading" class="text-h3">{{ __('Contact ITM Business Solutions') }}</h2>
     <dl class="public-contact-details mt-5">
-        @if ($chrome->has('contact.whatsapp'))
+        @if ($whatsappUrl = $chrome->whatsappUrl('Hi ITM Business Solutions, I am contacting you from your website and would like assistance.'))
             <div>
                 <dt><x-ui.icon name="whatsapp-logo" size="24px" class="text-success" />{{ __('WhatsApp') }}</dt>
-                <dd><a href="{{ 'https://wa.me/'.preg_replace('/\D/', '', $chrome->setting('contact.whatsapp')) }}">{{ $chrome->setting('contact.whatsapp') }}<x-ui.icon name="arrow-up-right" size="16px" /></a></dd>
+                <dd><a href="{{ $whatsappUrl }}" target="_blank" rel="noopener" data-analytics-event="whatsapp_cta_click" data-analytics-label="contact-channels">{{ $chrome->setting('contact.whatsapp') }}<x-ui.icon name="arrow-up-right" size="16px" /></a></dd>
             </div>
         @endif
         @if ($chrome->has('contact.phone'))

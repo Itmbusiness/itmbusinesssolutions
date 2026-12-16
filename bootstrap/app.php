@@ -3,6 +3,7 @@
 use App\Http\Middleware\CaptureLeadAttribution;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsConsultant;
+use App\Http\Middleware\RedirectLegacyWordPressUrls;
 use App\Http\Middleware\SecurityHeaders;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -16,7 +17,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware): void {
-        $middleware->web(append: [
+        $middleware->web(prepend: [
+            RedirectLegacyWordPressUrls::class,
+        ], append: [
             CaptureLeadAttribution::class,
             SecurityHeaders::class,
         ]);

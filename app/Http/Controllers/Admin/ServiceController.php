@@ -20,6 +20,7 @@ class ServiceController extends Controller
             'services' => Service::query()
                 ->when($request->filled('q'), fn ($query) => $query->where('name', 'like', Sql::likePattern($request->string('q')->toString())))
                 ->with('category')
+                ->withCount('leads')
                 ->ordered()
                 ->paginate(30)
                 ->withQueryString(),
@@ -74,6 +75,10 @@ class ServiceController extends Controller
             'slug' => ['nullable', 'string', 'max:255', 'regex:/^[a-z0-9-]+$/', Rule::unique('services', 'slug')->ignore($service)],
             'summary' => ['nullable', 'string', 'max:500'],
             'intro' => ['nullable', 'string', 'max:2000'],
+            'quick_answer' => ['nullable', 'string', 'max:1000'],
+            'governing_authority' => ['nullable', 'string', 'max:255'],
+            'statutory_forms' => ['nullable', 'string', 'max:255'],
+            'typical_turnaround' => ['nullable', 'string', 'max:255'],
             'suited_to' => ['nullable', 'string'],
             'includes' => ['nullable', 'string'],
             'requirements' => ['nullable', 'string'],
@@ -81,6 +86,7 @@ class ServiceController extends Controller
             'charges_note' => ['nullable', 'string'],
             'price' => ['nullable', 'regex:/^\d{1,6}(?:\.\d{1,2})?$/'],
             'price_unit' => ['nullable', 'string', 'max:80'],
+            'statutory_fee_summary' => ['nullable', 'string', 'max:255'],
             'processing_note' => ['nullable', 'string'],
             'source_note' => ['nullable', 'string'],
             'seo_title' => ['nullable', 'string', 'max:255'],

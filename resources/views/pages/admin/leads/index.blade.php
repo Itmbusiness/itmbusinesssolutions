@@ -1,10 +1,5 @@
 <x-layouts::admin :title="__('Leads')">
-    <header class="flex flex-wrap items-end justify-between gap-4">
-        <div>
-            <p class="text-eyebrow uppercase text-teal">{{ __('Admin') }}</p>
-            <h1 class="mt-2 text-h2">{{ __('Leads') }}</h1>
-        </div>
-
+    <x-admin.header :title="__('Leads')">
         <form method="GET" action="{{ route('admin.leads.index') }}" class="flex flex-wrap items-end gap-2">
             @if ($activeStatus)
                 <input type="hidden" name="status" value="{{ $activeStatus }}">
@@ -14,7 +9,7 @@
             </x-ui.field>
             <x-ui.button variant="secondary" type="submit">{{ __('Search') }}</x-ui.button>
         </form>
-    </header>
+    </x-admin.header>
 
     <nav class="mt-6 flex flex-wrap gap-2" aria-label="{{ __('Filter by status') }}">
         <a href="{{ route('admin.leads.index', ['q' => request('q')]) }}"
@@ -54,7 +49,7 @@
             <tbody>
                 @foreach ($leads as $lead)
                     <tr>
-                        <th scope="row" class="font-mono font-normal">
+                        <th scope="row" class="whitespace-nowrap font-mono font-normal">
                             <a href="{{ route('admin.leads.show', $lead) }}">{{ $lead->reference }}</a>
                         </th>
                         <td>

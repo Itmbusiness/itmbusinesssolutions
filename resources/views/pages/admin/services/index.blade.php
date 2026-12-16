@@ -14,6 +14,7 @@
             <tr>
                 <th scope="col">{{ __('Name') }}</th>
                 <th scope="col">{{ __('Category') }}</th>
+                <th scope="col">{{ __('Price') }}</th>
                 <th scope="col">{{ __('Status') }}</th>
                 <th scope="col">{{ __('Leads') }}</th>
                 <th scope="col"><span class="sr-only">{{ __('Actions') }}</span></th>
@@ -27,6 +28,9 @@
                         <span class="block card-meta font-mono">/services/{{ $service->slug }}</span>
                     </th>
                     <td class="text-muted">{{ $service->category?->name }}</td>
+                    <td class="whitespace-nowrap text-meta font-semibold text-teal">
+                        {{ $service->formattedPrice() ?? __('Quoted') }}
+                    </td>
                     <td class="flex flex-wrap gap-1.5">
                         <x-ui.badge :variant="$service->is_published ? 'success' : 'neutral'">
                             {{ $service->is_published ? __('Published') : __('Draft') }}
@@ -35,7 +39,7 @@
                             <x-ui.badge variant="featured">{{ __('Featured') }}</x-ui.badge>
                         @endif
                     </td>
-                    <td class="text-muted">{{ $service->leads()->count() }}</td>
+                    <td class="text-muted">{{ $service->leads_count }}</td>
                     <td class="text-right">
                         <a href="{{ route('services.show', $service) }}" class="text-meta" target="_blank" rel="noopener">{{ __('View') }}</a>
                     </td>

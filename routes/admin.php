@@ -8,6 +8,7 @@ use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DocumentTemplateController;
 use App\Http\Controllers\Admin\FaqController;
 use App\Http\Controllers\Admin\InboxController;
+use App\Http\Controllers\Admin\IntegrationController;
 use App\Http\Controllers\Admin\LeadController;
 use App\Http\Controllers\Admin\PackageController;
 use App\Http\Controllers\Admin\PageController;
@@ -76,6 +77,17 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::get('pages', [PageController::class, 'index'])->name('pages.index');
         Route::get('pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
         Route::put('pages/{page}', [PageController::class, 'update'])->name('pages.update');
+
+        Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
+        Route::put('integrations/{integration}', [IntegrationController::class, 'update'])
+            ->where('integration', '[a-z0-9_]+')
+            ->name('integrations.update');
+        Route::post('integrations/{integration}/test', [IntegrationController::class, 'test'])
+            ->where('integration', '[a-z0-9_]+')
+            ->name('integrations.test');
+        Route::delete('integrations/{integration}', [IntegrationController::class, 'destroy'])
+            ->where('integration', '[a-z0-9_]+')
+            ->name('integrations.destroy');
 
         Route::get('settings', [SettingController::class, 'edit'])->name('settings.edit');
         Route::put('settings', [SettingController::class, 'update'])->name('settings.update');

@@ -54,4 +54,33 @@ class SiteChrome
     {
         return filled(Setting::get($key));
     }
+
+    public function whatsappUrl(?string $message = null): ?string
+    {
+        return WhatsAppLink::url($message ?? 'Hi ITM Business Solutions, I would like a written quotation for company registration or compliance support.');
+    }
+
+    /**
+     * @return list<string>
+     */
+    public function paymentMethods(): array
+    {
+        $raw = Setting::get('site.payment_methods');
+
+        if (! filled($raw)) {
+            return [];
+        }
+
+        return array_values(array_filter(array_map(
+            static fn (string $item): string => trim($item),
+            preg_split('/[\r\n,]+/', (string) $raw, -1, PREG_SPLIT_NO_EMPTY) ?: [],
+        )));
+    }
+
+    public function ga4Id(): ?string
+    {
+        $id = trim((string) Setting::get('analytics.ga4_id'));
+
+        return preg_match('/^G-[A-Z0-9]{4,20}$/', $id) === 1 ? $id : null;
+    }
 }

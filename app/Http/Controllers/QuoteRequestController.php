@@ -34,14 +34,42 @@ class QuoteRequestController extends Controller
             ? Service::published()->where('slug', $requestedService)->first()
             : null;
         $requestedPackage = $request->query('package');
+        $requestedGoal = $request->query('goal');
+        $selectedGoal = is_string($requestedGoal) ? ServiceGoal::tryFrom($requestedGoal)?->value : null;
+
+        $requestedOrgStatus = $request->query('organisation_status');
+        $selectedOrgStatus = is_string($requestedOrgStatus) && in_array($requestedOrgStatus, ['not-registered', 'registered', 'unsure'], true)
+            ? $requestedOrgStatus
+            : null;
+
+        $prefilledOrganisationName = $this->cleanQueryText($request->query('organisation_name'), 255);
+        $prefilledMessage = $this->cleanQueryText($request->query('summary'), 1800, true);
+        $sourceTool = $this->cleanQueryText($request->query('tool'), 100);
 
         return view('pages.public.quote', [
             'service' => $service,
             'packages' => Package::published()->ordered()->get(),
             'selectedPackageSlug' => is_string($requestedPackage) ? $requestedPackage : '',
+            'selectedGoal' => $selectedGoal,
+            'selectedOrgStatus' => $selectedOrgStatus,
+            'prefilledOrganisationName' => $prefilledOrganisationName,
+            'prefilledMessage' => $prefilledMessage,
+            'sourceTool' => $sourceTool,
             'services' => Service::published()->ordered()->with('category')->get()->groupBy(fn (Service $s) => $s->category->name),
             'goals' => ServiceGoal::cases(),
         ]);
+    }
+
+    private function cleanQueryText(mixed $value, int $maxLength, bool $preserveNewlines = false): ?string
+    {
+        if (! is_string($value)) {
+            return null;
+        }
+
+        $pattern = $preserveNewlines ? '/[\x00-\x08\x0B\x0C\x0E-\x1F\x7F]/u' : '/[\x00-\x1F\x7F]/u';
+        $cleaned = trim(preg_replace($pattern, '', $value) ?? '');
+
+        return $cleaned === '' ? null : mb_substr($cleaned, 0, $maxLength);
     }
 
     public function store(Request $request, MarketingConsent $marketingConsent, IngestMessage $inbox): RedirectResponse

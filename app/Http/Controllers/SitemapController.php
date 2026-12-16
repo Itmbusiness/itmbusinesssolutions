@@ -15,7 +15,14 @@ class SitemapController extends Controller
     {
         $urls = [];
         $pages = Page::query()->get()->keyBy('slug');
-        $hubs = ['home' => 'home', 'services.index' => 'services', 'packages' => 'packages', 'consultations.index' => 'consultations', 'articles.index' => 'resources'];
+        $hubs = [
+            'home' => 'home',
+            'services.index' => 'services',
+            'packages' => 'packages',
+            'statutory-fees-guide' => 'zimbabwe-statutory-fees-guide',
+            'consultations.index' => 'consultations',
+            'articles.index' => 'resources',
+        ];
         foreach ($hubs as $route => $slug) {
             $page = $pages->get($slug);
             if ($page !== null && (! $page->is_published || ! $page->is_indexable)) {
@@ -45,6 +52,20 @@ class SitemapController extends Controller
                 'loc' => route('articles.show', $article),
                 'priority' => '0.6',
                 'lastmod' => $article->updated_at?->toAtomString(),
+            ];
+        }
+
+        $urls[] = [
+            'loc' => route('tools.index'),
+            'priority' => '0.8',
+            'lastmod' => null,
+        ];
+
+        foreach (array_keys(config('tools.items', [])) as $toolSlug) {
+            $urls[] = [
+                'loc' => route('tools.show', $toolSlug),
+                'priority' => '0.8',
+                'lastmod' => null,
             ];
         }
 

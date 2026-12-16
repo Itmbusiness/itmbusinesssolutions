@@ -27,8 +27,12 @@ class SettingController extends Controller
         'contact.email' => ['Email address', 'contact', null],
         'contact.hours' => ['Office hours', 'contact', null],
         'contact.address' => ['Address', 'contact', null],
+        'contact.gbp_review_url' => ['Google review link', 'contact', 'Direct Google Business Profile review URL used for post-completion review requests.'],
         'site.tagline' => ['Tagline', 'site', 'Appears under the logo and in the footer.'],
         'site.safety_note' => ['Safety note', 'site', 'The warning shown in the footer and on forms.'],
+        'site.payment_methods' => ['Accepted payment channels', 'site', 'Comma-separated list shown in the footer, packages and contact pages (e.g. EcoCash, InnBucks, ZIPIT, USD Bank Transfer, Mukuru, WorldRemit).'],
+        'seo.same_as_urls' => ['Official profile URLs (sameAs)', 'seo', 'Comma-separated HTTPS URLs for official LinkedIn, Facebook, X or Google Business Profile listings emitted in JSON-LD.'],
+        'analytics.ga4_id' => ['GA4 Measurement ID', 'analytics', 'Optional Google Analytics 4 ID (e.g. G-XXXXXXXXXX). Loaded only in production when set.'],
     ];
 
     public function edit(): View
@@ -44,7 +48,7 @@ class SettingController extends Controller
     {
         $validated = $request->validate([
             'settings' => ['array'],
-            'settings.*' => ['nullable', 'string', 'max:500'],
+            'settings.*' => ['nullable', 'string', 'max:1000'],
             'settings.media\\.registration' => ['nullable', 'regex:~^images/[a-zA-Z0-9/_-]+\.(webp|png|jpe?g|avif)$~'],
             'settings.media\\.consultation' => ['nullable', 'regex:~^images/[a-zA-Z0-9/_-]+\.(webp|png|jpe?g|avif)$~'],
             'settings.media\\.requirements' => ['nullable', 'regex:~^images/[a-zA-Z0-9/_-]+\.(webp|png|jpe?g|avif)$~'],
@@ -54,6 +58,22 @@ class SettingController extends Controller
             'settings.media\\.employer' => ['nullable', 'regex:~^images/[a-zA-Z0-9/_-]+\.(webp|png|jpe?g|avif)$~'],
             'settings.media\\.branding' => ['nullable', 'regex:~^images/[a-zA-Z0-9/_-]+\.(webp|png|jpe?g|avif)$~'],
             'settings.media\\.licensing' => ['nullable', 'regex:~^images/[a-zA-Z0-9/_-]+\.(webp|png|jpe?g|avif)$~'],
+            'settings.contact\\.gbp_review_url' => ['nullable', 'url:https', 'max:500'],
+            'settings.analytics\\.ga4_id' => ['nullable', 'regex:/^G-[A-Z0-9]{4,20}$/'],
+            'settings.seo\\.same_as_urls' => ['nullable', 'string', 'max:1000', function (string $attribute, mixed $value, \Closure $fail): void {
+                if (! is_string($value) || trim($value) === '') {
+                    return;
+                }
+
+                foreach (preg_split('/[\r\n,]+/', $value, -1, PREG_SPLIT_NO_EMPTY) ?: [] as $candidate) {
+                    $url = trim($candidate);
+                    if (! filter_var($url, FILTER_VALIDATE_URL) || ! str_starts_with(strtolower($url), 'https://')) {
+                        $fail('Each official profile URL must be a valid https:// address.');
+
+                        return;
+                    }
+                }
+            }],
         ]);
 
         foreach ($validated['settings'] ?? [] as $key => $value) {

@@ -229,6 +229,14 @@
                             href="https://wa.me/{{ preg_replace('/\D/', '', $lead->phone) }}?text={{ rawurlencode('Hello '.$lead->name.', regarding your ITM Business Solutions request '.$lead->reference.':') }}">
                             {{ __('Open WhatsApp') }}
                         </x-ui.button>
+                        @if ($reviewWhatsappUrl = \App\Support\WhatsAppLink::reviewRequestForLead($lead))
+                            <x-ui.button variant="secondary" icon="star"
+                                :href="$reviewWhatsappUrl"
+                                target="_blank"
+                                rel="noopener">
+                                {{ __('Request Google Review on WhatsApp') }}
+                            </x-ui.button>
+                        @endif
                     @endif
                 </div>
                 @if (! $lead->first_responded_at)

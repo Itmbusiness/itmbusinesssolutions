@@ -19,9 +19,24 @@
             <x-ui.button href="{{ route('quote.create', ['service' => $service->slug]) }}" icon-trailing="arrow-right">
                 {{ __('Request a Written Quotation') }}
             </x-ui.button>
-            <x-ui.button variant="secondary" icon="whatsapp-logo" href="{{ route('quote.create', ['service' => $service->slug]) }}" class="on-navy">
-                {{ __('Ask on WhatsApp') }}
-            </x-ui.button>
+            @if ($whatsappUrl = \App\Support\WhatsAppLink::forService($service))
+                <x-ui.button
+                    variant="secondary"
+                    icon="whatsapp-logo"
+                    :href="$whatsappUrl"
+                    target="_blank"
+                    rel="noopener"
+                    data-analytics-event="whatsapp_cta_click"
+                    :data-analytics-label="$service->slug"
+                    class="on-navy"
+                >
+                    {{ __('Ask on WhatsApp') }}
+                </x-ui.button>
+            @else
+                <x-ui.button variant="secondary" icon="whatsapp-logo" href="{{ route('quote.create', ['service' => $service->slug]) }}" class="on-navy">
+                    {{ __('Ask on WhatsApp') }}
+                </x-ui.button>
+            @endif
         </div>
     </x-public.page-header>
 
@@ -33,6 +48,44 @@
                     <x-ui.alert variant="attention" title="{{ __('This page is due for review') }}" class="mb-8">
                         {{ __('Requirements and official processes change. A consultant will confirm the current position in your written quotation.') }}
                     </x-ui.alert>
+                @endif
+
+                @if ($service->hasQuickFacts())
+                    <section class="card mb-10 border-s-4 border-s-teal" aria-labelledby="quick-facts">
+                        <p class="card-kicker text-teal">{{ __('Quick facts') }}</p>
+                        <h2 id="quick-facts" class="text-h3 mt-1 font-semibold tracking-tight">{{ __('At a glance') }}</h2>
+
+                        @if (filled($service->quick_answer))
+                            <p class="mt-3 text-ink leading-relaxed">{{ $service->quick_answer }}</p>
+                        @endif
+
+                        <dl class="mt-5 grid gap-4 border-t border-line-soft pt-5 sm:grid-cols-2">
+                            @if (filled($service->governing_authority))
+                                <div>
+                                    <dt class="text-[12px] font-semibold uppercase tracking-widest text-muted">{{ __('Governing authority') }}</dt>
+                                    <dd class="mt-1 text-meta font-medium text-navy">{{ $service->governing_authority }}</dd>
+                                </div>
+                            @endif
+                            @if (filled($service->statutory_forms))
+                                <div>
+                                    <dt class="text-[12px] font-semibold uppercase tracking-widest text-muted">{{ __('Key forms / portal') }}</dt>
+                                    <dd class="mt-1 text-meta font-medium text-navy">{{ $service->statutory_forms }}</dd>
+                                </div>
+                            @endif
+                            @if (filled($service->typical_turnaround))
+                                <div>
+                                    <dt class="text-[12px] font-semibold uppercase tracking-widest text-muted">{{ __('Typical processing window') }}</dt>
+                                    <dd class="mt-1 text-meta font-medium text-navy">{{ $service->typical_turnaround }}</dd>
+                                </div>
+                            @endif
+                            <div>
+                                <dt class="text-[12px] font-semibold uppercase tracking-widest text-muted">{{ __('Fee model') }}</dt>
+                                <dd class="mt-1 text-meta font-medium text-navy">
+                                    {{ $service->formattedPrice() ? __('ITM fee: :price · Statutory tariffs separated', ['price' => $service->formattedPrice()]) : __('Separated statutory & professional quote') }}
+                                </dd>
+                            </div>
+                        </dl>
+                    </section>
                 @endif
 
                 @if (filled($service->suited_to))
@@ -119,7 +172,7 @@
                         <tbody>
                             @foreach ([
                                 [__('Professional fee'), $service->formattedPrice() ?? __('Quoted after assessment'), __('Work performed by ITM Business Solutions')],
-                                [__('Statutory / authority fee'), __('Confirmed at quotation'), __('Paid to or for the responsible authority')],
+                                [__('Statutory / authority fee'), $service->statutory_fee_summary ?: __('Confirmed at quotation'), __('Paid to or for the responsible authority')],
                                 [__('Optional costs'), __('If selected'), __('Courier, certified copies, expedited handling')],
                             ] as [$type, $amount, $note])
                                 <tr>
@@ -132,6 +185,7 @@
                     </x-ui.table>
                     <p class="field-hint mt-4">
                         {{ __('Payment is requested only after you approve the current quotation version.') }}
+                        <a href="{{ route('tools.show', 'company-registration-cost-calculator') }}" class="font-semibold text-teal">{{ __('Estimate your separated fees →') }}</a>
                     </p>
                 </section>
 

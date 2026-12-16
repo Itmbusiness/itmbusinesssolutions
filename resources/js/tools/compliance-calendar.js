@@ -1,0 +1,293 @@
+import { trackEvent } from '../analytics.js';
+
+export const MONTH_NAMES = [
+    'January', 'February', 'March', 'April', 'May', 'June',
+    'July', 'August', 'September', 'October', 'November', 'December',
+];
+
+function pad2(n) {
+    return String(n).padStart(2, '0');
+}
+
+export function generateComplianceSchedule({
+    entityType = 'plc',
+    incorporationMonth = 1,
+    registrations = ['qpds', 'paye', 'nssa'],
+    year = 2027,
+}) {
+    const events = [];
+    const regs = new Set(registrations);
+    const incMonth = Math.min(12, Math.max(1, Number(incorporationMonth) || 1));
+
+    // Companies Registry Annual Return (PLC & PBC)
+    if (entityType === 'plc' || entityType === 'pbc') {
+        events.push({
+            month: incMonth,
+            day: 21,
+            authority: 'CIPZ',
+            title: 'Companies Registry Annual Return Due',
+            detail: `Due within 21 days of your ${MONTH_NAMES[incMonth - 1]} incorporation anniversary month.`,
+            category: 'annual',
+        });
+    }
+
+    // ZIMRA QPDs (Provisional Income Tax)
+    if (regs.has('qpds')) {
+        [
+            [3, 25, '1st QPD Provisional Tax (10%)'],
+            [6, 25, '2nd QPD Provisional Tax (25%)'],
+            [9, 25, '3rd QPD Provisional Tax (30%)'],
+            [12, 20, '4th QPD Provisional Tax (35%)'],
+        ].forEach(([month, day, title]) => {
+            events.push({
+                month,
+                day,
+                authority: 'ZIMRA',
+                title,
+                detail: 'Submit ITF12B return and remit provisional income tax on ZIMRA TaRMS.',
+                category: 'quarterly',
+            });
+        });
+
+        events.push({
+            month: 4,
+            day: 30,
+            authority: 'ZIMRA',
+            title: 'Annual Income Tax Return (ITF12C)',
+            detail: 'Standard annual corporate income tax self-assessment filing deadline.',
+            category: 'annual',
+        });
+    }
+
+    // Monthly PAYE & NSSA P4 (10th of every month)
+    if (regs.has('paye') || regs.has('nssa')) {
+        const labelParts = [];
+        if (regs.has('paye')) labelParts.push('ZIMRA PAYE');
+        if (regs.has('nssa')) labelParts.push('NSSA P4 Return');
+
+        for (let month = 1; month <= 12; month += 1) {
+            const prevMonth = MONTH_NAMES[(month + 10) % 12];
+            events.push({
+                month,
+                day: 10,
+                authority: regs.has('paye') && regs.has('nssa') ? 'ZIMRA / NSSA' : (regs.has('paye') ? 'ZIMRA' : 'NSSA'),
+                title: `${labelParts.join(' & ')} (${prevMonth} Payroll)`,
+                detail: `Monthly employer submission & remittance due by the 10th of ${MONTH_NAMES[month - 1]}.`,
+                category: 'monthly',
+            });
+        }
+    }
+
+    // Monthly VAT Returns (25th of every month)
+    if (regs.has('vat')) {
+        for (let month = 1; month <= 12; month += 1) {
+            const prevMonth = MONTH_NAMES[(month + 10) % 12];
+            events.push({
+                month,
+                day: 25,
+                authority: 'ZIMRA',
+                title: `Monthly VAT Return (${prevMonth} Period)`,
+                detail: 'File fiscalised VAT return and remit net VAT on ZIMRA TaRMS by the 25th.',
+                category: 'monthly',
+            });
+        }
+    }
+
+    // PRAZ eGP Annual Renewal
+    if (regs.has('praz')) {
+        events.push({
+            month: 11,
+            day: 30,
+            authority: 'PRAZ',
+            title: 'PRAZ eGP Annual Supplier Renewal Prep',
+            detail: 'Prepare ITF263, NSSA clearance and category fees ahead of the 31 December PRAZ renewal cycle.',
+            category: 'annual',
+        });
+    }
+
+    // City of Harare Shop Licence Annual Renewal
+    if (regs.has('harare_licence')) {
+        events.push({
+            month: 12,
+            day: 15,
+            authority: 'City of Harare',
+            title: 'City of Harare Shop / Business Licence Renewal',
+            detail: 'Renew municipal shop licence, Fire Brigade and Environmental Health clearances ahead of the new trading year.',
+            category: 'annual',
+        });
+    }
+
+    events.sort((a, b) => (a.month - b.month) || (a.day - b.day) || a.title.localeCompare(b.title));
+
+    return {
+        year,
+        events,
+    };
+}
+
+export function buildIcsContent(events, year = 2027) {
+    const lines = [
+        'BEGIN:VCALENDAR',
+        'VERSION:2.0',
+        'PRODID:-//ITM Business Solutions//Zimbabwe Compliance Calendar//EN',
+        'CALSCALE:GREGORIAN',
+        'METHOD:PUBLISH',
+    ];
+
+    events.forEach((event, index) => {
+        const dtStart = `${year}${pad2(event.month)}${pad2(event.day)}`;
+        const uid = `itm-compliance-${year}-${pad2(event.month)}${pad2(event.day)}-${index}@itmbusinesssolutions.co.zw`;
+        const summary = `[${event.authority}] ${event.title}`.replaceAll(',', '\\,').replaceAll(';', '\\;');
+        const description = `${event.detail} Generated by ITM Business Solutions (https://itmbusinesssolutions.co.zw).`.replaceAll(',', '\\,').replaceAll(';', '\\;');
+
+        lines.push(
+            'BEGIN:VEVENT',
+            `UID:${uid}`,
+            `DTSTART;VALUE=DATE:${dtStart}`,
+            `SUMMARY:${summary}`,
+            `DESCRIPTION:${description}`,
+            'END:VEVENT'
+        );
+    });
+
+    lines.push('END:VCALENDAR');
+    return lines.join('\r\n');
+}
+
+export function buildCalendarSummary(input, schedule) {
+    return [
+        'Tool: Zimbabwe Compliance Deadline & Calendar Generator',
+        `Entity Type: ${input.entityType.toUpperCase()}`,
+        `Incorporation Month: ${MONTH_NAMES[Number(input.incorporationMonth) - 1] || 'January'}`,
+        `Active Registrations: ${input.registrations.join(', ') || 'None selected'}`,
+        `Total Annual Compliance Milestones Generated (${schedule.year}): ${schedule.events.length}`,
+        'Requesting ITM support to manage annual returns and recurring tax/NSSA filings.',
+    ].join('\n');
+}
+
+function escapeHtml(text) {
+    return String(text)
+        .replaceAll('&', '&amp;')
+        .replaceAll('<', '&lt;')
+        .replaceAll('>', '&gt;')
+        .replaceAll('"', '&quot;')
+        .replaceAll("'", '&#39;');
+}
+
+export function initComplianceCalendar(root) {
+    const quoteBase = root.dataset.quoteUrl || '/request-a-quotation';
+    const whatsappDigits = root.dataset.whatsappDigits || '';
+    const defaultYear = Number(root.dataset.calendarYear) || new Date().getFullYear() + 1;
+
+    const monthSelect = root.querySelector('select[name="incorporation_month"]');
+    const timelineEl = root.querySelector('[data-output="timeline"]');
+    const countEl = root.querySelector('[data-output="count"]');
+    const downloadBtn = root.querySelector('[data-action="download-ics"]');
+    const printBtn = root.querySelector('[data-action="print"]');
+    const quoteCta = root.querySelector('[data-cta="quote"]');
+    const whatsappCta = root.querySelector('[data-cta="whatsapp"]');
+
+    let currentSchedule = null;
+    let tracked = false;
+
+    const render = (isUserInteraction = false) => {
+        const entityType = root.querySelector('input[name="calendar_entity"]:checked')?.value || 'plc';
+        const incorporationMonth = Number(monthSelect?.value || 1);
+        const registrations = Array.from(root.querySelectorAll('input[name="registrations[]"]:checked')).map((el) => el.value);
+
+        const input = { entityType, incorporationMonth, registrations, year: defaultYear };
+        const schedule = generateComplianceSchedule(input);
+        currentSchedule = schedule;
+
+        if (countEl) {
+            countEl.textContent = `${schedule.events.length} statutory deadlines scheduled for ${schedule.year}`;
+        }
+
+        if (timelineEl) {
+            if (schedule.events.length === 0) {
+                timelineEl.innerHTML = '<p class="text-meta text-muted">Select at least one active registration or entity type to generate deadlines.</p>';
+            } else {
+                const grouped = new Map();
+                schedule.events.forEach((ev) => {
+                    if (!grouped.has(ev.month)) grouped.set(ev.month, []);
+                    grouped.get(ev.month).push(ev);
+                });
+
+                timelineEl.innerHTML = Array.from(grouped.entries()).map(([month, monthEvents]) => `
+                    <div class="rounded-control border border-line bg-page p-4">
+                        <h3 class="text-meta font-semibold uppercase tracking-[0.12em] text-teal">${escapeHtml(MONTH_NAMES[month - 1])} ${schedule.year}</h3>
+                        <ul class="mt-2.5 flex flex-col gap-2">
+                            ${monthEvents.map((ev) => `
+                                <li class="flex flex-wrap items-baseline justify-between gap-2 border-t border-line-soft pt-2 first:border-t-0 first:pt-0">
+                                    <div>
+                                        <span class="font-semibold text-navy">${escapeHtml(ev.day)} ${escapeHtml(MONTH_NAMES[month - 1].slice(0, 3))}</span>
+                                        <span class="mx-1.5 text-muted">·</span>
+                                        <span class="font-medium text-ink">${escapeHtml(ev.title)}</span>
+                                        <p class="mt-0.5 text-[12px] text-muted">${escapeHtml(ev.detail)}</p>
+                                    </div>
+                                    <span class="rounded-full border border-line bg-white px-2.5 py-0.5 text-[11px] font-semibold text-navy">${escapeHtml(ev.authority)}</span>
+                                </li>
+                            `).join('')}
+                        </ul>
+                    </div>
+                `).join('');
+            }
+        }
+
+        const summary = buildCalendarSummary(input, schedule);
+        const params = new URLSearchParams({
+            tool: 'zimbabwe-compliance-calendar',
+            service: 'tax-returns-submission',
+            goal: 'tax-compliance',
+            organisation_status: 'registered',
+            summary,
+        });
+
+        if (quoteCta instanceof HTMLAnchorElement) {
+            quoteCta.href = `${quoteBase}?${params.toString()}`;
+        }
+        if (whatsappCta instanceof HTMLAnchorElement && whatsappDigits) {
+            const waText = `Hi ITM Business Solutions, I generated my Zimbabwe Compliance Calendar and would like support managing our filings.\n\n${summary}`;
+            whatsappCta.href = `https://wa.me/${whatsappDigits}?text=${encodeURIComponent(waText)}`;
+        }
+
+        if (isUserInteraction && !tracked) {
+            tracked = true;
+            trackEvent('tool_calculation_complete', {
+                tool: 'zimbabwe-compliance-calendar',
+                events: schedule.events.length,
+            });
+        }
+    };
+
+    if (downloadBtn) {
+        downloadBtn.addEventListener('click', () => {
+            if (!currentSchedule || currentSchedule.events.length === 0) return;
+            const ics = buildIcsContent(currentSchedule.events, currentSchedule.year);
+            const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `itm-zimbabwe-compliance-${currentSchedule.year}.ics`;
+            document.body.appendChild(a);
+            a.click();
+            a.remove();
+            URL.revokeObjectURL(url);
+        });
+    }
+
+    if (printBtn) {
+        printBtn.addEventListener('click', () => window.print());
+    }
+
+    root.addEventListener('change', () => render(true));
+    render(false);
+}
+
+if (typeof document !== 'undefined') {
+    document.querySelectorAll('[data-tool="zimbabwe-compliance-calendar"]').forEach((root) => {
+        if (root instanceof HTMLElement) {
+            initComplianceCalendar(root);
+        }
+    });
+}

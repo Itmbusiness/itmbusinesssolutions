@@ -9,7 +9,11 @@
         <div>
             <p class="card-kicker">{{ __('Next action') }}</p>
             <h2 id="admin-priority-heading" class="mt-2 text-h3 font-semibold">{{ $awaitingResponseCount > 0 ? __('Reply to unanswered enquiries') : ($openInbox > 0 ? __('Review open conversations') : __('You are up to date')) }}</h2>
-            <p class="mt-2 text-ink">{{ __(':leads enquiries need a first response · :messages conversations are open', ['leads' => $awaitingResponseCount, 'messages' => $openInbox]) }}</p>
+            <p class="mt-2 text-ink">
+                {{ trans_choice('{1} :count enquiry needs a first response|[0,2,*] :count enquiries need a first response', $awaitingResponseCount, ['count' => $awaitingResponseCount]) }}
+                ·
+                {{ trans_choice('{1} :count conversation is open|[0,2,*] :count conversations are open', $openInbox, ['count' => $openInbox]) }}
+            </p>
         </div>
         <div class="flex flex-wrap gap-3">
             @if ($awaitingResponseCount > 0)
@@ -21,13 +25,14 @@
 
     <section class="mt-8" aria-labelledby="admin-summary-heading">
     <h2 id="admin-summary-heading" class="text-h3">{{ __('At a glance') }}</h2>
-    <div class="mt-6 grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+    <div class="mt-6 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
         @foreach ([
             [__('Open conversations'), $openInbox, __('Messages awaiting staff action'), route('admin.inbox.index', ['status' => 'open'])],
             [__('Awaiting response'), $awaitingResponseCount, __('Open leads without a recorded reply'), route('admin.leads.index', ['response' => 'waiting'])],
             [__('Open leads'), $openLeads, __(':count new', ['count' => $newLeads]), route('admin.leads.index')],
             [__('Converted leads'), $convertedLeads, __('Of :total leads, all time', ['total' => $totalLeads]), route('admin.leads.index')],
             [__('Articles due review'), $staleArticles, __('Of :total articles', ['total' => $articleCount]), route('admin.articles.index')],
+            [__('Connected integrations'), $connectedIntegrations.'/'.$totalIntegrations, __('Channels, analytics & review links'), route('admin.integrations.index')],
         ] as [$label, $value, $note, $route])
             <x-ui.dashboard-stat :label="$label" :value="$value" :note="$note" :href="$route" />
         @endforeach

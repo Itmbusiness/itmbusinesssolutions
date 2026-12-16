@@ -89,11 +89,18 @@ class SeoTest extends TestCase
     {
         Setting::put('contact.email', 'office@example.co.zw');
         Setting::put('contact.address', '</script><script>alert(1)</script>');
+        Setting::put('seo.same_as_urls', 'https://www.linkedin.com/company/itm-business-solutions, https://www.facebook.com/itmbusinesssolutions');
         $response = $this->get('/')->assertOk();
         preg_match('/<script type="application\/ld\+json">(.*?)<\/script>/s', $response->getContent(), $match);
         $schema = json_decode($match[1], true, 512, JSON_THROW_ON_ERROR);
+        $this->assertSame('ProfessionalService', $schema['@graph'][0]['@type']);
         $this->assertSame('office@example.co.zw', $schema['@graph'][0]['email']);
-        $this->assertSame('</script><script>alert(1)</script>', $schema['@graph'][0]['address']);
+        $this->assertSame('PostalAddress', $schema['@graph'][0]['address']['@type']);
+        $this->assertSame('</script><script>alert(1)</script>', $schema['@graph'][0]['address']['streetAddress']);
+        $this->assertSame([
+            'https://www.linkedin.com/company/itm-business-solutions',
+            'https://www.facebook.com/itmbusinesssolutions',
+        ], $schema['@graph'][0]['sameAs']);
         $this->assertStringNotContainsString('</script>', $match[1]);
         Setting::put('contact.email', 'changed@example.co.zw');
         $this->get('/')->assertSee('changed@example.co.zw');

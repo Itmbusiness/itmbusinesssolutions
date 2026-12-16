@@ -90,54 +90,67 @@ new #[Title('Profile settings')] class extends Component {
     /* @end-chisel-email-verification */
 }; ?>
 
-<section class="w-full">
+<section class="page-shell py-8">
     @include('partials.settings-heading')
 
-    <flux:heading level="2" class="sr-only">{{ __('Profile settings') }}</flux:heading>
+    <h2 class="sr-only">{{ __('Profile settings') }}</h2>
 
     <x-pages::settings.layout :heading="__('Profile')" :subheading="__('Update your name and email address')">
-        <form wire:submit="updateProfileInformation" class="my-6 w-full space-y-6">
-            <flux:input wire:model="name" :label="__('Name')" type="text" required autofocus autocomplete="name" />
+        <form wire:submit="updateProfileInformation" class="space-y-5">
+            <x-ui.field :label="__('Name')" for="profile-name" :error="$errors->first('name')" required>
+                <x-ui.input
+                    id="profile-name"
+                    wire:model="name"
+                    type="text"
+                    required
+                    autocomplete="name"
+                />
+            </x-ui.field>
 
             <div>
-                <flux:input wire:model="email" :label="__('Email')" type="email" required autocomplete="email" />
+                <x-ui.field :label="__('Email')" for="profile-email" :error="$errors->first('email')" required>
+                    <x-ui.input
+                        id="profile-email"
+                        wire:model="email"
+                        type="email"
+                        required
+                        autocomplete="email"
+                    />
+                </x-ui.field>
 
                 {{-- @chisel-email-verification --}}
                 @if ($this->hasUnverifiedEmail)
-                    <div>
-                        <flux:text class="mt-4">
-                            {{ __('Your email address is unverified.') }}
-
-                            <flux:link class="text-sm cursor-pointer" wire:click.prevent="resendVerificationNotification">
-                                {{ __('Click here to re-send the verification email.') }}
-                            </flux:link>
-                        </flux:text>
+                    <x-ui.alert variant="attention" class="mt-4" :title="__('Your email address is unverified.')">
+                        <button
+                            type="button"
+                            class="mt-1 font-semibold text-teal underline hover:text-teal-700"
+                            wire:click.prevent="resendVerificationNotification"
+                        >
+                            {{ __('Click here to re-send the verification email.') }}
+                        </button>
 
                         @if (session('status') === 'verification-link-sent')
-                            <flux:text class="mt-2 font-medium !dark:text-green-400 !text-green-600">
+                            <p class="mt-2 font-medium text-status-success-fg">
                                 {{ __('A new verification link has been sent to your email address.') }}
-                            </flux:text>
+                            </p>
                         @endif
-                    </div>
+                    </x-ui.alert>
                 @endif
                 {{-- @end-chisel-email-verification --}}
             </div>
 
-            <div class="flex items-center gap-4">
-                <div class="flex items-center justify-end">
-                    <flux:button variant="primary" type="submit" class="w-full" data-test="update-profile-button">
-                        {{ __('Save') }}
-                    </flux:button>
-                </div>
-
+            <div class="flex items-center gap-3 pt-1">
+                <x-ui.button type="submit" data-test="update-profile-button">
+                    {{ __('Save changes') }}
+                </x-ui.button>
             </div>
         </form>
 
         {{-- @chisel-email-verification --}}
         @if ($this->showDeleteUser)
-        {{-- @end-chisel-email-verification --}}
-            <livewire:pages::settings.delete-user-form />
-        {{-- @chisel-email-verification --}}
+            <x-slot:after>
+                <livewire:pages::settings.delete-user-form />
+            </x-slot:after>
         @endif
         {{-- @end-chisel-email-verification --}}
     </x-pages::settings.layout>

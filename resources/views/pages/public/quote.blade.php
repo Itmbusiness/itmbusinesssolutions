@@ -15,10 +15,14 @@
             <x-ui.alert variant="problem" title="{{ __('Please check the form') }}" class="mb-8">
                 {{ __('Some details need attention before this request can be sent.') }}
             </x-ui.alert>
+        @elseif ($sourceTool || $prefilledMessage)
+            <x-ui.alert variant="info" title="{{ __('Details carried over for you') }}" class="mb-8">
+                {{ __('We have pre-filled your request summary below. Review or adjust any details before sending.') }}
+            </x-ui.alert>
         @endif
 
         <div class="public-quote-layout">
-        <form method="POST" action="{{ route('quote.store') }}" class="flex min-w-0 flex-col gap-6" x-data="{ submitting: false }" x-on:submit="submitting = true" x-bind:aria-busy="submitting">
+        <form method="POST" action="{{ route('quote.store') }}" data-analytics-form="quote" class="flex min-w-0 flex-col gap-6" x-data="{ submitting: false }" x-on:submit="submitting = true" x-bind:aria-busy="submitting">
             @csrf
 
             {{-- Honeypot: hidden from people, irresistible to bots. --}}
@@ -75,7 +79,7 @@
                     <x-ui.field legend="{{ __('What is your goal?') }}" :error="$errors->first('goal')">
                         <div class="flex flex-wrap gap-2">
                             @foreach ($goals as $goal)
-                                <x-ui.choice name="goal" :value="$goal->value" :checked="old('goal') === $goal->value">
+                                <x-ui.choice name="goal" :value="$goal->value" :checked="old('goal', $selectedGoal) === $goal->value">
                                     {{ $goal->label() }}
                                 </x-ui.choice>
                             @endforeach
@@ -84,7 +88,7 @@
 
                     <x-ui.field :label="__('Anything specific we should know?')" for="message" :error="$errors->first('message')"
                         hint="{{ __('Optional. Do not include passwords, banking PINs or one-time codes.') }}">
-                        <x-ui.textarea id="message" name="message" :invalid="$errors->has('message')">{{ old('message') }}</x-ui.textarea>
+                        <x-ui.textarea id="message" name="message" :invalid="$errors->has('message')">{{ old('message', $prefilledMessage) }}</x-ui.textarea>
                     </x-ui.field>
                 </div>
             </x-ui.card>
@@ -95,7 +99,7 @@
                 <div class="mt-5 flex flex-col gap-6">
                     <x-ui.field :label="__('Organisation name')" for="organisation_name" :error="$errors->first('organisation_name')"
                         hint="{{ __('If you have not registered yet, use your preferred name.') }}">
-                        <x-ui.input id="organisation_name" name="organisation_name" :value="old('organisation_name')" :invalid="$errors->has('organisation_name')" />
+                        <x-ui.input id="organisation_name" name="organisation_name" :value="old('organisation_name', $prefilledOrganisationName)" :invalid="$errors->has('organisation_name')" />
                     </x-ui.field>
 
                     <x-ui.field legend="{{ __('Is it already registered?') }}" :error="$errors->first('organisation_status')">
@@ -105,7 +109,7 @@
                                 'registered' => __('Already registered'),
                                 'unsure' => __('I am not sure'),
                             ] as $value => $label)
-                                <x-ui.choice name="organisation_status" :value="$value" :checked="old('organisation_status') === $value">
+                                <x-ui.choice name="organisation_status" :value="$value" :checked="old('organisation_status', $selectedOrgStatus) === $value">
                                     {{ $label }}
                                 </x-ui.choice>
                             @endforeach

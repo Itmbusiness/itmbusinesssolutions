@@ -1,5 +1,16 @@
+import './analytics';
 import './motion';
 import './scroll-frames';
+import './tools/cost-estimator';
+import './tools/tender-readiness';
+import './tools/name-checker';
+import './tools/structure-finder';
+import './tools/reregistration-checker';
+import './tools/licence-finder';
+import './tools/paye-nssa';
+import './tools/vat-calculator';
+import './tools/compliance-calendar';
+import './tools/bank-checklist';
 
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;

@@ -8,6 +8,7 @@ use App\Models\InboxConversation;
 use App\Models\Lead;
 use App\Models\User;
 use App\Support\Inbox\SendReply;
+use App\Support\Integrations\IntegrationStore;
 use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,61 +21,30 @@ use Throwable;
 
 class InboxController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request, IntegrationStore $integrations): View
     {
-        $channel = $request->string('channel')->toString();
-        $status = $request->string('status')->toString();
-
-        return view('pages.admin.inbox.index', [
-            'connections' => [
-                'Email' => (bool) (config('inbox.email.imap_host') && config('inbox.email.imap_user') && config('inbox.email.imap_password') && config('inbox.email.address')),
-                'WhatsApp' => (bool) (config('inbox.meta.app_secret') && config('inbox.meta.whatsapp_phone_id') && config('inbox.meta.whatsapp_token')),
-                'Messenger' => (bool) (config('inbox.meta.app_secret') && config('inbox.meta.facebook_page_id') && config('inbox.meta.facebook_page_token')),
-                'Instagram' => (bool) (config('inbox.meta.app_secret') && config('inbox.meta.instagram_account_id') && config('inbox.meta.instagram_token')),
-            ],
-            'emailSync' => DB::table('inbox_sync_states')->where('channel', 'email')->first(),
-            'conversations' => InboxConversation::query()
-                ->with(['assignee', 'lead', 'messages' => fn ($query) => $query->latest('occurred_at')->limit(1)])
-                ->when(in_array($channel, ['website', 'email', 'whatsapp', 'messenger', 'instagram'], true), fn ($query) => $query->where('channel', $channel))
-                ->when(in_array($status, ['open', 'pending', 'closed'], true), fn ($query) => $query->where('status', $status))
-                ->when($request->filled('q'), function ($query) use ($request): void {
-                    $term = Sql::likePattern($request->string('q')->toString());
-                    $query->where(fn ($q) => $q->where('contact_name', 'like', $term)
-                        ->orWhere('contact_email', 'like', $term)->orWhere('contact_phone', 'like', $term));
-                })
-                ->orderByDesc('last_message_at')->paginate(25)->withQueryString(),
-            'channel' => $channel,
-            'status' => $status,
-        ]);
+        return view('pages.admin.inbox.index', $this->workbenchData($request, $integrations));
     }
 
-    public function show(InboxConversation $conversation): View
+    public function show(Request $request, InboxConversation $conversation, IntegrationStore $integrations): View
     {
-        return view('pages.admin.inbox.show', [
-            'conversation' => $conversation->load(['messages' => fn ($query) => $query->orderBy('occurred_at'), 'lead', 'assignee']),
-            'assignees' => User::where('role', UserRole::Admin)->orderBy('name')->get(),
-            'leads' => Lead::query()->where(function ($query) use ($conversation): void {
-                if ($conversation->contact_email) {
-                    $query->orWhere('email', $conversation->contact_email);
-                }
-                if ($conversation->contact_phone) {
-                    $query->orWhere('phone', $conversation->contact_phone);
-                }
-            })->latest()->limit(15)->get(),
-        ]);
+        return view('pages.admin.inbox.show', $this->workbenchData($request, $integrations, $conversation, explicitSelection: true));
     }
 
     public function update(Request $request, InboxConversation $conversation): RedirectResponse
     {
         $data = $request->validate([
-            'status' => ['required', Rule::in(['open', 'pending', 'closed'])],
-            'assigned_to' => ['nullable', Rule::exists('users', 'id')->where('role', UserRole::Admin->value)],
-            'lead_id' => ['nullable', Rule::exists('leads', 'id')],
-            'contact_name' => ['nullable', 'string', 'max:255'],
-            'contact_email' => ['nullable', 'email', 'max:255'],
-            'contact_phone' => ['nullable', 'string', 'max:50'],
+            'status' => ['sometimes', 'required', Rule::in(['open', 'pending', 'closed'])],
+            'assigned_to' => ['sometimes', 'nullable', Rule::exists('users', 'id')->where('role', UserRole::Admin->value)],
+            'lead_id' => ['sometimes', 'nullable', Rule::exists('leads', 'id')],
+            'contact_name' => ['sometimes', 'nullable', 'string', 'max:255'],
+            'contact_email' => ['sometimes', 'nullable', 'email', 'max:255'],
+            'contact_phone' => ['sometimes', 'nullable', 'string', 'max:50'],
         ]);
-        $conversation->update($data);
+
+        if ($data !== []) {
+            $conversation->update($data);
+        }
 
         return back()->with('status', 'Conversation updated.');
     }
@@ -132,5 +102,121 @@ class InboxController extends Controller
 
             return back()->withErrors(['body' => $safeMessage]);
         }
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function workbenchData(
+        Request $request,
+        IntegrationStore $integrations,
+        ?InboxConversation $selected = null,
+        bool $explicitSelection = false,
+    ): array {
+        $channel = $request->string('channel')->toString();
+        $status = $request->string('status')->toString();
+        $queue = $request->string('queue')->toString();
+        $search = $request->string('q')->toString();
+
+        if ($queue === '' && in_array($status, ['open', 'pending', 'closed'], true)) {
+            $queue = $status;
+        }
+        if (! in_array($queue, ['all', 'open', 'mine', 'unassigned', 'pending', 'closed'], true)) {
+            $queue = 'all';
+        }
+
+        $userId = (int) $request->user()->id;
+
+        $conversations = InboxConversation::query()
+            ->with(['assignee', 'lead', 'messages' => fn ($query) => $query->latest('occurred_at')->limit(1)])
+            ->when(
+                in_array($channel, ['website', 'email', 'whatsapp', 'messenger', 'instagram'], true),
+                fn ($query) => $query->where('channel', $channel),
+            )
+            ->when($queue === 'open', fn ($query) => $query->where('status', 'open'))
+            ->when($queue === 'pending', fn ($query) => $query->where('status', 'pending'))
+            ->when($queue === 'closed', fn ($query) => $query->where('status', 'closed'))
+            ->when($queue === 'mine', fn ($query) => $query->where('assigned_to', $userId)->where('status', '!=', 'closed'))
+            ->when($queue === 'unassigned', fn ($query) => $query->whereNull('assigned_to')->where('status', '!=', 'closed'))
+            ->when($search !== '', function ($query) use ($search): void {
+                $term = Sql::likePattern($search);
+                $query->where(fn ($q) => $q->where('contact_name', 'like', $term)
+                    ->orWhere('contact_email', 'like', $term)
+                    ->orWhere('contact_phone', 'like', $term)
+                    ->orWhere('external_key', 'like', $term));
+            })
+            ->orderByDesc('last_message_at')
+            ->paginate(25)
+            ->withQueryString();
+
+        $activeConversation = $selected ?? $conversations->first();
+
+        if ($activeConversation instanceof InboxConversation) {
+            $activeConversation->load([
+                'messages' => fn ($query) => $query->with('author')->orderBy('occurred_at'),
+                'lead.service',
+                'assignee',
+            ]);
+        }
+
+        $countsRow = DB::table('inbox_conversations')
+            ->selectRaw('COUNT(*) as total_count')
+            ->selectRaw("SUM(CASE WHEN status = 'open' THEN 1 ELSE 0 END) as open_count")
+            ->selectRaw("SUM(CASE WHEN status = 'pending' THEN 1 ELSE 0 END) as pending_count")
+            ->selectRaw("SUM(CASE WHEN status = 'closed' THEN 1 ELSE 0 END) as closed_count")
+            ->selectRaw("SUM(CASE WHEN assigned_to = ? AND status != 'closed' THEN 1 ELSE 0 END) as mine_count", [$userId])
+            ->selectRaw("SUM(CASE WHEN assigned_to IS NULL AND status != 'closed' THEN 1 ELSE 0 END) as unassigned_count")
+            ->first();
+
+        $queueCounts = [
+            'all' => (int) ($countsRow->total_count ?? 0),
+            'open' => (int) ($countsRow->open_count ?? 0),
+            'mine' => (int) ($countsRow->mine_count ?? 0),
+            'unassigned' => (int) ($countsRow->unassigned_count ?? 0),
+            'pending' => (int) ($countsRow->pending_count ?? 0),
+            'closed' => (int) ($countsRow->closed_count ?? 0),
+        ];
+
+        $matchingLeads = collect();
+        if ($activeConversation instanceof InboxConversation) {
+            $matchingLeads = Lead::query()
+                ->where(function ($query) use ($activeConversation): void {
+                    if ($activeConversation->contact_email) {
+                        $query->orWhere('email', $activeConversation->contact_email);
+                    }
+                    if ($activeConversation->contact_phone) {
+                        $query->orWhere('phone', $activeConversation->contact_phone);
+                    }
+                    if ($activeConversation->lead_id) {
+                        $query->orWhereKey($activeConversation->lead_id);
+                    }
+                })
+                ->latest()
+                ->limit(15)
+                ->get();
+        }
+
+        $filterParams = array_filter([
+            'queue' => $queue !== 'all' ? $queue : null,
+            'channel' => $channel !== '' ? $channel : null,
+            'q' => $search !== '' ? $search : null,
+        ], fn (?string $value): bool => $value !== null);
+
+        return [
+            'connections' => $integrations->inboxChannelMap(),
+            'emailSync' => DB::table('inbox_sync_states')->where('channel', 'email')->first(),
+            'conversations' => $conversations,
+            'activeConversation' => $activeConversation,
+            'explicitSelection' => $explicitSelection,
+            'assignees' => User::where('role', UserRole::Admin)->orderBy('name')->get(),
+            'leads' => $matchingLeads,
+            'queueCounts' => $queueCounts,
+            'queue' => $queue,
+            'channel' => $channel,
+            'status' => $status,
+            'search' => $search,
+            'filterParams' => $filterParams,
+            'quickReplies' => config('inbox_replies', []),
+        ];
     }
 }

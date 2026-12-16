@@ -108,4 +108,67 @@ class InboxTest extends TestCase
         $this->assertSame('sent', $email->messages()->sole()->status);
         Mail::assertSentCount(1);
     }
+
+    public function test_three_pane_inbox_queues_reply_window_and_quick_actions_work(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin, 'name' => 'Blessing']);
+        $lead = Lead::factory()->create(['email' => 'tendai@example.com']);
+
+        $activeWhatsapp = InboxConversation::create([
+            'channel' => 'whatsapp',
+            'external_key' => '263774128890',
+            'contact_name' => 'Tendai Moyo',
+            'contact_phone' => '+263774128890',
+            'status' => 'open',
+            'assigned_to' => $admin->id,
+            'lead_id' => $lead->id,
+            'last_inbound_at' => now()->subHours(2),
+            'last_message_at' => now()->subMinutes(5),
+        ]);
+        $activeWhatsapp->messages()->create([
+            'channel' => 'whatsapp',
+            'direction' => 'inbound',
+            'status' => 'received',
+            'body' => 'Need PLC registration and ZIMRA tax clearance.',
+            'occurred_at' => now()->subMinutes(5),
+        ]);
+
+        $unassignedExpired = InboxConversation::create([
+            'channel' => 'messenger',
+            'external_key' => 'psid_999',
+            'contact_name' => 'Rumbidzai Mupfumi',
+            'status' => 'open',
+            'assigned_to' => null,
+            'last_inbound_at' => now()->subDays(2),
+            'last_message_at' => now()->subHour(),
+        ]);
+
+        // Mine queue shows assigned conversation with live 24h window & quick replies.
+        $this->actingAs($admin)->get(route('admin.inbox.index', ['queue' => 'mine']))
+            ->assertOk()
+            ->assertSee('Tendai Moyo')
+            ->assertSee('Window open')
+            ->assertSee('PLC / PBC Docs')
+            ->assertSee($lead->reference)
+            ->assertDontSee('Rumbidzai Mupfumi');
+
+        // Unassigned queue shows expired 24h window warning.
+        $this->actingAs($admin)->get(route('admin.inbox.show', ['conversation' => $unassignedExpired, 'queue' => 'unassigned']))
+            ->assertOk()
+            ->assertSee('Rumbidzai Mupfumi')
+            ->assertSee('24h window expired')
+            ->assertSee('Assign to me');
+
+        // 1-click Assign to me (partial PATCH with only assigned_to).
+        $this->actingAs($admin)->patch(route('admin.inbox.update', $unassignedExpired), [
+            'assigned_to' => $admin->id,
+        ])->assertRedirect();
+        $this->assertSame($admin->id, $unassignedExpired->refresh()->assigned_to);
+
+        // 1-click Resolve (partial PATCH with only status).
+        $this->actingAs($admin)->patch(route('admin.inbox.update', $activeWhatsapp), [
+            'status' => 'closed',
+        ])->assertRedirect();
+        $this->assertSame('closed', $activeWhatsapp->refresh()->status);
+    }
 }

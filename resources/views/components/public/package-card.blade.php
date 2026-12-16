@@ -26,6 +26,8 @@
         <x-ui.button :variant="$featured ? 'primary' : 'secondary'"
             :href="route('quote.create', ['package' => $package->slug])"
             :aria-label="__('Request a quotation for :package', ['package' => $package->name])"
+            data-analytics-event="package_cta_click"
+            :data-analytics-label="$package->slug"
             class="btn-block">
             {{ $featured ? __('Start with this package') : __('Request a Package Quotation') }}
         </x-ui.button>

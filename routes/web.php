@@ -13,6 +13,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\ToolController;
 use App\Http\Controllers\TrackApplicationController;
 use App\Http\Middleware\PreventPrivateCaching;
 use Illuminate\Support\Facades\Route;
@@ -32,12 +33,18 @@ Route::get('services/category/{category}', [ServiceController::class, 'category'
 Route::get('services/{service}', [ServiceController::class, 'show'])->name('services.show');
 
 Route::get('packages', [PageController::class, 'packages'])->name('packages');
+Route::get('zimbabwe-statutory-fees-guide', [PageController::class, 'statutoryFeesGuide'])->name('statutory-fees-guide');
 Route::get('consultations', [ConsultationController::class, 'index'])->middleware(PreventPrivateCaching::class)->name('consultations.index');
 Route::get('consultations/{slot}', [ConsultationController::class, 'create'])->middleware(PreventPrivateCaching::class)->name('consultations.create');
 Route::post('consultations/{slot}', [ConsultationController::class, 'store'])->middleware('throttle:5,1')->name('consultations.store');
 
 Route::get('articles', [ArticleController::class, 'index'])->name('articles.index');
 Route::get('articles/{article}', [ArticleController::class, 'show'])->name('articles.show');
+
+Route::get('tools', [ToolController::class, 'index'])->name('tools.index');
+Route::get('tools/{tool}', [ToolController::class, 'show'])
+    ->where('tool', '[a-z0-9-]+')
+    ->name('tools.show');
 
 Route::get('request-a-quotation', [QuoteRequestController::class, 'create'])->middleware(PreventPrivateCaching::class)->name('quote.create');
 Route::post('request-a-quotation', [QuoteRequestController::class, 'store'])

@@ -10,7 +10,7 @@
     </x-ui.alert>
 @endif
 
-<form method="POST" action="{{ route('quote.store') }}" class="mt-6 flex flex-col gap-6" x-data="{ submitting: false }" x-on:submit="submitting = true" x-bind:aria-busy="submitting">
+<form method="POST" action="{{ route('quote.store') }}" data-analytics-form="contact" class="mt-6 flex flex-col gap-6" x-data="{ submitting: false }" x-on:submit="submitting = true" x-bind:aria-busy="submitting">
     @csrf
     <div class="hidden" aria-hidden="true">
         <label for="website">{{ __('Leave this field empty') }}</label>

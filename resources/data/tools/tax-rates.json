@@ -1,0 +1,38 @@
+{
+  "version": "2026-01",
+  "source_note": "ZIMRA 2026 monthly PAYE tables (USD & ZiG), 3% AIDS Levy, NSSA POBS 4.5% employee / 4.5% employer capped at US$700/month, and Finance Act No. 7 of 2025 standard VAT rate of 15.5% effective 1 January 2026 (mandatory registration threshold US$25,000/12 months).",
+  "aids_levy_rate": 0.03,
+  "medical_aid_credit_rate": 0.5,
+  "nssa": {
+    "employee_rate": 0.045,
+    "employer_rate": 0.045,
+    "ceiling_usd": 700,
+    "ceiling_zig": 19600
+  },
+  "paye_monthly_brackets": {
+    "USD": [
+      { "min": 0, "max": 100, "rate": 0.0, "deduct": 0 },
+      { "min": 100, "max": 300, "rate": 0.20, "deduct": 20 },
+      { "min": 300, "max": 1000, "rate": 0.25, "deduct": 35 },
+      { "min": 1000, "max": 2000, "rate": 0.30, "deduct": 85 },
+      { "min": 2000, "max": 3000, "rate": 0.35, "deduct": 185 },
+      { "min": 3000, "max": null, "rate": 0.40, "deduct": 335 }
+    ],
+    "ZiG": [
+      { "min": 0, "max": 2800, "rate": 0.0, "deduct": 0 },
+      { "min": 2800, "max": 8400, "rate": 0.20, "deduct": 560 },
+      { "min": 8400, "max": 28000, "rate": 0.25, "deduct": 980 },
+      { "min": 28000, "max": 56000, "rate": 0.30, "deduct": 2380 },
+      { "min": 56000, "max": 84000, "rate": 0.35, "deduct": 5180 },
+      { "min": 84000, "max": null, "rate": 0.40, "deduct": 9380 }
+    ]
+  },
+  "vat": {
+    "standard_rate": 0.155,
+    "legacy_rate": 0.15,
+    "mandatory_threshold_usd": 25000,
+    "approaching_threshold_usd": 20000,
+    "mandatory_threshold_zig": 700000,
+    "approaching_threshold_zig": 560000
+  }
+}

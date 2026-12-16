@@ -1,8 +1,61 @@
-User-agent: *
+User-agent: OAI-SearchBot
+Allow: /
 Disallow: /admin
 Disallow: /dashboard
 Disallow: /consultant
 Disallow: /settings
 Disallow: /design-system
+Disallow: /track
+Disallow: /request-a-quotation
+Disallow: /request-received
+Disallow: /email-preferences
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /consultant
+Disallow: /settings
+Disallow: /design-system
+Disallow: /track
+Disallow: /request-a-quotation
+Disallow: /request-received
+Disallow: /email-preferences
+
+User-agent: Google-Extended
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /consultant
+Disallow: /settings
+Disallow: /design-system
+Disallow: /track
+Disallow: /request-a-quotation
+Disallow: /request-received
+Disallow: /email-preferences
+
+User-agent: ClaudeBot
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /consultant
+Disallow: /settings
+Disallow: /design-system
+Disallow: /track
+Disallow: /request-a-quotation
+Disallow: /request-received
+Disallow: /email-preferences
+
+User-agent: *
+Allow: /
+Disallow: /admin
+Disallow: /dashboard
+Disallow: /consultant
+Disallow: /settings
+Disallow: /design-system
+Disallow: /track
+Disallow: /request-a-quotation
+Disallow: /request-received
+Disallow: /email-preferences
 
 Sitemap: https://itmbusinesssolutions.co.zw/sitemap.xml

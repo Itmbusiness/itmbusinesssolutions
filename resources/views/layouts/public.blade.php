@@ -38,6 +38,16 @@
     <meta name="twitter:card" content="summary_large_image">
 
     <script type="application/ld+json">@json(\App\Support\Seo::graph($schema), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE)</script>
+
+    @if (app()->isProduction() && ($ga4Id = $chrome->ga4Id()))
+        <script async src="https://www.googletagmanager.com/gtag/js?id={{ $ga4Id }}"></script>
+        <script>
+            window.dataLayer = window.dataLayer || [];
+            function gtag(){dataLayer.push(arguments);}
+            gtag('js', new Date());
+            gtag('config', @json($ga4Id));
+        </script>
+    @endif
 </head>
 <body>
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:z-60 focus:m-3 focus:rounded-control focus:bg-white focus:px-4 focus:py-2">
@@ -58,8 +68,8 @@
                 </span>
             @endif
             <div class="ms-auto flex items-center gap-5">
-                @if ($chrome->has('contact.whatsapp'))
-                    <a href="{{ 'https://wa.me/'.preg_replace('/\D/', '', (string) $chrome->setting('contact.whatsapp')) }}" target="_blank" rel="noopener" class="hidden items-center gap-1.5 text-teal-300 no-underline hover:text-white hover:no-underline sm:inline-flex">
+                @if ($headerWhatsappUrl = $chrome->whatsappUrl())
+                    <a href="{{ $headerWhatsappUrl }}" target="_blank" rel="noopener" data-analytics-event="whatsapp_cta_click" data-analytics-label="utility-bar" class="hidden items-center gap-1.5 text-teal-300 no-underline hover:text-white hover:no-underline sm:inline-flex">
                         <x-ui.icon name="whatsapp-logo" size="15px" />{{ __('WhatsApp') }}
                     </a>
                 @endif
@@ -83,10 +93,11 @@
                 </span>
             </a>
 
-            <nav aria-label="{{ __('Primary') }}" class="hidden min-w-0 items-center justify-center gap-5 text-meta font-medium xl:flex 2xl:gap-7">
-                <a href="{{ route('home') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->routeIs('home'), 'text-navy hover:text-teal' => ! request()->routeIs('home')])>{{ __('Home') }}</a>
+            <nav aria-label="{{ __('Primary') }}" class="hidden min-w-0 items-center justify-center gap-4 text-meta font-medium xl:flex 2xl:gap-6">
+                <a href="{{ route('home') }}" @class(['site-nav-link hidden whitespace-nowrap no-underline hover:no-underline 2xl:inline-flex', 'is-active text-teal' => request()->routeIs('home'), 'text-navy hover:text-teal' => ! request()->routeIs('home')])>{{ __('Home') }}</a>
                 <x-public.services-menu :categories="$chrome->categoriesWithServices()" />
                 <a href="{{ route('packages') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->routeIs('packages'), 'text-navy hover:text-teal' => ! request()->routeIs('packages')])>{{ __('Packages') }}</a>
+                <a href="{{ route('tools.index') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->routeIs('tools.*'), 'text-navy hover:text-teal' => ! request()->routeIs('tools.*')])>{{ __('Tools') }}</a>
                 <a href="{{ route('consultations.index') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->routeIs('consultations.*'), 'text-navy hover:text-teal' => ! request()->routeIs('consultations.*')])>{{ __('Consultations') }}</a>
                 <a href="{{ route('page', 'requirements') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->is('requirements'), 'text-navy hover:text-teal' => ! request()->is('requirements')])>{{ __('Requirements') }}</a>
                 <a href="{{ route('articles.index') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->routeIs('articles.*'), 'text-navy hover:text-teal' => ! request()->routeIs('articles.*')])>{{ __('Resources') }}</a>
@@ -141,8 +152,8 @@
                     <x-ui.button href="{{ route('quote.create') }}" icon-trailing="arrow-right">
                         {{ __('Request a Quotation') }}
                     </x-ui.button>
-                    @if ($chrome->has('contact.whatsapp'))
-                        <x-ui.button variant="secondary" class="on-navy" icon="whatsapp-logo" href="{{ 'https://wa.me/'.preg_replace('/\D/', '', (string) $chrome->setting('contact.whatsapp')) }}" target="_blank" rel="noopener">
+                    @if ($footerWhatsappUrl = $chrome->whatsappUrl())
+                        <x-ui.button variant="secondary" class="on-navy" icon="whatsapp-logo" :href="$footerWhatsappUrl" target="_blank" rel="noopener" data-analytics-event="whatsapp_cta_click" data-analytics-label="footer">
                             {{ __('Chat on WhatsApp') }}
                         </x-ui.button>
                     @endif
@@ -216,6 +227,8 @@
                     <ul class="mt-4 flex flex-col gap-2.5 text-meta">
                         @foreach ([
                             'Packages & Prices' => ['packages', null],
+                            'Statutory Fees Guide' => ['statutory-fees-guide', null],
+                            'Interactive Tools' => ['tools.index', null],
                             'Consultations' => ['consultations.index', null],
                             'Requirements' => ['page', 'requirements'],
                             'Resources' => ['articles.index', null],
@@ -251,7 +264,7 @@
                     </ul>
 
                     @if ($chrome->has('site.safety_note'))
-                        <div class="mt-6 rounded-card border border-white/12 bg-white/[0.04] p-4">
+                        <div class="mt-6 rounded-card border border-white/12 bg-white/4 p-4">
                             <p class="flex items-center gap-2 text-[12px] font-semibold text-gold">
                                 <x-ui.icon name="shield-check" size="15px" />
                                 {{ __('Client protection') }}
@@ -263,6 +276,9 @@
                     @endif
                 </div>
             </div>
+
+            {{-- Accepted payment channels --}}
+            <x-public.payment-methods variant="footer" />
 
             {{-- Bottom copyright strip --}}
             <div class="flex flex-wrap items-center justify-between gap-4 pt-6 text-[13px] text-slate-300">

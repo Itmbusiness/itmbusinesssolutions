@@ -10,10 +10,9 @@
     the surrounding text does not.
 --}}
 <i
-    @class([
+    @if ($size) style="font-size: {{ $size }}" @endif
+    {{ $attributes->class([
         $weight === 'fill' ? 'ph-fill' : 'ph',
         'ph-'.$name,
-    ])
-    @if ($size) style="font-size: {{ $size }}" @endif
-    {{ $attributes->merge(['aria-hidden' => $attributes->has('aria-label') ? 'false' : 'true']) }}
+    ])->merge(['aria-hidden' => $attributes->has('aria-label') ? 'false' : 'true']) }}
 ></i>

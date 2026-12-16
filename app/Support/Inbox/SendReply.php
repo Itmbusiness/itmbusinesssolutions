@@ -4,6 +4,7 @@ namespace App\Support\Inbox;
 
 use App\Mail\InboxReply;
 use App\Models\InboxConversation;
+use App\Support\Integrations\IntegrationStore;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -11,6 +12,8 @@ use RuntimeException;
 
 class SendReply
 {
+    public function __construct(private readonly IntegrationStore $integrations) {}
+
     public function send(InboxConversation $conversation, string $body): string
     {
         if (in_array($conversation->channel, ['email', 'website'], true)) {
@@ -27,7 +30,7 @@ class SendReply
             throw new RuntimeException('The platform reply window has expired. Ask the contact to message ITM again.');
         }
 
-        $meta = config('inbox.meta');
+        $meta = $this->integrations->metaConfig();
         [$host, $accountId, $token, $payload] = match ($conversation->channel) {
             'whatsapp' => [
                 'graph.facebook.com', $meta['whatsapp_phone_id'], $meta['whatsapp_token'],

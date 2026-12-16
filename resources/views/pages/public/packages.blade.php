@@ -65,6 +65,8 @@
                 @endforeach
             </ul>
         </x-ui.card>
+
+        <x-public.payment-methods variant="card" class="mt-6" />
     </div>
 
     <div class="page-shell-wide pb-8">

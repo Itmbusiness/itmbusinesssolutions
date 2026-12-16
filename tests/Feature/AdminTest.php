@@ -311,4 +311,35 @@ class AdminTest extends TestCase
 
         $this->assertDatabaseHas('service_categories', ['id' => $category->id]);
     }
+
+    public function test_admin_shell_renders_grouped_navigation_and_services_table_shows_prices_and_lead_counts(): void
+    {
+        $category = $this->category();
+        $service = Service::create([
+            'service_category_id' => $category->id,
+            'slug' => 'pbc-registration',
+            'name' => 'PBC Registration',
+            'price_cents' => 15000,
+            'is_published' => true,
+        ]);
+
+        Lead::factory()->create(['service_id' => $service->id]);
+
+        $admin = $this->admin();
+
+        $this->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()
+            ->assertSeeInOrder(['Operations', 'Content CMS', 'System'])
+            ->assertSee('Open menu');
+
+        $this->actingAs($admin)->get(route('admin.services.index'))
+            ->assertOk()
+            ->assertSee('PBC Registration')
+            ->assertSee((string) $service->formattedPrice());
+
+        $this->actingAs($admin)->get(route('admin.inbox.index'))
+            ->assertOk()
+            ->assertSee('Manage connections & keys')
+            ->assertSee('Name, email or phone');
+    }
 }

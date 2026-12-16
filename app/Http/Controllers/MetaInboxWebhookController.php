@@ -3,14 +3,15 @@
 namespace App\Http\Controllers;
 
 use App\Support\Inbox\IngestMessage;
+use App\Support\Integrations\IntegrationStore;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 
 class MetaInboxWebhookController extends Controller
 {
-    public function verify(Request $request): Response
+    public function verify(Request $request, IntegrationStore $integrations): Response
     {
-        $token = (string) config('inbox.meta.verify_token');
+        $token = $integrations->metaConfig()['verify_token'];
         if ($token === '' || $request->query('hub_mode') !== 'subscribe' || ! hash_equals($token, (string) $request->query('hub_verify_token'))) {
             return response('Forbidden', 403);
         }
@@ -20,9 +21,10 @@ class MetaInboxWebhookController extends Controller
         ]);
     }
 
-    public function receive(Request $request, IngestMessage $ingest): Response
+    public function receive(Request $request, IngestMessage $ingest, IntegrationStore $integrations): Response
     {
-        $secret = (string) config('inbox.meta.app_secret');
+        $meta = $integrations->metaConfig();
+        $secret = $meta['app_secret'];
         $signature = (string) $request->header('X-Hub-Signature-256');
         if ($secret === '' || ! hash_equals('sha256='.hash_hmac('sha256', $request->getContent(), $secret), $signature)) {
             return response('Forbidden', 403);
@@ -33,7 +35,7 @@ class MetaInboxWebhookController extends Controller
             if (($payload['object'] ?? '') === 'whatsapp_business_account') {
                 foreach ($entry['changes'] ?? [] as $change) {
                     $value = $change['value'] ?? [];
-                    $expectedPhoneId = (string) config('inbox.meta.whatsapp_phone_id');
+                    $expectedPhoneId = $meta['whatsapp_phone_id'];
                     if ($expectedPhoneId === '' || (string) ($value['metadata']['phone_number_id'] ?? '') !== $expectedPhoneId) {
                         continue;
                     }
@@ -66,7 +68,7 @@ class MetaInboxWebhookController extends Controller
             if ($channel === null) {
                 continue;
             }
-            $expectedId = (string) ($channel === 'messenger' ? config('inbox.meta.facebook_page_id') : config('inbox.meta.instagram_account_id'));
+            $expectedId = $channel === 'messenger' ? $meta['facebook_page_id'] : $meta['instagram_account_id'];
             if ($expectedId === '' || (string) ($entry['id'] ?? '') !== $expectedId) {
                 continue;
             }

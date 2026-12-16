@@ -49,6 +49,7 @@
     --color-teal-500: #247ba0;
     --color-teal-400: #4e97b6;
     --color-teal-300: #9cc7d9;
+    --color-teal-200: #b8e2ee;
     --color-teal-100: #e4f0f5;
 
     /* Semantic */
@@ -1549,6 +1550,42 @@ html:root.dark .priority-panel, html:root.dark .inbox-connections {
     background: linear-gradient(120deg, rgb(25 65 86 / 0.94), rgb(21 42 69 / 0.88));
     backdrop-filter: blur(14px);
 }
+html:root.dark {
+    --color-accent: #247ba0;
+    --color-accent-content: #67d0e6;
+    --color-accent-foreground: #ffffff;
+}
+html:root.dark .alert-info i { color: #67d0e6; }
+html:root.dark .alert-success i { color: #6ee7b7; }
+html:root.dark .alert-attention i { color: #f3c460; }
+html:root.dark .alert-problem i { color: #fca5a5; }
+.card-danger {
+    background: rgb(254 242 242 / 0.72);
+    border-color: #fecaca;
+}
+html:root.dark .card-danger {
+    background: rgb(127 29 29 / 0.24);
+    border-color: rgb(248 113 113 / 0.35);
+}
+html:root.dark .inbox-pane,
+html:root.dark .inbox-composer {
+    background: #0f2138;
+    border-color: rgb(122 169 201 / 0.2);
+}
+html:root.dark .inbox-popover,
+html:root.dark .inbox-bubble-in {
+    background: #152b46;
+    border-color: rgb(122 169 201 / 0.24);
+}
+html:root.dark .inbox-row-active {
+    background: rgb(36 123 160 / 0.18);
+}
+.navy-rail-scroll {
+    scrollbar-width: none;
+}
+.navy-rail-scroll::-webkit-scrollbar {
+    display: none;
+}
 html:root.dark .site-header {
     background: rgb(11 21 36 / 0.92);
     border-bottom-color: rgb(122 169 201 / 0.18);
@@ -1577,11 +1614,19 @@ html:root.dark :is(.bg-slate-50, .bg-slate-100, .bg-teal-50) { background-color:
 html:root.dark :is(.bg-amber-50, .bg-red-50) { background-color: #413b35; }
 html:root.dark :is(.border-slate-200, .border-slate-300) { border-color: var(--color-line); }
 html:root.dark :is(.input, textarea, select) { color: #edf4f8; background-color: #142b43; border-color: var(--color-line); }
+html:root.dark select.input {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%23A8BBCB' stroke-width='1.5'%3E%3Cpath d='m4 6 4 4 4-4'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 16px;
+}
 html:root.dark .input::placeholder { color: #a8bbcb; }
 html:root.dark main a:not(.btn):not(.theme-toggle),
-html:root.dark .card a:not(.btn):not(.theme-toggle) { color: #8dd4e3; }
+html:root.dark .card a:not(.btn):not(.theme-toggle),
+html:root.dark .table a:not(.btn):not(.theme-toggle) { color: #8dd4e3; }
 html:root.dark main a:not(.btn):not(.theme-toggle):hover,
-html:root.dark .card a:not(.btn):not(.theme-toggle):hover { color: #b4e7f0; }
+html:root.dark .card a:not(.btn):not(.theme-toggle):hover,
+html:root.dark .table a:not(.btn):not(.theme-toggle):hover { color: #b4e7f0; }
 html:root.dark .site-header a:not(.btn) { color: #edf4f8; }
 html:root.dark .site-header a:not(.btn):hover { color: #8ce0f0; }
 html:root.dark .site-header a.text-teal { color: #67d0e6; }

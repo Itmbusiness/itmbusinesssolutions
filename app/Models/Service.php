@@ -18,6 +18,10 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property string $name
  * @property string|null $summary
  * @property string|null $intro
+ * @property string|null $quick_answer
+ * @property string|null $governing_authority
+ * @property string|null $statutory_forms
+ * @property string|null $typical_turnaround
  * @property array<int, string>|null $suited_to
  * @property array<int, string>|null $includes
  * @property array<int, string>|null $requirements
@@ -26,6 +30,7 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property int|null $price_cents
  * @property bool $price_is_starting
  * @property string|null $price_unit
+ * @property string|null $statutory_fee_summary
  * @property string|null $processing_note
  * @property string|null $source_note
  * @property string|null $seo_title
@@ -39,8 +44,10 @@ use Illuminate\Database\Eloquent\Relations\MorphMany;
  * @property string|null $reviewer
  */
 #[Fillable([
-    'service_category_id', 'slug', 'name', 'summary', 'intro', 'suited_to', 'includes',
-    'requirements', 'steps', 'charges_note', 'price_cents', 'price_is_starting', 'price_unit',
+    'service_category_id', 'slug', 'name', 'summary', 'intro',
+    'quick_answer', 'governing_authority', 'statutory_forms', 'typical_turnaround',
+    'suited_to', 'includes', 'requirements', 'steps', 'charges_note',
+    'price_cents', 'price_is_starting', 'price_unit', 'statutory_fee_summary',
     'processing_note', 'source_note', 'seo_title',
     'meta_description', 'primary_keyword', 'is_featured', 'is_published', 'position',
     'reviewed_on', 'next_review_date', 'reviewer',
@@ -124,5 +131,13 @@ class Service extends Model
         $label = ($this->price_is_starting ? 'From ' : '').Package::formatUsd($this->price_cents);
 
         return filled($this->price_unit) ? $label.' '.$this->price_unit : $label;
+    }
+
+    public function hasQuickFacts(): bool
+    {
+        return filled($this->quick_answer)
+            || filled($this->governing_authority)
+            || filled($this->statutory_forms)
+            || filled($this->typical_turnaround);
     }
 }

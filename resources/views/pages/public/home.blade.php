@@ -31,8 +31,8 @@
                         {{ $flagship ? __('Compare packages') : __('Contact us') }}
                     </x-ui.button>
                 </div>
-                @if ($whatsapp = \App\Models\Setting::get('contact.whatsapp'))
-                    <a class="mt-5 inline-flex min-h-12 items-center gap-2 text-meta font-semibold text-teal-300 hover:text-white" href="{{ 'https://wa.me/'.preg_replace('/\D/', '', $whatsapp) }}">
+                @if ($whatsappUrl = \App\Support\WhatsAppLink::forGeneral('company registration or compliance support'))
+                    <a class="mt-5 inline-flex min-h-12 items-center gap-2 text-meta font-semibold text-teal-300 hover:text-white" href="{{ $whatsappUrl }}" target="_blank" rel="noopener" data-analytics-event="whatsapp_cta_click" data-analytics-label="home-hero">
                         <x-ui.icon name="whatsapp-logo" size="18px" />{{ __('Questions? Chat on WhatsApp') }}
                     </a>
                 @endif
@@ -178,6 +178,48 @@
             </div>
         </section>
     @endif
+
+    {{-- ── Interactive tools quick entry ──────────────────────── --}}
+    <section class="section-tight" aria-labelledby="tools-strip-heading">
+        <div class="page-shell-wide">
+            <div class="flex flex-wrap items-end justify-between gap-6">
+                <div class="max-w-[58ch]">
+                    <p class="eyebrow-rule text-teal">{{ __('Free interactive tools') }}</p>
+                    <h2 id="tools-strip-heading" class="mt-4 text-h2 font-semibold tracking-tight text-navy">
+                        {{ __('Estimate costs, pre-check company names and score tender readiness.') }}
+                    </h2>
+                </div>
+                <div class="flex flex-wrap gap-3">
+                    <x-ui.button variant="ghost" :href="route('statutory-fees-guide')" icon-trailing="arrow-right">
+                        {{ __('Statutory fees guide') }}
+                    </x-ui.button>
+                    <x-ui.button variant="ghost" :href="route('tools.index')" icon-trailing="arrow-right">
+                        {{ __('All tools') }}
+                    </x-ui.button>
+                </div>
+            </div>
+
+            <div class="mt-8 grid gap-4 md:grid-cols-3">
+                @foreach ([
+                    ['calculator', __('Separated-Fee Cost Estimator'), __('Select PLC, PBC, Trust or PVO plus tax and PRAZ add-ons to estimate your setup budget.'), 'company-registration-cost-calculator'],
+                    ['magnifying-glass', __('Company Name Pre-Check'), __('Screen up to 5 proposed names for CIPZ formatting and restricted-word warnings before filing.'), 'company-name-search'],
+                    ['clipboard-text', __('Tender & PRAZ Readiness Scorer'), __('Score your 6 core statutory tender documents and isolate missing gaps in under a minute.'), 'praz-tender-readiness-check'],
+                ] as [$icon, $toolTitle, $toolDesc, $toolSlug])
+                    <a href="{{ route('tools.show', $toolSlug) }}" class="card card-lift group flex flex-col no-underline hover:no-underline">
+                        <span class="flex size-11 items-center justify-center rounded-control bg-teal-100 text-teal transition-colors duration-300 group-hover:bg-teal group-hover:text-white">
+                            <x-ui.icon :name="$icon" size="22px" />
+                        </span>
+                        <h3 class="mt-4 text-h3 font-semibold tracking-tight text-navy">{{ $toolTitle }}</h3>
+                        <p class="card-body mt-2 flex-1">{{ $toolDesc }}</p>
+                        <span class="mt-4 inline-flex items-center gap-1.5 text-meta font-semibold text-teal">
+                            {{ __('Launch tool') }}
+                            <x-ui.icon name="arrow-right" size="14px" class="transition-transform duration-300 group-hover:translate-x-1" />
+                        </span>
+                    </a>
+                @endforeach
+            </div>
+        </div>
+    </section>
 
     {{-- ── Process ─────────────────────────────────────────────── --}}
     <section id="process" class="ground-navy grain edge-light section relative overflow-hidden" aria-labelledby="process-heading">

@@ -57,20 +57,31 @@ class ServiceController extends Controller
      */
     private function schema(Service $service): array
     {
-        $graph = [[
+        $serviceNode = [
             '@type' => 'Service',
             'name' => $service->name,
             'description' => $service->summary,
             'serviceType' => $service->category->name,
             'areaServed' => ['@type' => 'Country', 'name' => 'Zimbabwe'],
             'provider' => [
-                '@type' => 'Organization',
+                '@type' => 'ProfessionalService',
                 'name' => config('app.name'),
                 '@id' => Seo::url(url('/')).'#organization',
                 'url' => Seo::url(url('/')),
             ],
             'url' => Seo::url(route('services.show', $service)),
-        ], [
+        ];
+
+        if ($service->price_cents !== null) {
+            $serviceNode['offers'] = [
+                '@type' => 'Offer',
+                'price' => number_format($service->price_cents / 100, 2, '.', ''),
+                'priceCurrency' => 'USD',
+                'url' => Seo::url(route('services.show', $service)),
+            ];
+        }
+
+        $graph = [$serviceNode, [
             '@type' => 'BreadcrumbList',
             'itemListElement' => [
                 ['@type' => 'ListItem', 'position' => 1, 'name' => 'Services', 'item' => Seo::url(route('services.index'))],

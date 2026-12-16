@@ -42,8 +42,23 @@ class ArticleController extends Controller
                 ->when($article->service_category_id, fn ($query) => $query->where('service_category_id', $article->service_category_id))
                 ->limit(3)
                 ->get(),
-            'schema' => [
-                '@context' => 'https://schema.org',
+            'schema' => $this->schema($article, $blocks),
+        ]);
+    }
+
+    /**
+     * Emits Article, BreadcrumbList, and (when a visible numbered step-by-step
+     * section is present) matching HowTo JSON-LD structured data.
+     *
+     * @param  array<int, array{heading: ?string, body: string}>  $blocks
+     * @return array<string, mixed>
+     */
+    private function schema(Article $article, array $blocks): array
+    {
+        $url = Seo::url(route('articles.show', $article));
+
+        $graph = [
+            [
                 '@type' => 'Article',
                 'headline' => $article->title,
                 'description' => $article->excerpt,
@@ -51,8 +66,65 @@ class ArticleController extends Controller
                 'dateModified' => $article->updated_at?->toIso8601String(),
                 'author' => ['@type' => 'Organization', 'name' => $article->author ?? config('app.name')],
                 'publisher' => ['@type' => 'Organization', 'name' => config('app.name')],
-                'mainEntityOfPage' => Seo::url(route('articles.show', $article)),
+                'mainEntityOfPage' => $url,
             ],
-        ]);
+            [
+                '@type' => 'BreadcrumbList',
+                'itemListElement' => [
+                    ['@type' => 'ListItem', 'position' => 1, 'name' => 'Home', 'item' => Seo::url(route('home'))],
+                    ['@type' => 'ListItem', 'position' => 2, 'name' => 'Resources', 'item' => Seo::url(route('articles.index'))],
+                    ['@type' => 'ListItem', 'position' => 3, 'name' => $article->title, 'item' => $url],
+                ],
+            ],
+        ];
+
+        $howToSteps = $this->extractHowToSteps($blocks);
+        if ($howToSteps !== []) {
+            $graph[] = [
+                '@type' => 'HowTo',
+                'name' => $article->title,
+                'description' => $article->excerpt,
+                'step' => array_map(fn (string $text, int $index) => [
+                    '@type' => 'HowToStep',
+                    'position' => $index + 1,
+                    'text' => $text,
+                ], $howToSteps, array_keys($howToSteps)),
+            ];
+        }
+
+        return ['@context' => 'https://schema.org', '@graph' => $graph];
+    }
+
+    /**
+     * Extracts visible numbered list items from a clearly titled step-by-step
+     * section so HowTo JSON-LD strictly mirrors visible on-page instructions.
+     *
+     * @param  array<int, array{heading: ?string, body: string}>  $blocks
+     * @return list<string>
+     */
+    private function extractHowToSteps(array $blocks): array
+    {
+        foreach ($blocks as $block) {
+            $heading = (string) ($block['heading'] ?? '');
+            if ($heading === '' || preg_match('/\b(step-by-step|steps|how to|process)\b/i', $heading) !== 1) {
+                continue;
+            }
+
+            $steps = [];
+            foreach (preg_split('/\R/', trim($block['body'])) ?: [] as $line) {
+                if (preg_match('/^\s*\d+\.\s+(.+)$/', $line, $match) === 1) {
+                    $clean = MarkdownDocument::plain($match[1]);
+                    if ($clean !== '') {
+                        $steps[] = $clean;
+                    }
+                }
+            }
+
+            if (count($steps) >= 2) {
+                return $steps;
+            }
+        }
+
+        return [];
     }
 }

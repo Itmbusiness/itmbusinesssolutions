@@ -1,0 +1,152 @@
+{
+  "version": "2026-12",
+  "currency": "USD",
+  "entities": [
+    {
+      "id": "plc",
+      "label": "Private Limited Company (PLC)",
+      "service_slug": "private-limited-company-registration",
+      "fallback_professional_fee_usd": 150,
+      "price_is_starting": false,
+      "statutory_fee_usd": null,
+      "statutory_note": "Official CIPZ registry fees confirmed at current published rate in your written quotation.",
+      "turnaround": "Typically 5–7 working days post-name approval"
+    },
+    {
+      "id": "pbc",
+      "label": "Private Business Corporation (PBC)",
+      "service_slug": "pbc-registration",
+      "fallback_professional_fee_usd": 110,
+      "price_is_starting": false,
+      "statutory_fee_usd": null,
+      "statutory_note": "Official CIPZ registry fees confirmed at current published rate in your written quotation.",
+      "turnaround": "Typically 4–6 working days post-name approval"
+    },
+    {
+      "id": "family-trust",
+      "label": "Family Trust",
+      "service_slug": "family-trust-registration",
+      "fallback_professional_fee_usd": 350,
+      "price_is_starting": true,
+      "statutory_fee_usd": null,
+      "statutory_note": "Deeds Office registration, notary and stamp duty fees quoted separately.",
+      "turnaround": "Typically 10–15 working days after deed execution"
+    },
+    {
+      "id": "trust",
+      "label": "General Trust",
+      "service_slug": "trust-registration",
+      "fallback_professional_fee_usd": 300,
+      "price_is_starting": true,
+      "statutory_fee_usd": null,
+      "statutory_note": "Deeds Office registration and notary charges confirmed before quotation approval.",
+      "turnaround": "Typically 10–15 working days after deed execution"
+    },
+    {
+      "id": "association",
+      "label": "Association",
+      "service_slug": "association-registration",
+      "fallback_professional_fee_usd": 200,
+      "price_is_starting": true,
+      "statutory_fee_usd": null,
+      "statutory_note": "Any authority filing fees are itemized separately after route assessment.",
+      "turnaround": "Typically 7–14 working days after constitution sign-off"
+    },
+    {
+      "id": "pvo",
+      "label": "Private Voluntary Organisation (PVO)",
+      "service_slug": "pvo-registration",
+      "fallback_professional_fee_usd": 350,
+      "price_is_starting": true,
+      "statutory_fee_usd": null,
+      "statutory_note": "Statutory Gazette/board charges and outside costs quoted separately.",
+      "turnaround": "Subject to Ministry & PVO Board assessment window"
+    }
+  ],
+  "addons": [
+    {
+      "id": "zimra-tin",
+      "label": "ZIMRA TIN & ITF263 Tax Clearance",
+      "service_slug": "tin-tax-clearance",
+      "fallback_professional_fee_usd": 50,
+      "price_is_starting": false,
+      "statutory_fee_usd": 0,
+      "statutory_note": "ZIMRA does not charge an application fee for TIN or standard ITF263 issuance."
+    },
+    {
+      "id": "vat",
+      "label": "VAT Registration",
+      "service_slug": "vat-registration",
+      "fallback_professional_fee_usd": 100,
+      "price_is_starting": true,
+      "statutory_fee_usd": 0,
+      "statutory_note": "ZIMRA VAT registration carries no statutory application fee."
+    },
+    {
+      "id": "fiscalisation",
+      "label": "Virtual Fiscalisation Onboarding",
+      "service_slug": "virtual-fiscalisation",
+      "fallback_professional_fee_usd": 100,
+      "price_is_starting": true,
+      "statutory_fee_usd": null,
+      "statutory_note": "Third-party fiscal software licence or device charges quoted separately."
+    },
+    {
+      "id": "praz",
+      "label": "PRAZ eGP Supplier Registration (1 category)",
+      "service_slug": "praz-registration",
+      "fallback_professional_fee_usd": 110,
+      "price_is_starting": false,
+      "statutory_fee_usd": null,
+      "statutory_note": "PRAZ statutory category fee (varies by tier/residency) quoted separately."
+    },
+    {
+      "id": "nssa",
+      "label": "NSSA Employer Registration",
+      "service_slug": "nssa-employer-registration",
+      "fallback_professional_fee_usd": 60,
+      "price_is_starting": false,
+      "statutory_fee_usd": 0,
+      "statutory_note": "NSSA employer registration carries no statutory application fee."
+    },
+    {
+      "id": "harare-licence",
+      "label": "Harare Shop & Business Licence",
+      "service_slug": "harare-business-licence",
+      "fallback_professional_fee_usd": 100,
+      "price_is_starting": true,
+      "statutory_fee_usd": null,
+      "statutory_note": "City of Harare licence tariffs and Fire/Health inspection fees quoted separately."
+    },
+    {
+      "id": "profile",
+      "label": "Company Profile Design (up to 8 pages)",
+      "service_slug": "company-profile-design",
+      "fallback_professional_fee_usd": 80,
+      "price_is_starting": false,
+      "statutory_fee_usd": 0,
+      "statutory_note": "No statutory fee applies."
+    },
+    {
+      "id": "logo",
+      "label": "Professional Logo Design",
+      "service_slug": "professional-logo-design",
+      "fallback_professional_fee_usd": 75,
+      "price_is_starting": false,
+      "statutory_fee_usd": 0,
+      "statutory_note": "No statutory fee applies."
+    }
+  ],
+  "founder_locations": [
+    {
+      "id": "resident",
+      "label": "Resident in Zimbabwe",
+      "note": "Standard local director ID and proof-of-residence verification applies."
+    },
+    {
+      "id": "diaspora",
+      "label": "Diaspora / Non-Resident Founder",
+      "note": "Remote execution supported. Notarised passport/KYC copies or courier disbursements, if needed, are itemized separately in your written quotation."
+    }
+  ]
+}

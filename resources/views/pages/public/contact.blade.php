@@ -10,6 +10,8 @@
                 <x-public.contact-channels />
             </div>
 
+            <x-public.payment-methods variant="card" class="mt-8" />
+
             @if ($blocks !== [])
                 <div class="mt-10"><x-public.rich-content :blocks="$blocks" /></div>
             @endif

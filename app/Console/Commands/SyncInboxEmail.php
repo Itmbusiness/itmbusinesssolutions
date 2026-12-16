@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use App\Support\Inbox\IngestMessage;
+use App\Support\Integrations\IntegrationStore;
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
 use IMAP\Connection;
@@ -14,12 +15,13 @@ class SyncInboxEmail extends Command
 
     protected $description = 'Read new messages from the configured cPanel IMAP mailbox';
 
-    public function handle(IngestMessage $ingest): int
+    public function handle(IngestMessage $ingest, IntegrationStore $integrations): int
     {
-        $host = config('inbox.email.imap_host');
-        $user = config('inbox.email.imap_user');
-        $password = config('inbox.email.imap_password');
-        if (! $host || ! $user || ! $password) {
+        $emailConfig = $integrations->emailInboxConfig();
+        $host = $emailConfig['imap_host'];
+        $user = $emailConfig['imap_user'];
+        $password = $emailConfig['imap_password'];
+        if ($host === '' || $user === '' || $password === '') {
             $this->warn('IMAP mailbox is not configured.');
 
             return self::SUCCESS;
@@ -32,7 +34,7 @@ class SyncInboxEmail extends Command
 
         $state = DB::table('inbox_sync_states')->where('channel', 'email')->first();
         try {
-            $mailbox = '{'.$host.':'.config('inbox.email.imap_port').'/imap/ssl/validate-cert}INBOX';
+            $mailbox = '{'.$host.':'.$emailConfig['imap_port'].'/imap/ssl/validate-cert}INBOX';
             $stream = @imap_open($mailbox, $user, $password, OP_READONLY, 1);
             if ($stream === false) {
                 throw new \RuntimeException('IMAP connection failed: '.(imap_last_error() ?: 'unknown error'));
@@ -61,7 +63,7 @@ class SyncInboxEmail extends Command
                     }
                     $from = $header->from[0] ?? null;
                     $email = $from ? strtolower(($from->mailbox ?? '').'@'.($from->host ?? '')) : '';
-                    $ownAddress = strtolower((string) config('inbox.email.address'));
+                    $ownAddress = strtolower($emailConfig['address']);
                     if (filter_var($email, FILTER_VALIDATE_EMAIL) && $email !== $ownAddress) {
                         $body = $this->plainBody($stream, $uid);
                         $name = isset($from->personal) ? imap_utf8($from->personal) : null;
