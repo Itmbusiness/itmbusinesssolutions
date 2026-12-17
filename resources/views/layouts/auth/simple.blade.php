@@ -8,7 +8,9 @@
             <div class="flex w-full max-w-md flex-col gap-6">
                 <a href="{{ route('home') }}" class="flex flex-col items-center gap-3 no-underline hover:no-underline" wire:navigate>
                     <img
-                        src="{{ asset('images/itm-logo.png') }}"
+                        src="{{ asset('images/itm-logo.webp') }}"
+                        width="40"
+                        height="40"
                         alt=""
                         class="size-14 rounded-control object-cover"
                     >

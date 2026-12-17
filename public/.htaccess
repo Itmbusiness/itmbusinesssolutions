@@ -10,6 +10,9 @@
 
 <IfModule LiteSpeed>
     CacheLookup on
+    # Always bypass LiteSpeed page cache when a session or remember-me cookie is present.
+    RewriteCond %{HTTP_COOKIE} (itm-business-solutions-session|remember_web_) [NC]
+    RewriteRule .* - [E=Cache-Control:no-cache]
 </IfModule>
 
 <IfModule mod_headers.c>

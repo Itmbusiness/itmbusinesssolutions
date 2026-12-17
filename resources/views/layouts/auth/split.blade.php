@@ -86,7 +86,7 @@
                     {{-- Top bar inside form panel --}}
                     <div class="flex items-center justify-between gap-2 sm:gap-3">
                         <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2 no-underline hover:no-underline sm:gap-2.5" wire:navigate>
-                            <img src="{{ asset('images/itm-logo.png') }}" alt="" class="size-8 flex-none rounded-control object-cover sm:size-9">
+                            <img src="{{ asset('images/itm-logo.webp') }}" alt="" width="36" height="36" class="size-8 flex-none rounded-control object-cover sm:size-9">
                             <span class="truncate text-[14px] font-semibold tracking-tight text-navy sm:text-[15px]">{{ config('app.name') }}</span>
                         </a>
 

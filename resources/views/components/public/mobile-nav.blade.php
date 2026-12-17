@@ -33,7 +33,7 @@
 >
     <div class="flex items-center justify-between border-b border-line px-4 py-3.5">
         <a href="{{ route('home') }}" class="flex items-center gap-3 no-underline hover:no-underline">
-            <img src="{{ asset('images/itm-logo.png') }}" alt="" class="size-10 rounded-control object-cover">
+            <img src="{{ asset('images/itm-logo.webp') }}" alt="" width="40" height="40" loading="lazy" decoding="async" class="size-10 rounded-control object-cover">
             <span class="font-semibold text-navy">{{ config('app.name') }}</span>
         </a>
 
