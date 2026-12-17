@@ -29,10 +29,10 @@
 
     <section class="mt-8" aria-labelledby="client-summary-heading">
         <h2 id="client-summary-heading" class="text-h3">{{ __('At a glance') }}</h2>
-        <div class="mt-4 grid gap-3.5 sm:grid-cols-3">
-            <x-ui.dashboard-stat :label="__('Open requests')" :value="$openLeadCount" :note="__('Current open status')" :href="route('service-requests.index')" />
-            <x-ui.dashboard-stat :label="__('Awaiting information')" :value="$awaitingInformationCount" :note="__('ITM may need more details')" :href="route('service-requests.index')" />
-            <x-ui.dashboard-stat :label="__('All requests')" :value="$leadCount" :note="__('Since you joined')" :href="route('service-requests.index')" />
+        <div class="mt-4 grid gap-4 sm:grid-cols-3">
+            <x-ui.dashboard-stat :label="__('Open requests')" :value="$openLeadCount" :note="__('Current open status')" :href="route('service-requests.index')" icon="folder-open" />
+            <x-ui.dashboard-stat :label="__('Awaiting information')" :value="$awaitingInformationCount" :note="__('ITM may need more details')" :href="route('service-requests.index')" icon="clock" />
+            <x-ui.dashboard-stat :label="__('All requests')" :value="$leadCount" :note="__('Since you joined')" :href="route('service-requests.index')" icon="files" />
         </div>
     </section>
 

@@ -25,16 +25,16 @@
 
     <section class="mt-8" aria-labelledby="admin-summary-heading">
     <h2 id="admin-summary-heading" class="text-h3">{{ __('At a glance') }}</h2>
-    <div class="mt-6 grid gap-3.5 sm:grid-cols-2 xl:grid-cols-3">
+    <div class="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         @foreach ([
-            [__('Open conversations'), $openInbox, __('Messages awaiting staff action'), route('admin.inbox.index', ['status' => 'open'])],
-            [__('Awaiting response'), $awaitingResponseCount, __('Open leads without a recorded reply'), route('admin.leads.index', ['response' => 'waiting'])],
-            [__('Open leads'), $openLeads, __(':count new', ['count' => $newLeads]), route('admin.leads.index')],
-            [__('Converted leads'), $convertedLeads, __('Of :total leads, all time', ['total' => $totalLeads]), route('admin.leads.index')],
-            [__('Articles due review'), $staleArticles, __('Of :total articles', ['total' => $articleCount]), route('admin.articles.index')],
-            [__('Connected integrations'), $connectedIntegrations.'/'.$totalIntegrations, __('Channels, analytics & review links'), route('admin.integrations.index')],
-        ] as [$label, $value, $note, $route])
-            <x-ui.dashboard-stat :label="$label" :value="$value" :note="$note" :href="$route" />
+            [__('Open conversations'), $openInbox, __('Messages awaiting staff action'), route('admin.inbox.index', ['status' => 'open']), 'chat-circle-dots'],
+            [__('Awaiting response'), $awaitingResponseCount, __('Open leads without a recorded reply'), route('admin.leads.index', ['response' => 'waiting']), 'clock'],
+            [__('Open leads'), $openLeads, __(':count new', ['count' => $newLeads]), route('admin.leads.index'), 'users'],
+            [__('Converted leads'), $convertedLeads, __('Of :total leads, all time', ['total' => $totalLeads]), route('admin.leads.index'), 'check-circle'],
+            [__('Articles due review'), $staleArticles, __('Of :total articles', ['total' => $articleCount]), route('admin.articles.index'), 'file-text'],
+            [__('Connected integrations'), $connectedIntegrations.'/'.$totalIntegrations, __('Channels, analytics & review links'), route('admin.integrations.index'), 'share-network'],
+        ] as [$label, $value, $note, $route, $icon])
+            <x-ui.dashboard-stat :label="$label" :value="$value" :note="$note" :href="$route" :icon="$icon" />
         @endforeach
     </div>
     </section>

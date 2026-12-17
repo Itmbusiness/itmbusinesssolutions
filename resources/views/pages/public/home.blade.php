@@ -43,9 +43,9 @@
                     <p class="eyebrow-rule text-gold">{{ __('Recommended for a new Pvt Ltd') }}</p>
                     <h2 class="mt-5 text-h3 font-semibold text-white">{{ $flagship->name }}</h2>
                     <p class="mt-2 text-meta text-navy-100">{{ $flagship->summary }}</p>
-                    <dl class="mt-6 grid grid-cols-2 gap-4 border-y border-white/15 py-5">
-                        <div><dt class="text-meta text-navy-300">{{ __('Year one') }}</dt><dd class="mt-1 text-h2 font-semibold text-white">{{ $flagship->formatUsd($flagship->firstYearCents()) }}</dd></div>
-                        <div><dt class="text-meta text-navy-300">{{ __('Annual renewal') }}</dt><dd class="mt-1 text-h2 font-semibold text-white">{{ $flagship->formatUsd($flagship->renewalCents()) }}</dd></div>
+                    <dl class="mt-6 grid grid-cols-1 gap-4 border-y border-white/15 py-5 sm:grid-cols-2">
+                        <div><dt class="text-meta text-navy-300">{{ __('Year one') }}</dt><dd class="mt-1 text-xl font-semibold text-white tabular-nums xl:text-h2">{{ $flagship->formatUsd($flagship->firstYearCents()) }}</dd></div>
+                        <div><dt class="text-meta text-navy-300">{{ __('Annual renewal') }}</dt><dd class="mt-1 text-xl font-semibold text-white tabular-nums xl:text-h2">{{ $flagship->formatUsd($flagship->renewalCents()) }}</dd></div>
                     </dl>
                     <p class="mt-5 text-meta font-semibold text-white">{{ __('Package highlights') }}</p>
                     <ul class="mt-2 grid gap-2 text-meta text-navy-100">
@@ -99,49 +99,13 @@
                 </p>
             </div>
 
-            <div class="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="80">
+            <div class="mt-12 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="80">
                 @foreach ($categories as $category)
-                    <article class="card card-lift public-image-card group relative flex flex-col" data-reveal="up">
-                        <x-public.media :subject="$category->slug" class="public-card-image" />
-                        <div class="flex items-start justify-between gap-3">
-                            <span class="flex size-12 items-center justify-center rounded-control bg-teal-100 text-teal transition-colors duration-300 group-hover:bg-teal group-hover:text-white">
-                                <x-ui.icon :name="$category->icon ?? 'folder'" size="24px" />
-                            </span>
-                            <span class="card-meta">{{ trans_choice(':count service|:count services', $category->services_count) }}</span>
-                        </div>
-
-                        <h3 class="mt-5 text-h3 font-semibold tracking-tight">{{ $category->name }}</h3>
-                        <p class="card-body mt-2 flex-1">{{ $category->summary }}</p>
-
-                        <p class="mt-6 inline-flex items-center gap-2 text-meta font-semibold text-teal">
-                            {{ __('View services') }}
-                            <x-ui.icon name="arrow-right" size="15px" class="transition-transform duration-300 group-hover:translate-x-1" />
-                        </p>
-
-                        <a href="{{ route('services.category', $category) }}" class="absolute inset-0" aria-label="{{ $category->name }}"></a>
-                    </article>
+                    <x-public.category-card :category="$category" data-reveal="up" />
                 @endforeach
 
                 @if ($categories->count() % 3 === 1)
-                    <aside class="card public-outcomes-guide flex flex-col justify-between gap-6 p-7 sm:col-span-2 lg:col-span-2" data-reveal="up">
-                        <div>
-                            <p class="eyebrow-rule text-teal">{{ __('Guided recommendation') }}</p>
-                            <h3 class="mt-4 text-h2 font-semibold tracking-tight text-navy">
-                                {{ __('Not sure which registration or compliance route fits?') }}
-                            </h3>
-                            <p class="card-body mt-3 max-w-[52ch]">
-                                {{ __('Tell us what your organisation is planning to do. A consultant reviews your goals, confirms the exact statutory requirements, and sends a clear written quotation before you commit.') }}
-                            </p>
-                        </div>
-                        <div class="flex flex-wrap items-center gap-3">
-                            <x-ui.button href="{{ route('quote.create') }}" icon-trailing="arrow-right">
-                                {{ __('Get a Recommendation') }}
-                            </x-ui.button>
-                            <x-ui.button variant="secondary" href="{{ route('packages') }}">
-                                {{ __('Compare package prices') }}
-                            </x-ui.button>
-                        </div>
-                    </aside>
+                    <x-public.guided-recommendation class="sm:col-span-2 lg:col-span-2" data-reveal="up" />
                 @endif
             </div>
         </div>
@@ -158,21 +122,9 @@
                     </x-ui.button>
                 </div>
 
-                <div class="mt-8 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="70">
+                <div class="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="70">
                     @foreach ($featured as $service)
-                        <a href="{{ route('services.show', $service) }}" class="card card-lift public-image-card group flex flex-col no-underline hover:no-underline" data-reveal="up">
-                            <x-public.media :subject="$service->slug" class="public-card-image" />
-                            <p class="card-kicker text-teal">{{ $service->category->name }}</p>
-                            <h3 class="mt-2 font-semibold text-navy">{{ $service->name }}</h3>
-                            @if ($service->formattedPrice())
-                                <p class="mt-1 text-meta font-semibold text-teal">{{ $service->formattedPrice() }}</p>
-                            @endif
-                            <p class="card-body mt-2 flex-1">{{ $service->summary }}</p>
-                            <span class="mt-4 inline-flex items-center gap-2 text-meta font-semibold text-teal">
-                                {{ __('View service') }}
-                                <x-ui.icon name="arrow-right" size="14px" class="transition-transform duration-300 group-hover:translate-x-1" />
-                            </span>
-                        </a>
+                        <x-public.service-card :service="$service" data-reveal="up" />
                     @endforeach
                 </div>
             </div>
@@ -199,23 +151,19 @@
                 </div>
             </div>
 
-            <div class="mt-8 grid gap-4 md:grid-cols-3">
+            <div class="mt-8 grid gap-5 md:grid-cols-3">
                 @foreach ([
                     ['calculator', __('Separated-Fee Cost Estimator'), __('Select PLC, PBC, Trust or PVO plus tax and PRAZ add-ons to estimate your setup budget.'), 'company-registration-cost-calculator'],
                     ['magnifying-glass', __('Company Name Pre-Check'), __('Screen up to 5 proposed names for CIPZ formatting and restricted-word warnings before filing.'), 'company-name-search'],
                     ['clipboard-text', __('Tender & PRAZ Readiness Scorer'), __('Score your 6 core statutory tender documents and isolate missing gaps in under a minute.'), 'praz-tender-readiness-check'],
                 ] as [$icon, $toolTitle, $toolDesc, $toolSlug])
-                    <a href="{{ route('tools.show', $toolSlug) }}" class="card card-lift group flex flex-col no-underline hover:no-underline">
-                        <span class="flex size-11 items-center justify-center rounded-control bg-teal-100 text-teal transition-colors duration-300 group-hover:bg-teal group-hover:text-white">
-                            <x-ui.icon :name="$icon" size="22px" />
-                        </span>
-                        <h3 class="mt-4 text-h3 font-semibold tracking-tight text-navy">{{ $toolTitle }}</h3>
-                        <p class="card-body mt-2 flex-1">{{ $toolDesc }}</p>
-                        <span class="mt-4 inline-flex items-center gap-1.5 text-meta font-semibold text-teal">
-                            {{ __('Launch tool') }}
-                            <x-ui.icon name="arrow-right" size="14px" class="transition-transform duration-300 group-hover:translate-x-1" />
-                        </span>
-                    </a>
+                    <x-public.tool-card
+                        :icon="$icon"
+                        :title="$toolTitle"
+                        :description="$toolDesc"
+                        :href="route('tools.show', $toolSlug)"
+                        cta="Launch tool"
+                    />
                 @endforeach
             </div>
         </div>

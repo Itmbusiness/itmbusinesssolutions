@@ -31,20 +31,15 @@
                     </a>
                 </div>
 
-                <div class="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="60">
+                <div class="mt-5 grid gap-5 sm:grid-cols-2 lg:grid-cols-3" data-reveal-stagger="60">
                     @foreach ($category->services as $service)
-                        <a href="{{ route('services.show', $service) }}" class="card card-lift public-image-card group flex flex-col no-underline hover:no-underline" data-reveal="up">
-                            <x-public.media :subject="$category->slug" class="public-card-image" />
-                            <h3 class="font-semibold text-navy">{{ $service->name }}</h3>
-                            @if ($service->formattedPrice())
-                                <p class="mt-1 text-meta font-semibold text-teal">{{ $service->formattedPrice() }}</p>
-                            @endif
-                            <p class="card-body mt-2 flex-1">{{ Str::limit($service->summary, 110) }}</p>
-                            <span class="mt-4 inline-flex items-center gap-2 text-meta font-semibold text-teal">
-                                {{ __('View service') }}
-                                <x-ui.icon name="arrow-right" size="14px" class="transition-transform duration-300 group-hover:translate-x-1" />
-                            </span>
-                        </a>
+                        <x-public.service-card
+                            :service="$service"
+                            :image-subject="$category->slug"
+                            :category-label="$category->name"
+                            :summary-limit="115"
+                            data-reveal="up"
+                        />
                     @endforeach
                 </div>
             </section>

@@ -16,25 +16,20 @@
             <div class="min-w-0">
                 <h2 class="text-h3 font-semibold tracking-tight">{{ __('Services in this category') }}</h2>
 
-                <div class="mt-5 flex flex-col gap-3" data-reveal-stagger="70">
+                <div class="mt-5 grid gap-5 sm:grid-cols-2" data-reveal-stagger="70">
                     @forelse ($category->services as $service)
-                        <a href="{{ route('services.show', $service) }}" class="card card-lift public-service-row group no-underline hover:no-underline" data-reveal="up">
-                            <x-public.media :subject="$service->slug" class="public-service-row-image" />
-                            <div class="flex items-start justify-between gap-4">
-                                <div>
-                                    <h3 class="text-h3 font-semibold text-navy">{{ $service->name }}</h3>
-                                    @if ($service->formattedPrice())
-                                        <p class="mt-1 text-meta font-semibold text-teal">{{ $service->formattedPrice() }}</p>
-                                    @endif
-                                </div>
-                                <x-ui.icon name="arrow-right" size="18px" class="mt-1 flex-none text-teal transition-transform duration-300 group-hover:translate-x-1" />
-                            </div>
-                            <p class="card-body mt-2">{{ $service->summary }}</p>
-                        </a>
+                        <x-public.service-card
+                            :service="$service"
+                            :image-subject="$service->slug"
+                            :category-label="$category->name"
+                            data-reveal="up"
+                        />
                     @empty
-                        <x-ui.empty-state :title="__('No services published yet')">
-                            {{ __('Services in this category will appear here once published.') }}
-                        </x-ui.empty-state>
+                        <div class="sm:col-span-2">
+                            <x-ui.empty-state :title="__('No services published yet')">
+                                {{ __('Services in this category will appear here once published.') }}
+                            </x-ui.empty-state>
+                        </div>
                     @endforelse
                 </div>
 

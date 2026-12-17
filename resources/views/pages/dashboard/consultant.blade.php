@@ -27,10 +27,10 @@
         This is entirely the consultant's own book — never ITM's leads,
         quotations or clients. See docs/dashboards-spec.md.
     --}}
-    <div class="mt-6 grid gap-3.5 sm:grid-cols-3">
-        <x-ui.dashboard-stat :label="__('Customers')" :value="$customerCount" :note="__('Total in your book')" :href="route('consultant.customers.index')" />
-        <x-ui.dashboard-stat :label="__('Open follow-ups')" :value="$openTaskCount" :note="__('Incomplete tasks')" href="#dash-tasks" />
-        <x-ui.dashboard-stat :label="__('Overdue follow-ups')" :value="$overdueTaskCount" :note="__('Due before today')" href="#dash-tasks" />
+    <div class="mt-6 grid gap-4 sm:grid-cols-3">
+        <x-ui.dashboard-stat :label="__('Customers')" :value="$customerCount" :note="__('Total in your book')" :href="route('consultant.customers.index')" icon="users" />
+        <x-ui.dashboard-stat :label="__('Open follow-ups')" :value="$openTaskCount" :note="__('Incomplete tasks')" href="#dash-tasks" icon="list-checks" />
+        <x-ui.dashboard-stat :label="__('Overdue follow-ups')" :value="$overdueTaskCount" :note="__('Due before today')" href="#dash-tasks" icon="clock" />
     </div>
     </section>
 

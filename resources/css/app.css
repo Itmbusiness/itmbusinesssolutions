@@ -1586,6 +1586,86 @@ html:root.dark .inbox-row-active {
 .navy-rail-scroll::-webkit-scrollbar {
     display: none;
 }
+
+/* ── Confirmed Component Redesign Surfaces (Light & Dark Harmony) ── */
+.itm-dark-surface {
+    background: linear-gradient(155deg, #153844 0%, #102e39 100%);
+    color: #ffffff;
+}
+.itm-immersive-card {
+    background: #102e39;
+    color: #ffffff;
+}
+.itm-immersive-scrim {
+    background: linear-gradient(
+        180deg,
+        rgb(12 34 45 / 0.18) 0%,
+        rgb(16 46 57 / 0.52) 42%,
+        rgb(16 46 57 / 0.94) 68%,
+        #102e39 100%
+    );
+}
+.itm-service-photo-scrim {
+    background: linear-gradient(
+        180deg,
+        rgb(12 34 45 / 0.08) 0%,
+        rgb(16 46 57 / 0.35) 48%,
+        #153844 100%
+    );
+}
+.itm-mint-panel {
+    background: #eaf3f2;
+    color: #153844;
+}
+.itm-pill-cta {
+    background: #ffffff;
+    color: #102e39;
+}
+.itm-pill-cta:hover {
+    background: #eaf3f2;
+    color: #102e39;
+}
+
+html:root.dark .itm-editorial-panel,
+html:root.dark .itm-consultation-card,
+html:root.dark .itm-metric-card {
+    background: rgb(22 45 73 / 0.92);
+    border-color: rgb(122 169 201 / 0.24);
+    color: #edf4f8;
+}
+html:root.dark .itm-mint-panel {
+    background: rgb(25 65 86 / 0.72);
+    color: #edf4f8;
+}
+html:root.dark .itm-dark-surface,
+html:root.dark .itm-immersive-card {
+    border-color: rgb(122 169 201 / 0.24);
+}
+html:root.dark a.itm-pill-cta {
+    background: #ffffff;
+    color: #102e39;
+}
+html:root.dark a.itm-pill-cta:hover {
+    background: #e4f0f5;
+    color: #102e39;
+}
+html:root.dark a.itm-dark-surface,
+html:root.dark a.itm-dark-surface:hover,
+html:root.dark a.itm-outline-cta,
+html:root.dark a.itm-outline-cta:hover {
+    color: #ffffff;
+}
+html:root.dark a.itm-metric-card,
+html:root.dark a.itm-metric-card:hover {
+    color: #edf4f8;
+}
+html:root.dark .itm-metric-orb {
+    background: rgb(36 123 160 / 0.14);
+}
+html:root.dark .itm-metric-orb-inner {
+    background: rgb(36 123 160 / 0.22);
+    color: #8ce0f0;
+}
 html:root.dark .site-header {
     background: rgb(11 21 36 / 0.92);
     border-bottom-color: rgb(122 169 201 / 0.18);
@@ -1621,11 +1701,11 @@ html:root.dark select.input {
     background-size: 16px;
 }
 html:root.dark .input::placeholder { color: #a8bbcb; }
-html:root.dark main a:not(.btn):not(.theme-toggle),
-html:root.dark .card a:not(.btn):not(.theme-toggle),
+html:root.dark main a:not(.btn):not(.theme-toggle):not(.itm-pill-cta):not(.itm-dark-surface):not(.itm-metric-card):not(.itm-outline-cta),
+html:root.dark .card a:not(.btn):not(.theme-toggle):not(.itm-pill-cta):not(.itm-dark-surface):not(.itm-metric-card):not(.itm-outline-cta),
 html:root.dark .table a:not(.btn):not(.theme-toggle) { color: #8dd4e3; }
-html:root.dark main a:not(.btn):not(.theme-toggle):hover,
-html:root.dark .card a:not(.btn):not(.theme-toggle):hover,
+html:root.dark main a:not(.btn):not(.theme-toggle):not(.itm-pill-cta):not(.itm-dark-surface):not(.itm-metric-card):not(.itm-outline-cta):hover,
+html:root.dark .card a:not(.btn):not(.theme-toggle):not(.itm-pill-cta):not(.itm-dark-surface):not(.itm-metric-card):not(.itm-outline-cta):hover,
 html:root.dark .table a:not(.btn):not(.theme-toggle):hover { color: #b4e7f0; }
 html:root.dark .site-header a:not(.btn) { color: #edf4f8; }
 html:root.dark .site-header a:not(.btn):hover { color: #8ce0f0; }
