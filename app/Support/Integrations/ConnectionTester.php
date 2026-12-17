@@ -132,12 +132,39 @@ class ConnectionTester
         }
 
         try {
-            $url = 'https://graph.facebook.com/'.$meta['api_version'].'/'.$meta['facebook_page_id'];
-            $response = Http::withToken($meta['facebook_page_token'])->timeout(10)->get($url, [
+            $baseUrl = 'https://graph.facebook.com/'.$meta['api_version'].'/'.$meta['facebook_page_id'];
+            $pageName = null;
+
+            $response = Http::withToken($meta['facebook_page_token'])->timeout(10)->get($baseUrl, [
                 'fields' => 'name',
             ]);
 
-            if (! $response->successful()) {
+            if ($response->successful()) {
+                $name = $response->json('name');
+                if (is_string($name) && $name !== '') {
+                    $pageName = $name;
+                }
+            } elseif (in_array($response->status(), [400, 403], true)) {
+                // Tokens minted in Meta's Messenger API Settings often hold `pages_messaging`
+                // without `pages_read_engagement`, causing GET /{page-id}?fields=name to fail
+                // with HTTP 400 (#100). Probe the Messenger conversations endpoint instead,
+                // which validates both the Page ID and the `pages_messaging` scope.
+                $fallback = Http::withToken($meta['facebook_page_token'])->timeout(10)->get($baseUrl.'/conversations', [
+                    'platform' => 'messenger',
+                    'limit' => 1,
+                ]);
+
+                if (! $fallback->successful()) {
+                    $apiError = $fallback->json('error.message') ?? $response->json('error.message');
+
+                    return [
+                        'status' => 'error',
+                        'message' => is_string($apiError) && $apiError !== ''
+                            ? "Meta rejected the Page token: {$apiError}"
+                            : "Facebook Graph API returned HTTP {$fallback->status()}. Check your Page ID and Access Token.",
+                    ];
+                }
+            } else {
                 $apiError = $response->json('error.message');
 
                 return [
@@ -148,15 +175,15 @@ class ConnectionTester
                 ];
             }
 
-            $pageName = (string) ($response->json('name') ?? $meta['facebook_page_id']);
+            $label = $pageName !== null ? "\"{$pageName}\"" : "Page ID {$meta['facebook_page_id']}";
             if (! $this->store->isConfigured('meta_webhook')) {
                 return [
                     'status' => 'warning',
-                    'message' => "Facebook Page verified ({$pageName}), but connect Meta Webhook Core to receive inbound Messenger chats.",
+                    'message' => "Facebook Messenger verified ({$label}), but connect Meta Webhook Core to receive inbound Messenger chats.",
                 ];
             }
 
-            return ['status' => 'ok', 'message' => "Connected to Facebook Page \"{$pageName}\". Inbound Messenger and replies are ready."];
+            return ['status' => 'ok', 'message' => "Connected to Facebook Messenger ({$label}). Inbound Messenger and replies are ready."];
         } catch (Throwable $e) {
             return ['status' => 'error', 'message' => 'Could not reach Facebook Graph API: '.$e->getMessage()];
         }

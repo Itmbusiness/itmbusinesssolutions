@@ -183,6 +183,52 @@ class AdminIntegrationsTest extends TestCase
             ->assertSee('Error validating access token: Session has expired.');
     }
 
+    public function test_messenger_test_succeeds_for_pages_messaging_token_via_conversations_probe(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+
+        // Connect Meta Webhook Core first so Messenger verifies as full `ok`
+        $this->actingAs($admin)
+            ->put(route('admin.integrations.update', 'meta_webhook'), [
+                'run_test' => '0',
+                'fields' => [
+                    'app_secret' => 'messenger-test-secret-1234',
+                    'verify_token' => 'messenger-verify-5678',
+                    'api_version' => 'v27.0',
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        Http::fake([
+            'https://graph.facebook.com/v27.0/188937834301771/conversations*' => Http::response([
+                'data' => [['id' => 't_1129946246647993']],
+            ], 200),
+            'https://graph.facebook.com/v27.0/188937834301771*' => Http::response([
+                'error' => [
+                    'message' => "(#100) Object does not exist, cannot be loaded due to missing permission or reviewable feature, or does not support this operation. This endpoint requires the 'pages_read_engagement' permission.",
+                    'code' => 100,
+                ],
+            ], 400),
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.integrations.update', 'facebook_messenger'), [
+                'run_test' => '1',
+                'fields' => [
+                    'facebook_page_id' => '188937834301771',
+                    'facebook_page_token' => 'EAA_MESSENGER_SCOPED_TOKEN',
+                ],
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.integrations.index'));
+
+        $this->actingAs($admin)
+            ->get(route('admin.integrations.index'))
+            ->assertOk()
+            ->assertSee('Connected to Facebook Messenger (Page ID 188937834301771). Inbound Messenger and replies are ready.')
+            ->assertDontSee('pages_read_engagement');
+    }
+
     public function test_setting_backed_connectors_sync_with_settings_and_filter_cleanly(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin]);
