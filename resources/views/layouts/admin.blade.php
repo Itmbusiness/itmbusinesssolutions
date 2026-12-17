@@ -14,7 +14,7 @@
     {{-- ── Mobile Top Bar (< lg) ─────────────────────────────────── --}}
     <header class="ground-navy sticky top-0 z-40 flex items-center justify-between gap-3 border-b border-white/10 px-4 py-3 lg:hidden">
         <a href="{{ route('admin.dashboard') }}" class="flex min-w-0 items-center gap-2.5 no-underline hover:no-underline">
-            <img src="{{ asset('images/itm-logo.png') }}" alt="" class="size-8 flex-none rounded-control object-cover">
+            <img src="{{ asset('images/itm-logo.webp') }}" alt="" width="32" height="32" class="size-8 flex-none rounded-control object-cover">
             <span class="min-w-0 leading-tight">
                 <span class="block truncate text-meta font-semibold text-white">{{ $title ?? config('app.name') }}</span>
                 <span class="block text-[11px] text-navy-300">{{ __('Admin') }}</span>
@@ -67,7 +67,7 @@
                     title="{{ config('app.name') }} · {{ __('Admin') }}"
                     class="flex min-w-0 items-center gap-3 no-underline hover:no-underline"
                 >
-                    <img src="{{ asset('images/itm-logo.png') }}" alt="" class="size-9 flex-none rounded-control object-cover">
+                    <img src="{{ asset('images/itm-logo.webp') }}" alt="" width="36" height="36" class="size-9 flex-none rounded-control object-cover">
                     <span @class(['min-w-0 leading-tight', 'lg:hidden' => $flush])>
                         <span class="block truncate text-meta font-semibold text-white">{{ config('app.name') }}</span>
                         <span class="block text-[11px] text-navy-300">{{ __('Admin') }}</span>

@@ -13,11 +13,11 @@
 
         <div class="page-shell-wide public-hero-content grid items-center gap-10 pb-14 pt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)] lg:pb-20 lg:pt-20">
             <div>
-                <p class="eyebrow-rule text-teal-300" data-reveal="fade">
+                <p class="eyebrow-rule text-teal-300">
                     {{ __('Zimbabwean registration & compliance') }}
                 </p>
 
-                <h1 class="public-heading mt-6 text-balance font-semibold text-white" data-reveal="up">{{ $headline }}</h1>
+                <h1 class="public-heading mt-6 text-balance font-semibold text-white">{{ $headline }}</h1>
 
                 <p class="mt-7 max-w-[56ch] text-pretty text-[1.0625rem] leading-relaxed text-navy-300">
                     {{ __('Company registration, tax, NSSA, PRAZ, licensing and business documents — with clear requirements, a written quotation before you pay, and visible progress from start to finish.') }}

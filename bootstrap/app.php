@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Middleware\CachePublicResponses;
 use App\Http\Middleware\CaptureLeadAttribution;
 use App\Http\Middleware\EnsureUserIsAdmin;
 use App\Http\Middleware\EnsureUserIsConsultant;
@@ -19,6 +20,7 @@ return Application::configure(basePath: dirname(__DIR__))
     ->withMiddleware(function (Middleware $middleware): void {
         $middleware->web(prepend: [
             RedirectLegacyWordPressUrls::class,
+            CachePublicResponses::class,
         ], append: [
             CaptureLeadAttribution::class,
             SecurityHeaders::class,

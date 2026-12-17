@@ -8,6 +8,25 @@
     </IfModule>
 </FilesMatch>
 
+<IfModule LiteSpeed>
+    CacheLookup on
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+
+    # Vite content-hashed assets under /build/assets/ — safe to cache immutably for 1 year.
+    <IfModule mod_setenvif.c>
+        SetEnvIf Request_URI "^/build/assets/" ITM_IMMUTABLE_ASSET=1
+        Header set Cache-Control "public, max-age=31536000, immutable" env=ITM_IMMUTABLE_ASSET
+    </IfModule>
+
+    # Public media and icons — 30 days.
+    <FilesMatch "\.(webp|png|jpe?g|gif|svg|ico|avif)$">
+        Header set Cache-Control "public, max-age=2592000"
+    </FilesMatch>
+</IfModule>
+
 <IfModule mod_rewrite.c>
     <IfModule mod_negotiation.c>
         Options -MultiViews -Indexes

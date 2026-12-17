@@ -84,7 +84,7 @@
     <header class="site-header border-b border-line-soft">
         <div class="page-shell-wide relative flex items-center justify-between gap-4 py-3">
             <a href="{{ route('home') }}" class="flex min-w-0 flex-none items-center gap-2.5 no-underline hover:no-underline">
-                <img src="{{ asset('images/itm-logo.png') }}" alt="" class="size-9 flex-none rounded-control object-cover sm:size-10">
+                <img src="{{ asset('images/itm-logo.webp') }}" alt="" width="40" height="40" class="size-9 flex-none rounded-control object-cover sm:size-10">
                 <span class="min-w-0 leading-tight">
                     <span class="block whitespace-nowrap text-[14px] font-semibold tracking-tight text-navy sm:text-[15px]">{{ config('app.name') }}</span>
                     @if ($chrome->has('site.tagline'))
@@ -139,7 +139,7 @@
             {{-- Top brand & quick-action band --}}
             <div class="flex flex-wrap items-center justify-between gap-6 border-b border-white/12 pb-8">
                 <a href="{{ route('home') }}" class="flex items-center gap-3 no-underline hover:no-underline">
-                    <img src="{{ asset('images/itm-logo.png') }}" alt="" class="size-11 rounded-control object-cover ring-1 ring-white/15">
+                    <img src="{{ asset('images/itm-logo.webp') }}" alt="" width="44" height="44" loading="lazy" decoding="async" class="size-11 rounded-control object-cover ring-1 ring-white/15">
                     <div>
                         <span class="block text-base font-semibold tracking-tight text-white">{{ config('app.name') }}</span>
                         @if ($chrome->has('site.tagline'))
