@@ -52,14 +52,25 @@
                 </button>
             </div>
 
-            <a
-                href="{{ route('admin.integrations.index') }}"
-                title="{{ __('Manage connections & keys') }}"
-                class="inline-flex items-center gap-1.5 rounded-control border border-line px-2.5 py-1.5 text-xs font-semibold text-navy no-underline transition-colors hover:border-teal hover:text-teal hover:no-underline"
-            >
-                <x-ui.icon name="plugs-connected" size="14px" class="text-teal" />
-                <span>{{ __('Connections') }}</span>
-            </a>
+            <div class="flex shrink-0 items-center gap-1.5">
+                <button
+                    type="button"
+                    @click="composeOpen = true; $nextTick(() => document.getElementById('compose-to-email')?.focus())"
+                    class="inline-flex items-center gap-1.5 rounded-control bg-teal px-2.5 py-1.5 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-teal-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal"
+                >
+                    <x-ui.icon name="pencil-simple-line" size="14px" />
+                    <span>{{ __('Compose') }}</span>
+                </button>
+
+                <a
+                    href="{{ route('admin.integrations.index') }}"
+                    title="{{ __('Manage connections & keys') }}"
+                    aria-label="{{ __('Manage connections & keys') }}"
+                    class="inline-flex items-center justify-center rounded-control border border-line p-1.5 text-navy no-underline transition-colors hover:border-teal hover:text-teal hover:no-underline"
+                >
+                    <x-ui.icon name="plugs-connected" size="15px" class="text-teal" />
+                </a>
+            </div>
         </div>
 
         {{-- Expandable channel status strip --}}

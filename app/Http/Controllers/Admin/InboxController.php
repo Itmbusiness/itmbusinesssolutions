@@ -65,6 +65,83 @@ class InboxController extends Controller
         return back()->with('status', 'Internal note saved.');
     }
 
+    public function compose(Request $request, SendReply $sender): RedirectResponse
+    {
+        $data = $request->validateWithBag('compose', [
+            'to_email' => ['required', 'email', 'max:255'],
+            'to_name' => ['nullable', 'string', 'max:255'],
+            'subject' => ['required', 'string', 'max:255'],
+            'body' => ['required', 'string', 'max:10000'],
+        ]);
+
+        $email = strtolower(trim((string) $data['to_email']));
+        $name = isset($data['to_name']) && trim((string) $data['to_name']) !== '' ? trim((string) $data['to_name']) : null;
+        $subject = trim((string) $data['subject']);
+        $body = trim((string) $data['body']);
+
+        $conversation = InboxConversation::firstOrCreate(
+            ['channel' => 'email', 'external_key' => $email],
+            [
+                'contact_name' => $name,
+                'contact_email' => $email,
+                'lead_id' => Lead::where('email', $email)->latest()->value('id'),
+                'assigned_to' => $request->user()->id,
+                'status' => 'pending',
+                'last_message_at' => now(),
+            ],
+        );
+
+        $conversation->fill(array_filter([
+            'contact_email' => $email,
+            'contact_name' => $conversation->contact_name ?: $name,
+            'assigned_to' => $conversation->assigned_to ?: $request->user()->id,
+        ], fn ($value) => $value !== null && $value !== ''));
+        $conversation->save();
+
+        $message = $conversation->messages()->create([
+            'channel' => 'email',
+            'direction' => 'outbound',
+            'status' => 'pending',
+            'subject' => $subject,
+            'body' => $body,
+            'author_id' => $request->user()->id,
+            'occurred_at' => now(),
+        ]);
+
+        try {
+            $externalId = $sender->send($conversation, $body, $subject);
+            $message->update(['status' => 'sent', 'external_id' => $externalId]);
+            $conversation->update(['last_message_at' => now(), 'status' => 'pending']);
+
+            if ($conversation->lead_id) {
+                Lead::whereKey($conversation->lead_id)->whereNull('first_responded_at')->update([
+                    'first_responded_at' => now(),
+                    'response_recorded_by' => $request->user()->id,
+                ]);
+            }
+
+            return redirect()
+                ->route('admin.inbox.show', $conversation)
+                ->with('status', "Email sent to {$email}.");
+        } catch (Throwable $exception) {
+            Log::error('Inbox compose email delivery failed.', [
+                'conversation_id' => $conversation->id,
+                'recipient' => $email,
+                'exception' => $exception,
+            ]);
+
+            $safeMessage = $exception instanceof RuntimeException
+                ? $exception->getMessage()
+                : 'The email could not be delivered. Check the server logs and try again.';
+
+            $message->update(['status' => 'failed', 'error' => $safeMessage]);
+
+            return back()
+                ->withInput()
+                ->withErrors(['body' => $safeMessage], 'compose');
+        }
+    }
+
     public function reply(Request $request, InboxConversation $conversation, SendReply $sender): RedirectResponse
     {
         $data = $request->validate(['body' => ['required', 'string', 'max:4000']]);
@@ -217,6 +294,7 @@ class InboxController extends Controller
             'search' => $search,
             'filterParams' => $filterParams,
             'quickReplies' => config('inbox_replies', []),
+            'fromEmail' => $integrations->emailInboxConfig()['address'] ?: (string) config('mail.from.address', 'info@itmbusinesssolutions.co.zw'),
         ];
     }
 }

@@ -47,12 +47,10 @@ class SyncInboxEmail extends Command
                 $validity = (string) $status->uidvalidity;
                 [$lastValidity, $lastUid] = array_pad(explode(':', (string) ($state->cursor ?? ''), 2), 2, '0');
                 $lastUid = $lastValidity === $validity ? (int) $lastUid : 0;
-                $uids = imap_search($stream, $lastUid > 0 ? 'UID '.($lastUid + 1).':*' : 'ALL', SE_UID) ?: [];
+                $allUids = imap_search($stream, 'ALL', SE_UID) ?: [];
+                $uids = array_values(array_filter($allUids, static fn (int $uid): bool => $uid > $lastUid));
                 sort($uids, SORT_NUMERIC);
                 foreach ($uids as $uid) {
-                    if ($uid <= $lastUid) {
-                        continue;
-                    }
                     $number = imap_msgno($stream, $uid);
                     if ($number === 0) {
                         throw new \RuntimeException('Could not resolve IMAP UID '.$uid);
@@ -96,29 +94,67 @@ class SyncInboxEmail extends Command
         if ($structure === false) {
             throw new \RuntimeException('Could not read message structure for UID '.$uid);
         }
-        $section = '1';
-        $part = $structure;
-        if (isset($structure->parts)) {
-            foreach ($structure->parts as $index => $candidate) {
-                if ($candidate->type === 0 && strtolower($candidate->subtype ?? '') === 'plain') {
-                    $section = (string) ($index + 1);
-                    $part = $candidate;
-                    break;
-                }
-            }
+
+        $match = $this->findBodyPart($structure, 'plain') ?? $this->findBodyPart($structure, 'html');
+        if ($match !== null) {
+            [$section, $part] = $match;
         } else {
-            $section = '';
+            $section = isset($structure->parts) ? '1' : '';
+            $part = $structure;
         }
-        $raw = $section === '' ? imap_body($stream, $uid, FT_UID | FT_PEEK) : imap_fetchbody($stream, $uid, $section, FT_UID | FT_PEEK);
+
+        $raw = $section === ''
+            ? imap_body($stream, $uid, FT_UID | FT_PEEK)
+            : imap_fetchbody($stream, $uid, $section, FT_UID | FT_PEEK);
         if ($raw === false) {
             throw new \RuntimeException('Could not read message body for UID '.$uid);
         }
+
         $decoded = match ($part->encoding ?? 0) {
             3 => base64_decode($raw, true) ?: '',
             4 => quoted_printable_decode($raw),
             default => $raw,
         };
 
-        return mb_substr(trim(strip_tags($decoded)), 0, 20000) ?: '[No plain text body]';
+        $text = strtolower((string) ($part->subtype ?? '')) === 'html'
+            ? html_entity_decode(strip_tags(preg_replace('/<br\s*\/?>/i', "\n", $decoded) ?? $decoded), ENT_QUOTES | ENT_HTML5, 'UTF-8')
+            : $decoded;
+
+        return mb_substr(trim($text), 0, 20000) ?: '[No plain text body]';
+    }
+
+    /**
+     * Recursively locate the first text/{$subtype} MIME part and return its IMAP section path.
+     *
+     * @return array{0: string, 1: object}|null
+     */
+    private function findBodyPart(object $structure, string $subtype, string $prefix = ''): ?array
+    {
+        $parts = $structure->parts ?? null;
+        if (! is_array($parts) || $parts === []) {
+            if (($structure->type ?? null) === 0 && strtolower((string) ($structure->subtype ?? '')) === $subtype) {
+                return [$prefix, $structure];
+            }
+
+            return null;
+        }
+
+        foreach ($parts as $index => $candidate) {
+            if (! is_object($candidate)) {
+                continue;
+            }
+            $section = $prefix === '' ? (string) ($index + 1) : $prefix.'.'.($index + 1);
+            if (($candidate->type ?? null) === 0 && strtolower((string) ($candidate->subtype ?? '')) === $subtype) {
+                return [$section, $candidate];
+            }
+            if (isset($candidate->parts) && is_array($candidate->parts)) {
+                $nested = $this->findBodyPart($candidate, $subtype, $section);
+                if ($nested !== null) {
+                    return $nested;
+                }
+            }
+        }
+
+        return null;
     }
 }

@@ -8,11 +8,18 @@ use Illuminate\Mail\Mailables\Envelope;
 
 class InboxReply extends Mailable
 {
-    public function __construct(public string $bodyText) {}
+    public function __construct(
+        public string $bodyText,
+        public ?string $subjectLine = null,
+    ) {}
 
     public function envelope(): Envelope
     {
-        return new Envelope(subject: 'Re: Your ITM Business Solutions enquiry');
+        $subject = is_string($this->subjectLine) && trim($this->subjectLine) !== ''
+            ? trim($this->subjectLine)
+            : 'Re: Your ITM Business Solutions enquiry';
+
+        return new Envelope(subject: $subject);
     }
 
     public function content(): Content

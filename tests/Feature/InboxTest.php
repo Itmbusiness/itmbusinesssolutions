@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Enums\UserRole;
+use App\Mail\InboxReply;
 use App\Models\InboxConversation;
 use App\Models\InboxMessage;
 use App\Models\Lead;
@@ -170,5 +171,64 @@ class InboxTest extends TestCase
             'status' => 'closed',
         ])->assertRedirect();
         $this->assertSame('closed', $activeWhatsapp->refresh()->status);
+    }
+
+    public function test_admin_can_compose_new_email_and_replies_preserve_thread_subject(): void
+    {
+        Mail::fake();
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $lead = Lead::factory()->create(['email' => 'client@harare.co.zw', 'first_responded_at' => null]);
+
+        // Compose button is rendered on /admin/inbox
+        $this->actingAs($admin)
+            ->get(route('admin.inbox.index'))
+            ->assertOk()
+            ->assertSee('Compose Email');
+
+        // Composing a brand-new email sends with custom subject and creates a tracked Email conversation
+        $response = $this->actingAs($admin)->post(route('admin.inbox.compose'), [
+            'to_email' => 'CLIENT@HARARE.CO.ZW',
+            'to_name' => 'Tatenda Ncube',
+            'subject' => 'Pvt Ltd Registration Quotation',
+            'body' => 'Please find your separated-fee quotation attached.',
+        ]);
+
+        $conversation = InboxConversation::where('channel', 'email')
+            ->where('external_key', 'client@harare.co.zw')
+            ->sole();
+
+        $response->assertRedirect(route('admin.inbox.show', $conversation));
+        $this->assertSame('Tatenda Ncube', $conversation->contact_name);
+        $this->assertSame($lead->id, $conversation->lead_id);
+        $this->assertSame($admin->id, $conversation->assigned_to);
+        $this->assertSame('pending', $conversation->status);
+        $this->assertNotNull($lead->refresh()->first_responded_at);
+
+        $outbound = $conversation->messages()->sole();
+        $this->assertSame('sent', $outbound->status);
+        $this->assertSame('Pvt Ltd Registration Quotation', $outbound->subject);
+
+        Mail::assertSent(InboxReply::class, function (InboxReply $mail): bool {
+            return $mail->hasTo('client@harare.co.zw')
+                && $mail->envelope()->subject === 'Pvt Ltd Registration Quotation'
+                && str_contains($mail->bodyText, 'separated-fee quotation');
+        });
+
+        // Subsequent reply on the same thread reuses "Re: <thread subject>"
+        $this->actingAs($admin)->post(route('admin.inbox.reply', $conversation), [
+            'body' => 'Following up on our quotation above.',
+        ])->assertSessionHasNoErrors();
+
+        Mail::assertSent(InboxReply::class, function (InboxReply $mail): bool {
+            return $mail->hasTo('client@harare.co.zw')
+                && $mail->envelope()->subject === 'Re: Pvt Ltd Registration Quotation';
+        });
+
+        // Invalid compose request returns errors in the dedicated `compose` bag
+        $this->actingAs($admin)->post(route('admin.inbox.compose'), [
+            'to_email' => 'not-an-email',
+            'subject' => '',
+            'body' => '',
+        ])->assertSessionHasErrors(['to_email', 'subject', 'body'], errorBag: 'compose');
     }
 }

@@ -14,14 +14,15 @@ class SendReply
 {
     public function __construct(private readonly IntegrationStore $integrations) {}
 
-    public function send(InboxConversation $conversation, string $body): string
+    public function send(InboxConversation $conversation, string $body, ?string $subject = null): string
     {
         if (in_array($conversation->channel, ['email', 'website'], true)) {
             $address = $conversation->contact_email;
             if (! $address || ! filter_var($address, FILTER_VALIDATE_EMAIL)) {
                 throw new RuntimeException('A valid contact email is required for this reply.');
             }
-            Mail::to($address)->send(new InboxReply($body));
+            $resolvedSubject = $this->resolveEmailSubject($conversation, $subject);
+            Mail::to($address)->send(new InboxReply($body, $resolvedSubject));
 
             return 'email:'.Str::ulid();
         }
@@ -58,5 +59,26 @@ class SendReply
         }
 
         return (string) ($response->json('messages.0.id') ?? $response->json('message_id') ?? Str::ulid());
+    }
+
+    private function resolveEmailSubject(InboxConversation $conversation, ?string $explicitSubject): ?string
+    {
+        if (is_string($explicitSubject) && trim($explicitSubject) !== '') {
+            return trim($explicitSubject);
+        }
+
+        $latestSubject = $conversation->messages()
+            ->whereNotNull('subject')
+            ->where('subject', '!=', '')
+            ->latest('occurred_at')
+            ->value('subject');
+
+        if (! is_string($latestSubject) || trim($latestSubject) === '') {
+            return null;
+        }
+
+        $trimmed = trim($latestSubject);
+
+        return preg_match('/^re:/i', $trimmed) === 1 ? $trimmed : 'Re: '.$trimmed;
     }
 }
