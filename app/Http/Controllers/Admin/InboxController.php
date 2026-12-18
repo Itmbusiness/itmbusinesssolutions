@@ -4,7 +4,10 @@ namespace App\Http\Controllers\Admin;
 
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\CatalogueItem;
+use App\Models\InboxAttachment;
 use App\Models\InboxConversation;
+use App\Models\InboxMessage;
 use App\Models\Lead;
 use App\Models\User;
 use App\Support\Inbox\SendReply;
@@ -12,9 +15,13 @@ use App\Support\Integrations\IntegrationStore;
 use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\Rules\File;
+use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 use RuntimeException;
 use Throwable;
@@ -71,13 +78,16 @@ class InboxController extends Controller
             'to_email' => ['required', 'email', 'max:255'],
             'to_name' => ['nullable', 'string', 'max:255'],
             'subject' => ['required', 'string', 'max:255'],
-            'body' => ['required', 'string', 'max:10000'],
+            'body' => ['nullable', 'string', 'max:10000'],
+            'files' => ['nullable', 'array', 'max:5'],
+            'files.*' => ['file', File::types(['jpg', 'jpeg', 'png', 'pdf'])->max(10240)],
         ]);
 
         $email = strtolower(trim((string) $data['to_email']));
         $name = isset($data['to_name']) && trim((string) $data['to_name']) !== '' ? trim((string) $data['to_name']) : null;
         $subject = trim((string) $data['subject']);
-        $body = trim((string) $data['body']);
+        $body = trim((string) ($data['body'] ?? ''));
+        $this->requireContent($body, $data['files'] ?? [], 'compose');
 
         $conversation = InboxConversation::firstOrCreate(
             ['channel' => 'email', 'external_key' => $email],
@@ -109,7 +119,8 @@ class InboxController extends Controller
         ]);
 
         try {
-            $externalId = $sender->send($conversation, $body, $subject);
+            $files = $this->storeFiles($message, $data['files'] ?? []);
+            $externalId = $sender->send($conversation, $body, $subject, $files);
             $message->update(['status' => 'sent', 'external_id' => $externalId]);
             $conversation->update(['last_message_at' => now(), 'status' => 'pending']);
 
@@ -144,17 +155,31 @@ class InboxController extends Controller
 
     public function reply(Request $request, InboxConversation $conversation, SendReply $sender): RedirectResponse
     {
-        $data = $request->validate(['body' => ['required', 'string', 'max:4000']]);
+        $data = $request->validate([
+            'body' => ['nullable', 'string', 'max:4000'],
+            'subject' => ['nullable', 'string', 'max:255'],
+            'files' => ['nullable', 'array', 'max:5'],
+            'files.*' => ['file', File::types(['jpg', 'jpeg', 'png', 'pdf'])->max(10240)],
+        ]);
+        $body = trim((string) ($data['body'] ?? ''));
+        $files = $data['files'] ?? [];
+        $this->requireContent($body, $files);
+        if ($conversation->isSocialChannel() && count($files) > 1) {
+            throw ValidationException::withMessages(['files' => 'Select one attachment per social message.']);
+        }
+        $subject = in_array($conversation->channel, ['email', 'website'], true) ? ($data['subject'] ?? null) : null;
         $message = $conversation->messages()->create([
             'channel' => $conversation->channel,
             'direction' => 'outbound',
             'status' => 'pending',
-            'body' => $data['body'],
+            'body' => $body,
+            'subject' => $subject,
             'author_id' => $request->user()->id,
             'occurred_at' => now(),
         ]);
         try {
-            $externalId = $sender->send($conversation, $data['body']);
+            $storedFiles = $this->storeFiles($message, $files);
+            $externalId = $sender->send($conversation, $body, $subject, $storedFiles);
             $message->update(['status' => 'sent', 'external_id' => $externalId]);
             $conversation->update(['last_message_at' => now(), 'status' => 'pending']);
             if ($conversation->lead_id) {
@@ -179,6 +204,40 @@ class InboxController extends Controller
 
             return back()->withErrors(['body' => $safeMessage]);
         }
+    }
+
+    /** @param array<int, UploadedFile> $files */
+    private function requireContent(string $body, array $files, string $bag = 'default'): void
+    {
+        if ($body === '' && $files === []) {
+            throw ValidationException::withMessages(['body' => 'Write a message or attach a file.'])->errorBag($bag);
+        }
+        if (array_sum(array_map(fn (UploadedFile $file): int => $file->getSize(), $files)) > 20 * 1024 * 1024) {
+            throw ValidationException::withMessages(['files' => 'Attachments must total 20 MB or less.'])->errorBag($bag);
+        }
+    }
+
+    /** @param array<int, UploadedFile> $files
+     * @return list<InboxAttachment>
+     */
+    private function storeFiles(InboxMessage $message, array $files): array
+    {
+        $stored = [];
+        foreach ($files as $file) {
+            $path = $file->storeAs('inbox/'.$message->id, Str::uuid().'.'.$file->guessExtension(), 'local');
+            if (! is_string($path)) {
+                throw new RuntimeException('Could not store the attachment. Please try again.');
+            }
+            $stored[] = $message->attachments()->create([
+                'disk' => 'local',
+                'path' => $path,
+                'filename' => mb_substr(basename(str_replace('\\', '/', $file->getClientOriginalName())), 0, 180),
+                'mime_type' => $file->getMimeType() ?: 'application/octet-stream',
+                'size_bytes' => $file->getSize(),
+            ]);
+        }
+
+        return $stored;
     }
 
     /**
@@ -230,7 +289,7 @@ class InboxController extends Controller
 
         if ($activeConversation instanceof InboxConversation) {
             $activeConversation->load([
-                'messages' => fn ($query) => $query->with('author')->orderBy('occurred_at'),
+                'messages' => fn ($query) => $query->with(['author', 'attachments'])->orderBy('occurred_at'),
                 'lead.service',
                 'assignee',
             ]);
@@ -294,6 +353,7 @@ class InboxController extends Controller
             'search' => $search,
             'filterParams' => $filterParams,
             'quickReplies' => config('inbox_replies', []),
+            'catalogueItems' => CatalogueItem::where('is_active', true)->orderBy('position')->get()->filter(fn (CatalogueItem $item): bool => $item->isShareable()),
             'fromEmail' => $integrations->emailInboxConfig()['address'] ?: (string) config('mail.from.address', 'info@itmbusinesssolutions.co.zw'),
         ];
     }

@@ -13,6 +13,7 @@
         :search="$search"
         :filter-params="$filterParams"
         :quick-replies="$quickReplies"
+        :catalogue-items="$catalogueItems"
         :from-email="$fromEmail"
     />
 </x-layouts::admin>

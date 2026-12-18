@@ -1,6 +1,7 @@
 @props([
     'conversation',
     'quickReplies' => [],
+    'catalogueItems' => [],
 ])
 
 @php
@@ -13,17 +14,27 @@
     };
     $hoursRemaining = $conversation->replyWindowHoursRemaining();
     $windowExpired = $hoursRemaining === 0;
+    $emailLike = in_array($conversation->channel, ['email', 'website'], true);
+    $composerStyle = match ($conversation->channel) {
+        'whatsapp' => 'inbox-input-whatsapp',
+        'messenger' => 'inbox-input-messenger',
+        'instagram' => 'inbox-input-instagram',
+        default => 'inbox-input-email',
+    };
 @endphp
 
 <div
     x-data="{
         mode: 'reply',
         showReplies: false,
+        showCatalogue: false,
+        selectedFiles: '',
         insertSnippet(text) {
             const target = this.mode === 'reply' ? this.$refs.replyBody : this.$refs.noteBody;
             if (!target) return;
             target.value = target.value.trim() ? target.value.trimEnd() + '\n\n' + text : text;
             this.showReplies = false;
+            this.showCatalogue = false;
             target.focus();
         },
         submitOnShortcut(event, formRef) {
@@ -68,6 +79,7 @@
             </button>
         </div>
 
+        <div class="flex flex-wrap items-center gap-2">
         @if (! empty($quickReplies))
             <div class="relative" @click.outside="showReplies = false">
                 <button
@@ -102,6 +114,26 @@
                 </div>
             </div>
         @endif
+            <div class="relative" x-show="mode === 'reply'" @click.outside="showCatalogue = false">
+                <button type="button" @click="showCatalogue = !showCatalogue" :aria-expanded="showCatalogue.toString()"
+                    class="inline-flex min-h-9 items-center gap-1.5 rounded-control border border-line px-2.5 py-1 text-xs font-medium text-navy hover:border-teal hover:text-teal">
+                    <x-ui.icon name="storefront" size="15px" /> {{ __('Catalogue') }}
+                </button>
+                <div x-cloak x-show="showCatalogue" class="inbox-popover absolute end-0 bottom-full z-30 mb-2 max-h-64 w-80 overflow-y-auto rounded-card border border-line bg-white p-2 shadow-lg">
+                    <p class="px-2 py-1 text-xs font-semibold text-navy">{{ __('Share an offer') }}</p>
+                    @forelse ($catalogueItems as $item)
+                        @php $offer = $item->source(); @endphp
+                        <button type="button" @click="insertSnippet(@js($item->shareText()))" class="block w-full rounded-control px-2 py-2 text-start hover:bg-page">
+                            <span class="block text-meta font-semibold text-navy">{{ $offer?->name }}</span>
+                            <span class="text-xs text-muted">{{ $item->price() ?? __('Quote after assessment') }}</span>
+                        </button>
+                    @empty
+                        <p class="px-2 py-3 text-xs text-muted">{{ __('No active offers yet.') }}</p>
+                    @endforelse
+                    <a href="{{ route('admin.catalogue.index') }}" class="block border-t border-line px-2 py-2 text-xs font-semibold text-teal">{{ __('Manage catalogue') }} &rarr;</a>
+                </div>
+            </div>
+        </div>
     </div>
 
     {{-- ── Reply Mode Form ──────────────────────────────────────────────── --}}
@@ -109,10 +141,15 @@
         x-show="mode === 'reply'"
         x-ref="replyForm"
         method="POST"
+        enctype="multipart/form-data"
         action="{{ route('admin.inbox.reply', $conversation) }}"
         class="mt-2.5"
     >
         @csrf
+
+        @if ($errors->any())
+            <p class="mb-2 text-xs text-problem" role="alert">{{ $errors->first() }}</p>
+        @endif
 
         @if ($windowExpired)
             <div class="mb-2 flex items-center gap-2 rounded-control border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs text-amber-900 dark:border-amber-500/35 dark:bg-amber-950/40 dark:text-amber-200">
@@ -121,25 +158,38 @@
             </div>
         @endif
 
+        @if ($emailLike)
+            <label for="reply-subject" class="mb-1 block text-xs font-semibold text-navy">{{ __('Subject') }}</label>
+            <input id="reply-subject" name="subject" type="text" maxlength="255" value="{{ old('subject') }}"
+                placeholder="{{ __('Re: Your ITM Business Solutions enquiry') }}" class="input mb-2 text-meta!" />
+        @endif
+
         <label for="reply-body" class="sr-only">{{ __('Message') }}</label>
         <textarea
             id="reply-body"
             x-ref="replyBody"
             name="body"
             rows="3"
-            required
             maxlength="4000"
             @keydown="submitOnShortcut($event, 'replyForm')"
-            placeholder="{{ __('Write a reply to :name via :channel…', ['name' => $conversation->displayName(), 'channel' => $channelLabel]) }}"
-            class="input min-h-20! resize-y py-2! text-meta!"
+            placeholder="{{ $emailLike ? __('Write your email…') : __('Message :name on :channel…', ['name' => $conversation->displayName(), 'channel' => $channelLabel]) }}"
+            class="input {{ $composerStyle }} min-h-20! resize-y py-2! text-meta!"
         >{{ old('body') }}</textarea>
 
         <div class="mt-2.5 flex flex-wrap items-center justify-between gap-2">
-            <span class="text-xs text-muted">{{ __('Press Ctrl + Enter to send') }}</span>
+            <div class="flex min-w-0 items-center gap-2">
+                <label for="reply-files" class="inline-flex min-h-10 cursor-pointer items-center gap-1.5 rounded-control border border-line px-3 py-1.5 text-xs font-semibold text-navy hover:border-teal hover:text-teal">
+                    <x-ui.icon name="paperclip" size="16px" /> {{ __('Attach file') }}
+                </label>
+                <input id="reply-files" name="files[]" type="file" accept=".jpg,.jpeg,.png,.pdf" @if ($emailLike) multiple @endif
+                    class="sr-only" @change="selectedFiles = Array.from($event.target.files).map(file => file.name).join(', ')" />
+                <span class="max-w-40 truncate text-xs text-muted" x-text="selectedFiles" aria-live="polite"></span>
+            </div>
             <x-ui.button type="submit" icon="paper-plane-tilt" class="min-h-9.5! px-4! py-1.5! text-xs!">
-                {{ __('Send reply') }}
+                {{ $emailLike ? __('Send email') : __('Send message') }}
             </x-ui.button>
         </div>
+        <p class="mt-1.5 text-xs text-muted">{{ $emailLike ? __('Up to 5 JPG, PNG or PDF files; 20 MB total.') : __('One JPG, PNG or PDF file, up to 10 MB. Text is sent with the file where supported.') }}</p>
     </form>
 
     {{-- ── Internal Note Mode Form ──────────────────────────────────────── --}}

@@ -2,6 +2,7 @@
     'conversation' => null,
     'filterParams' => [],
     'quickReplies' => [],
+    'catalogueItems' => [],
 ])
 
 <section
@@ -191,7 +192,14 @@
                             @if ($message->subject)
                                 <p class="mb-1 text-xs font-semibold text-white/90">{{ $message->subject }}</p>
                             @endif
-                            <p class="whitespace-pre-wrap break-words text-meta text-white">{{ $message->body }}</p>
+                            @if ($message->body !== '')
+                                <p class="whitespace-pre-wrap break-words text-meta text-white">{{ $message->body }}</p>
+                            @endif
+                            @foreach ($message->attachments as $file)
+                                <a href="{{ route('admin.inbox.attachments.download', $file) }}" class="mt-2 flex items-center gap-2 rounded-control border border-white/30 px-3 py-2 text-meta text-white underline" download>
+                                    <x-ui.icon name="paperclip" size="16px" /> {{ $file->filename }}
+                                </a>
+                            @endforeach
                         </article>
 
                         <div class="mt-1 flex flex-wrap items-center justify-end gap-1.5 px-1 text-[11px] text-muted">
@@ -236,6 +244,6 @@
         </div>
 
         {{-- ── Unified Tabbed Composer ──────────────────────────────────────── --}}
-        <x-admin.inbox.composer :conversation="$conversation" :quick-replies="$quickReplies" />
+        <x-admin.inbox.composer :conversation="$conversation" :quick-replies="$quickReplies" :catalogue-items="$catalogueItems" />
     @endif
 </section>

@@ -10,8 +10,11 @@ use App\Models\Lead;
 use App\Models\User;
 use App\Support\Inbox\IngestMessage;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Tests\TestCase;
 
 class InboxTest extends TestCase
@@ -229,6 +232,59 @@ class InboxTest extends TestCase
             'to_email' => 'not-an-email',
             'subject' => '',
             'body' => '',
-        ])->assertSessionHasErrors(['to_email', 'subject', 'body'], errorBag: 'compose');
+        ])->assertSessionHasErrors(['to_email', 'subject'], errorBag: 'compose');
+
+        $this->actingAs($admin)->post(route('admin.inbox.compose'), [
+            'to_email' => 'client@example.com',
+            'subject' => 'Hello',
+            'body' => '',
+        ])->assertSessionHasErrors(['body'], errorBag: 'compose');
+    }
+
+    public function test_email_attachment_is_private_downloadable_and_can_be_sent_without_body(): void
+    {
+        Storage::fake('local');
+        Mail::fake();
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+
+        $this->actingAs($admin)->post(route('admin.inbox.compose'), [
+            'to_email' => 'client@example.com',
+            'subject' => 'Your proposal',
+            'files' => [UploadedFile::fake()->createWithContent('proposal.pdf', '%PDF-1.4 test proposal')],
+        ])->assertSessionHasNoErrors();
+
+        $attachment = InboxMessage::sole()->attachments()->sole();
+        Storage::disk('local')->assertExists($attachment->path);
+        $this->assertSame('proposal.pdf', $attachment->filename);
+        Mail::assertSent(InboxReply::class, fn (InboxReply $mail): bool => count($mail->attachments()) === 1);
+        $this->get(route('admin.inbox.attachments.download', $attachment))->assertOk();
+        $this->actingAs(User::factory()->create())->get(route('admin.inbox.attachments.download', $attachment))->assertForbidden();
+        $this->get(URL::temporarySignedRoute('inbox.attachment.media', now()->addMinutes(10), ['attachment' => $attachment]))->assertOk();
+        $this->get(route('inbox.attachment.media', $attachment))->assertForbidden();
+    }
+
+    public function test_whatsapp_attachment_uploads_media_then_sends_a_captioned_message(): void
+    {
+        Storage::fake('local');
+        config()->set('inbox.meta.whatsapp_phone_id', '123');
+        config()->set('inbox.meta.whatsapp_token', 'test-token');
+        Http::fake([
+            '*/media' => Http::response(['id' => 'media-123'], 200),
+            '*/messages' => Http::response(['messages' => [['id' => 'wamid.media']]], 200),
+        ]);
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $conversation = InboxConversation::create(['channel' => 'whatsapp', 'external_key' => '263771234567', 'last_inbound_at' => now()]);
+
+        $this->actingAs($admin)->post(route('admin.inbox.reply', $conversation), [
+            'body' => 'Here is the document.',
+            'files' => [UploadedFile::fake()->createWithContent('requirements.pdf', '%PDF-1.4 requirements')],
+        ])->assertSessionHasNoErrors();
+
+        $this->assertSame('sent', $conversation->messages()->sole()->status);
+        Http::assertSentCount(2);
+        Http::assertSent(fn ($request): bool => str_ends_with($request->url(), '/messages')
+            && $request['type'] === 'document'
+            && $request['document']['id'] === 'media-123'
+            && $request['document']['caption'] === 'Here is the document.');
     }
 }
