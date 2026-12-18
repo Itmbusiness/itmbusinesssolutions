@@ -3,6 +3,7 @@
     'imageSubject' => null,
     'categoryLabel' => null,
     'summaryLimit' => null,
+    'compactMobile' => false,
 ])
 
 @php
@@ -12,8 +13,8 @@
     $summary = $summaryLimit ? \Illuminate\Support\Str::limit((string) $service->summary, (int) $summaryLimit, '…', preserveWords: true) : $service->summary;
 @endphp
 
-<article {{ $attributes->class('itm-immersive-card itm-dark-surface group relative flex flex-col overflow-hidden rounded-[20px] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl') }}>
-    <div class="relative aspect-16/11 w-full overflow-hidden">
+<article {{ $attributes->class('itm-immersive-card itm-dark-surface group relative flex flex-col overflow-hidden rounded-[20px] shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:shadow-xl'.($compactMobile ? ' itm-service-compact-mobile' : '')) }}>
+    <div class="itm-service-image relative aspect-16/11 w-full overflow-hidden">
         <x-public.media
             :subject="$subject"
             class="size-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -36,18 +37,32 @@
         </div>
     </div>
 
-    <div class="flex flex-1 flex-col px-5 pt-2 pb-5">
+    <div class="itm-service-content flex flex-1 flex-col px-5 pt-2 pb-5">
+        @if ($compactMobile)
+            <div class="itm-service-mobile-heading flex items-start gap-3 sm:hidden">
+                <span class="flex size-10 shrink-0 items-center justify-center rounded-control bg-teal-100 text-teal">
+                    <x-ui.icon :name="$icon" size="20px" />
+                </span>
+                <div class="min-w-0">
+                    @if ($kicker)
+                        <p class="text-meta text-muted">{{ $kicker }}</p>
+                    @endif
+                    <h3 class="text-h3 font-semibold leading-tight text-navy dark:text-white">{{ $service->name }}</h3>
+                </div>
+            </div>
+        @endif
+
         @if ($service->formattedPrice())
-            <p class="text-meta font-semibold text-teal-200">
+            <p class="itm-service-price text-meta font-semibold text-teal-200">
                 {{ $service->formattedPrice() }}
             </p>
         @endif
 
-        <p class="mt-2 flex-1 text-meta leading-relaxed text-white/78">
+        <p class="itm-service-summary mt-2 flex-1 text-meta leading-relaxed text-white/78">
             {{ $summary }}
         </p>
 
-        <div class="mt-5">
+        <div class="itm-service-action mt-5">
             <span class="itm-pill-cta flex w-full items-center justify-between rounded-full bg-white px-5 py-3 text-meta font-semibold text-[#102e39] shadow-xs transition-colors duration-200 group-hover:bg-[#eaf3f2]">
                 <span>{{ __('View service') }}</span>
                 <x-ui.icon name="arrow-right" size="16px" class="transition-transform duration-300 group-hover:translate-x-1" />

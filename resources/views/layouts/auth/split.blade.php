@@ -5,7 +5,7 @@
     </head>
     <body class="auth-stage min-h-screen antialiased">
         <div class="mx-auto flex min-h-svh w-full max-w-[1140px] items-center justify-center px-4 py-6 sm:px-6 lg:py-10">
-            <div class="auth-frame grid w-full overflow-hidden lg:grid-cols-2">
+            <div class="auth-frame grid w-full min-w-0 grid-cols-1 overflow-hidden lg:grid-cols-2">
                 {{-- ── Left showcase panel (inspired by modern fintech split cards, crafted in ITM navy/teal/gold) ── --}}
                 <aside class="auth-showcase relative hidden flex-col justify-between overflow-hidden p-10 text-white lg:flex xl:p-12" aria-label="{{ __('About ITM Business Solutions') }}">
                     <div class="auth-orbital-rings" aria-hidden="true"></div>
@@ -82,7 +82,7 @@
                 </aside>
 
                 {{-- ── Right form panel ── --}}
-                <div class="auth-panel flex flex-col justify-between p-6 sm:p-10 xl:p-12">
+                <div class="auth-panel flex min-w-0 flex-col justify-between p-6 sm:p-10 xl:p-12">
                     {{-- Top bar inside form panel --}}
                     <div class="flex items-center justify-between gap-2 sm:gap-3">
                         <a href="{{ route('home') }}" class="flex min-w-0 items-center gap-2 no-underline hover:no-underline sm:gap-2.5" wire:navigate>
@@ -94,13 +94,13 @@
                             <x-ui.theme-toggle class="auth-theme-toggle" />
                             @if (request()->routeIs('login'))
                                 @if (Route::has('register'))
-                                    <a href="{{ route('register') }}" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-meta font-semibold text-navy no-underline hover:text-teal hover:no-underline sm:px-3" wire:navigate>
+                                    <a href="{{ route('register') }}" class="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-meta font-semibold text-navy no-underline hover:text-teal hover:no-underline sm:inline-flex sm:px-3" wire:navigate>
                                         <x-ui.icon name="user-plus" size="16px" class="text-teal" />
                                         {{ __('Sign up') }}
                                     </a>
                                 @endif
                             @else
-                                <a href="{{ route('login') }}" class="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-meta font-semibold text-navy no-underline hover:text-teal hover:no-underline sm:px-3" wire:navigate>
+                                <a href="{{ route('login') }}" class="hidden shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-2 text-meta font-semibold text-navy no-underline hover:text-teal hover:no-underline sm:inline-flex sm:px-3" wire:navigate>
                                     <x-ui.icon name="sign-in" size="16px" class="text-teal" />
                                     {{ __('Sign in') }}
                                 </a>
@@ -109,7 +109,7 @@
                     </div>
 
                     {{-- Centered auth form content --}}
-                    <main class="mx-auto my-auto flex w-full max-w-[380px] flex-col gap-6 py-8">
+                    <main class="mx-auto my-auto flex w-full min-w-0 max-w-[380px] flex-col gap-6 py-8">
                         {{ $slot }}
                     </main>
 

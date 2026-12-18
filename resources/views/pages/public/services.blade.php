@@ -4,13 +4,14 @@
     :indexable="$page?->is_indexable ?? true"
 >
     <x-public.page-header
+        compact
         image="registration"
         :eyebrow="__('Services')"
-        :heading="__('Every service, grouped by the outcome it delivers.')"
-        :lead="__('Requirements are listed on each page before you commit. A consultant confirms the final list in your written quotation.')"
+        :heading="__('Find the right business service')"
+        :lead="__('Clear scope and prices before you request a quote.')"
     />
 
-    <div class="page-shell-wide section-tight">
+    <div class="page-shell-wide section-tight public-task-section">
         @foreach ($categories as $category)
             @continue($category->services->isEmpty())
 
@@ -38,7 +39,7 @@
                             :image-subject="$category->slug"
                             :category-label="$category->name"
                             :summary-limit="115"
-                            data-reveal="up"
+                            compact-mobile
                         />
                     @endforeach
                 </div>

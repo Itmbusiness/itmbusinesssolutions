@@ -34,6 +34,7 @@ class QuoteRequestController extends Controller
             ? Service::published()->where('slug', $requestedService)->first()
             : null;
         $requestedPackage = $request->query('package');
+        $packages = Package::published()->ordered()->get();
         $requestedGoal = $request->query('goal');
         $selectedGoal = is_string($requestedGoal) ? ServiceGoal::tryFrom($requestedGoal)?->value : null;
 
@@ -46,10 +47,15 @@ class QuoteRequestController extends Controller
         $prefilledMessage = $this->cleanQueryText($request->query('summary'), 1800, true);
         $sourceTool = $this->cleanQueryText($request->query('tool'), 100);
 
+        $defaultToFlagship = $service === null && $sourceTool === null && $prefilledMessage === null;
+        $selectedPackageSlug = is_string($requestedPackage) && $requestedPackage !== ''
+            ? $requestedPackage
+            : ($defaultToFlagship && $packages->contains('slug', Package::FLAGSHIP_SLUG) ? Package::FLAGSHIP_SLUG : '');
+
         return view('pages.public.quote', [
             'service' => $service,
-            'packages' => Package::published()->ordered()->get(),
-            'selectedPackageSlug' => is_string($requestedPackage) ? $requestedPackage : '',
+            'packages' => $packages,
+            'selectedPackageSlug' => $selectedPackageSlug,
             'selectedGoal' => $selectedGoal,
             'selectedOrgStatus' => $selectedOrgStatus,
             'prefilledOrganisationName' => $prefilledOrganisationName,
