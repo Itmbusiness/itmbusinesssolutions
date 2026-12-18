@@ -2,7 +2,7 @@
 
 @php $featured = $package->slug === \App\Models\Package::FLAGSHIP_SLUG; @endphp
 
-<x-ui.card @class(['flex flex-col', 'package-card-featured' => $featured])>
+<x-ui.card id="package-{{ $package->slug }}" @class(['flex flex-col', 'package-card-featured' => $featured])>
     @if ($featured)
         <p class="package-recommendation mb-4"><x-ui.icon name="star" weight="fill" size="15px" /> {{ __('Recommended for a new Pvt Ltd') }}</p>
     @endif

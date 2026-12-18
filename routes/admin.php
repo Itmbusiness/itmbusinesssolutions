@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\CatalogueController;
 use App\Http\Controllers\Admin\ClientQuoteController;
 use App\Http\Controllers\Admin\ComplianceController;
 use App\Http\Controllers\Admin\ConsultationController;
@@ -17,6 +18,7 @@ use App\Http\Controllers\Admin\ServiceCategoryController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
 use App\Http\Controllers\Admin\UserController;
+use App\Http\Controllers\InboxAttachmentController;
 use App\Http\Middleware\PreventPrivateCaching;
 use Illuminate\Support\Facades\Route;
 
@@ -36,6 +38,10 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
 
         Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
         Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
+        Route::get('catalogue', [CatalogueController::class, 'index'])->name('catalogue.index');
+        Route::post('catalogue', [CatalogueController::class, 'store'])->name('catalogue.store');
+        Route::patch('catalogue/{item}', [CatalogueController::class, 'update'])->name('catalogue.update');
+        Route::delete('catalogue/{item}', [CatalogueController::class, 'destroy'])->name('catalogue.destroy');
         Route::post('inbox/compose', [InboxController::class, 'compose'])->name('inbox.compose');
         Route::get('documents', [DocumentTemplateController::class, 'index'])->name('documents.index');
         Route::post('documents', [DocumentTemplateController::class, 'store'])->name('documents.store');
@@ -47,6 +53,7 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::patch('inbox/{conversation}', [InboxController::class, 'update'])->name('inbox.update');
         Route::post('inbox/{conversation}/notes', [InboxController::class, 'note'])->name('inbox.notes.store');
         Route::post('inbox/{conversation}/reply', [InboxController::class, 'reply'])->name('inbox.reply');
+        Route::get('inbox/attachments/{attachment}', [InboxAttachmentController::class, 'download'])->name('inbox.attachments.download');
         Route::get('leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
         Route::patch('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
         Route::post('leads/{lead}/response', [LeadController::class, 'recordResponse'])->name('leads.response');

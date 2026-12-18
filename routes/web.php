@@ -6,6 +6,7 @@ use App\Http\Controllers\ClientQuoteController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\HomeController;
+use App\Http\Controllers\InboxAttachmentController;
 use App\Http\Controllers\LeadController;
 use App\Http\Controllers\MarketingPreferenceController;
 use App\Http\Controllers\MetaInboxWebhookController;
@@ -68,6 +69,9 @@ Route::get('sitemap.xml', SitemapController::class)->name('sitemap');
 
 Route::get('inbox/meta/webhook', [MetaInboxWebhookController::class, 'verify'])->middleware('throttle:30,1')->name('inbox.meta.verify');
 Route::post('inbox/meta/webhook', [MetaInboxWebhookController::class, 'receive'])->middleware('throttle:120,1')->name('inbox.meta.receive');
+Route::get('inbox/media/{attachment}', [InboxAttachmentController::class, 'media'])
+    ->middleware(['signed', 'throttle:60,1'])
+    ->name('inbox.attachment.media');
 
 // Living reference for the ITM design system. Not linked from any navigation —
 // reachable only by visiting the URL directly, and only outside production.

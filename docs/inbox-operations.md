@@ -43,11 +43,22 @@ permissions, and subscribe to Instagram `messages` events. Meta's App Review
 and account permissions determine whether customer accounts outside app roles
 can message the integration.
 
-The app sends text replies only. It shows a placeholder for inbound media and
-does not fetch or retain attachments. Staff replies on Meta channels require an
+Staff can attach JPG, PNG or PDF files to outgoing replies. Email accepts up to
+five files (20 MB total); Meta channels accept one file per reply (10 MB).
+Files are stored on the private local disk. Admins can download them from the
+thread. Messenger and Instagram receive a ten-minute signed media URL so Meta
+can fetch the file; `APP_URL` must be the public HTTPS site URL. WhatsApp media
+is uploaded directly to the Cloud API. Incoming media still appears as a
+placeholder and is not fetched or stored. Staff replies on Meta channels require an
 inbound message within the previous 24 hours; outside that window staff must
-ask the contact to message ITM again or use another permitted channel. Failed
+ask the contact to message ITM Business Solutions again or use another permitted channel. Failed
 outbound attempts remain visible in the conversation with an error reason.
+
+The `/admin/catalogue` module curates published services and packages for the
+inbox Catalogue button. Prices are read from the existing service/package
+records, so staff shares current values and public links. This is a local sales
+catalogue; it does not sync products to Meta Commerce Manager or send native
+WhatsApp product cards.
 
 Meta's own WhatsApp Business Platform fees can apply to messages even when ITM
 hosts the inbox and connects directly. There is no paid inbox vendor in this

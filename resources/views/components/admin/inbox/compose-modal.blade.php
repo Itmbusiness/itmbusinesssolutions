@@ -1,6 +1,7 @@
 @props([
     'fromEmail' => 'info@itmbusinesssolutions.co.zw',
     'quickReplies' => [],
+    'catalogueItems' => [],
 ])
 
 <div
@@ -26,11 +27,14 @@
         x-transition:leave-end="translate-x-full"
         x-data="{
             showQuickReplies: false,
+            showCatalogue: false,
+            selectedFiles: '',
             insertTemplate(text) {
                 const target = this.$refs.composeBody;
                 if (!target) return;
                 target.value = target.value.trim() ? target.value.trimEnd() + '\n\n' + text : text;
                 this.showQuickReplies = false;
+                this.showCatalogue = false;
                 target.focus();
             },
             submitOnShortcut(event) {
@@ -71,6 +75,7 @@
         <form
             x-ref="composeForm"
             method="POST"
+            enctype="multipart/form-data"
             action="{{ route('admin.inbox.compose') }}"
             class="flex min-h-0 flex-1 flex-col"
         >
@@ -143,9 +148,25 @@
                 <div>
                     <div class="mb-1.5 flex items-center justify-between gap-2">
                         <label for="compose-body" class="block text-xs font-semibold text-navy">
-                            {{ __('Message') }} <span class="text-rose-600" aria-hidden="true">*</span>
+                            {{ __('Message') }}
                         </label>
 
+                        <div class="flex items-center gap-2">
+                        <div class="relative" @click.outside="showCatalogue = false">
+                            <button type="button" @click="showCatalogue = !showCatalogue" class="rounded-control border border-line px-2 py-1 text-xs font-medium text-navy hover:border-teal">{{ __('Catalogue') }}</button>
+                            <div x-cloak x-show="showCatalogue" class="absolute end-0 z-20 mt-1 w-72 rounded-card border border-line bg-white p-2 shadow-lg dark:bg-navy-900">
+                                @forelse ($catalogueItems as $item)
+                                    @php $offer = $item->source(); @endphp
+                                    <button type="button" @click="insertTemplate(@js($item->shareText()))" class="block w-full rounded-control px-2 py-2 text-start text-xs hover:bg-page">
+                                        <span class="block font-semibold text-navy">{{ $offer?->name }}</span>
+                                        <span class="text-muted">{{ $item->price() }}</span>
+                                    </button>
+                                @empty
+                                    <p class="p-2 text-xs text-muted">{{ __('No active offers yet.') }}</p>
+                                @endforelse
+                                <a href="{{ route('admin.catalogue.index') }}" class="block border-t border-line px-2 py-2 text-xs font-semibold text-teal">{{ __('Manage catalogue') }}</a>
+                            </div>
+                        </div>
                         @if (! empty($quickReplies))
                             <div class="relative" @click.outside="showQuickReplies = false">
                                 <button
@@ -176,6 +197,7 @@
                                 </div>
                             </div>
                         @endif
+                        </div>
                     </div>
 
                     <textarea
@@ -183,7 +205,6 @@
                         x-ref="composeBody"
                         name="body"
                         rows="9"
-                        required
                         @keydown="submitOnShortcut($event)"
                         placeholder="{{ __('Write your email message…') }}"
                         class="input min-h-44 resize-y text-sm leading-relaxed"
@@ -191,6 +212,12 @@
                     @error('body', 'compose')
                         <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
                     @enderror
+                    <div class="mt-3 flex items-center gap-2">
+                        <label for="compose-files" class="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-control border border-line px-3 py-1.5 text-xs font-semibold text-navy hover:border-teal">{{ __('Attach files') }}</label>
+                        <input id="compose-files" name="files[]" type="file" accept=".jpg,.jpeg,.png,.pdf" multiple class="sr-only" @change="selectedFiles = Array.from($event.target.files).map(file => file.name).join(', ')" />
+                        <span class="min-w-0 truncate text-xs text-muted" x-text="selectedFiles" aria-live="polite"></span>
+                    </div>
+                    <p class="mt-1 text-xs text-muted">{{ __('Up to 5 JPG, PNG or PDF files; 20 MB total. Write a message or attach a file.') }}</p>
                     <p class="mt-1.5 text-[11px] text-muted">
                         {{ __('Sent via cPanel SMTP and tracked in your Shared Inbox. Client replies automatically land in this same thread.') }}
                     </p>

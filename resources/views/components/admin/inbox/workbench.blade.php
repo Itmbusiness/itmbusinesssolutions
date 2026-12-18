@@ -12,6 +12,7 @@
     'search' => '',
     'filterParams' => [],
     'quickReplies' => [],
+    'catalogueItems' => [],
     'fromEmail' => 'info@itmbusinesssolutions.co.zw',
 ])
 
@@ -40,6 +41,7 @@
         :conversation="$activeConversation"
         :filter-params="$filterParams"
         :quick-replies="$quickReplies"
+        :catalogue-items="$catalogueItems"
         @class(['hidden lg:flex' => ! $explicitSelection])
     />
 
@@ -50,6 +52,7 @@
     />
 
     <x-admin.inbox.compose-modal
+        :catalogue-items="$catalogueItems"
         :from-email="$fromEmail"
         :quick-replies="$quickReplies"
     />

@@ -528,6 +528,10 @@
     }
 
     .inbox-connections { background: rgb(255 255 255 / 0.72); }
+    .inbox-input-email { border-radius: 10px; }
+    .inbox-input-whatsapp { border-radius: 22px; border-color: #8bcbb4; background: #f5fbf7; }
+    .inbox-input-messenger { border-radius: 22px; border-color: #a6c7ef; background: #f5f9ff; }
+    .inbox-input-instagram { border-radius: 22px; border-color: #e2bdd9; background: #fff8fd; }
 
     .card-kicker {
         font-size: var(--text-eyebrow);
@@ -1572,6 +1576,9 @@ html:root.dark .inbox-composer {
     background: #0f2138;
     border-color: rgb(122 169 201 / 0.2);
 }
+html:root.dark .inbox-input-whatsapp,
+html:root.dark .inbox-input-messenger,
+html:root.dark .inbox-input-instagram { background: #112a3f; color: #edf4f8; }
 html:root.dark .inbox-popover,
 html:root.dark .inbox-bubble-in {
     background: #152b46;
