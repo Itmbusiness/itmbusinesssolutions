@@ -42,7 +42,9 @@ class SendReply
                 ['recipient' => ['id' => $conversation->external_key], 'messaging_type' => 'RESPONSE', 'message' => ['text' => $body]],
             ],
             'instagram' => [
-                'graph.instagram.com', $meta['instagram_account_id'], $meta['instagram_token'],
+                $this->integrations->instagramApiHost($meta['instagram_token']),
+                $meta['instagram_account_id'],
+                $meta['instagram_token'],
                 ['recipient' => ['id' => $conversation->external_key], 'message' => ['text' => $body]],
             ],
             default => throw new RuntimeException('Unsupported inbox channel.'),

@@ -229,6 +229,66 @@ class AdminIntegrationsTest extends TestCase
             ->assertDontSee('pages_read_engagement');
     }
 
+    public function test_instagram_unified_login_token_routes_via_graph_facebook_for_test_and_reply(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.integrations.update', 'meta_webhook'), [
+                'run_test' => '0',
+                'fields' => [
+                    'app_secret' => 'ig-test-secret-1234',
+                    'verify_token' => 'ig-verify-5678',
+                    'api_version' => 'v27.0',
+                ],
+            ])
+            ->assertSessionHasNoErrors();
+
+        Http::fake([
+            'https://graph.facebook.com/v27.0/17841468968672197/messages' => Http::response([
+                'message_id' => 'ig_mid.TEST_OUTBOUND_1',
+            ], 200),
+            'https://graph.facebook.com/v27.0/17841468968672197*' => Http::response([
+                'id' => '17841468968672197',
+                'username' => 'itmbusinesssolutions',
+            ], 200),
+        ]);
+
+        $this->actingAs($admin)
+            ->put(route('admin.integrations.update', 'instagram_dm'), [
+                'run_test' => '1',
+                'fields' => [
+                    'instagram_account_id' => '17841468968672197',
+                    'instagram_token' => 'EAA_UNIFIED_LOGIN_SYSTEM_TOKEN',
+                ],
+            ])
+            ->assertSessionHasNoErrors()
+            ->assertRedirect(route('admin.integrations.index'));
+
+        $this->actingAs($admin)
+            ->get(route('admin.integrations.index'))
+            ->assertOk()
+            ->assertSee('Connected to Instagram (@itmbusinesssolutions). Inbound DMs and replies are ready.');
+
+        $conversation = InboxConversation::create([
+            'channel' => 'instagram',
+            'external_key' => 'igsid_client_001',
+            'contact_name' => 'Kudzai Chikomo',
+            'status' => 'open',
+            'last_inbound_at' => now(),
+            'last_message_at' => now(),
+        ]);
+
+        $externalId = app(SendReply::class)->send($conversation, 'Thanks Kudzai, happy to help on Instagram!');
+        $this->assertSame('ig_mid.TEST_OUTBOUND_1', $externalId);
+
+        // Verify legacy IGAA tokens continue routing via graph.instagram.com
+        $this->assertSame(
+            'graph.instagram.com',
+            app(IntegrationStore::class)->instagramApiHost('IGAA_LEGACY_INSTAGRAM_LOGIN_TOKEN'),
+        );
+    }
+
     public function test_setting_backed_connectors_sync_with_settings_and_filter_cleanly(): void
     {
         $admin = User::factory()->create(['role' => UserRole::Admin]);

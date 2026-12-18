@@ -304,4 +304,13 @@ class IntegrationStore
             'Instagram' => $this->isConfigured('meta_webhook') && $this->isConfigured('instagram_dm'),
         ];
     }
+
+    /**
+     * Unified Login / Facebook Business tokens (`EAA...`) route through `graph.facebook.com`,
+     * whereas direct Instagram Login tokens (`IG...`) route through `graph.instagram.com`.
+     */
+    public function instagramApiHost(string $token): string
+    {
+        return str_starts_with(trim($token), 'IG') ? 'graph.instagram.com' : 'graph.facebook.com';
+    }
 }

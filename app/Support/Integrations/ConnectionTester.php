@@ -200,12 +200,36 @@ class ConnectionTester
         }
 
         try {
-            $url = 'https://graph.instagram.com/'.$meta['api_version'].'/'.$meta['instagram_account_id'];
-            $response = Http::withToken($meta['instagram_token'])->timeout(10)->get($url, [
+            $host = $this->store->instagramApiHost($meta['instagram_token']);
+            $baseUrl = 'https://'.$host.'/'.$meta['api_version'].'/'.$meta['instagram_account_id'];
+            $username = null;
+
+            $response = Http::withToken($meta['instagram_token'])->timeout(10)->get($baseUrl, [
                 'fields' => 'username',
             ]);
 
-            if (! $response->successful()) {
+            if ($response->successful()) {
+                $handle = $response->json('username');
+                if (is_string($handle) && $handle !== '') {
+                    $username = $handle;
+                }
+            } elseif (in_array($response->status(), [400, 403], true)) {
+                $fallback = Http::withToken($meta['instagram_token'])->timeout(10)->get($baseUrl.'/conversations', [
+                    'platform' => 'instagram',
+                    'limit' => 1,
+                ]);
+
+                if (! $fallback->successful()) {
+                    $apiError = $fallback->json('error.message') ?? $response->json('error.message');
+
+                    return [
+                        'status' => 'error',
+                        'message' => is_string($apiError) && $apiError !== ''
+                            ? "Instagram rejected the token: {$apiError}"
+                            : "Instagram Graph API returned HTTP {$fallback->status()}. Check your Account ID and token.",
+                    ];
+                }
+            } else {
                 $apiError = $response->json('error.message');
 
                 return [
@@ -216,15 +240,15 @@ class ConnectionTester
                 ];
             }
 
-            $username = (string) ($response->json('username') ?? $meta['instagram_account_id']);
+            $label = $username !== null ? "@{$username}" : "Account ID {$meta['instagram_account_id']}";
             if (! $this->store->isConfigured('meta_webhook')) {
                 return [
                     'status' => 'warning',
-                    'message' => "Instagram account verified (@{$username}), but connect Meta Webhook Core to receive inbound DMs.",
+                    'message' => "Instagram account verified ({$label}), but connect Meta Webhook Core to receive inbound DMs.",
                 ];
             }
 
-            return ['status' => 'ok', 'message' => "Connected to Instagram (@{$username}). Inbound DMs and replies are ready."];
+            return ['status' => 'ok', 'message' => "Connected to Instagram ({$label}). Inbound DMs and replies are ready."];
         } catch (Throwable $e) {
             return ['status' => 'error', 'message' => 'Could not reach Instagram Graph API: '.$e->getMessage()];
         }
