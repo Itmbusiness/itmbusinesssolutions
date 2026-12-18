@@ -11,6 +11,7 @@ import './tools/paye-nssa';
 import './tools/vat-calculator';
 import './tools/compliance-calendar';
 import './tools/bank-checklist';
+import './quote-package';
 
 document.addEventListener('click', (event) => {
     if (!(event.target instanceof Element) || !event.target.closest('[data-theme-toggle]')) return;

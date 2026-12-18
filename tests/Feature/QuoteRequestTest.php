@@ -57,7 +57,10 @@ class QuoteRequestTest extends TestCase
 
     public function test_a_guest_can_open_the_request_form(): void
     {
-        $this->get(route('quote.create'))->assertOk()->assertSee('Request a written quotation');
+        $this->get(route('quote.create'))
+            ->assertOk()
+            ->assertSee('Request a quotation')
+            ->assertSee('value="'.Package::FLAGSHIP_SLUG.'" selected', false);
     }
 
     public function test_the_form_preselects_a_service_from_the_query_string(): void
@@ -66,7 +69,15 @@ class QuoteRequestTest extends TestCase
 
         $this->get(route('quote.create', ['service' => $service->slug]))
             ->assertOk()
-            ->assertSee('PRAZ Registration Support');
+            ->assertSee('PRAZ Registration Support')
+            ->assertDontSee('value="'.Package::FLAGSHIP_SLUG.'" selected', false);
+    }
+
+    public function test_a_tool_prefill_does_not_assume_the_flagship_package(): void
+    {
+        $this->get(route('quote.create', ['tool' => 'registration-cost', 'summary' => 'Compare registration options']))
+            ->assertOk()
+            ->assertDontSee('value="'.Package::FLAGSHIP_SLUG.'" selected', false);
     }
 
     public function test_the_flagship_link_preselects_the_package_and_the_enquiry_keeps_the_advertised_prices(): void

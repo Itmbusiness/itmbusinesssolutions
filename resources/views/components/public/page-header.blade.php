@@ -4,14 +4,15 @@
     'lead' => null,
     'breadcrumbs' => [],
     'image' => null,
+    'compact' => false,
 ])
 
 {{-- The navy band every inner page opens with — §01's "authority" ground. --}}
-<section class="ground-navy edge-light public-hero {{ $image ? 'public-hero-image' : '' }} {{ Str::contains($image ?? '', ['employer', 'nssa', 'brand', 'licen']) ? 'public-hero-photo' : '' }}">
+<section class="ground-navy edge-light public-hero {{ $image ? 'public-hero-image' : '' }} {{ $compact ? 'public-hero-compact' : '' }} {{ Str::contains($image ?? '', ['employer', 'nssa', 'brand', 'licen']) ? 'public-hero-photo' : '' }}">
     @if ($image)
         <x-public.media :subject="$image" priority class="public-hero-backdrop" />
     @endif
-    <div class="page-shell-wide public-hero-content py-14 lg:py-20">
+    <div class="page-shell-wide public-hero-content {{ $compact ? 'py-8 lg:py-12' : 'py-14 lg:py-20' }}">
         @if (! empty($breadcrumbs))
             <nav aria-label="{{ __('Breadcrumb') }}" class="mb-6">
                 <ol class="flex flex-wrap items-center gap-2 text-meta text-navy-300">

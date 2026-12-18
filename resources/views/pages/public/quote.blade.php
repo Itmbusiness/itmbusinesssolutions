@@ -4,13 +4,14 @@
     :indexable="false"
 >
     <x-public.page-header
+        compact
         image="quotation"
         :eyebrow="__('Step 1 of the process')"
-        :heading="$service ? __('Request a quotation for :service', ['service' => $service->name]) : __('Request a written quotation')"
-        :lead="__('No account, no documents and no payment to start. A consultant reviews your request and confirms what is actually needed.')"
+        :heading="$service ? __('Request a quotation for :service', ['service' => $service->name]) : __('Request a quotation')"
+        :lead="__('Tell us what you need. No payment or documents are needed to start.')"
     />
 
-    <div class="page-shell section-tight">
+    <div class="page-shell section-tight public-task-section">
         @if ($errors->any())
             <x-ui.alert variant="problem" title="{{ __('Please check the form') }}" class="mb-8">
                 {{ __('Some details need attention before this request can be sent.') }}
@@ -58,6 +59,17 @@
                                 @endforeach
                             </x-ui.select>
                         </x-ui.field>
+                        @foreach ($packages as $option)
+                            @if ($option->pricing_lines)
+                                <div data-package-summary data-package-slug="{{ $option->slug }}" @if (old('package_slug', $selectedPackageSlug) !== $option->slug) hidden @endif class="package-price-summary rounded-card border border-teal-300 bg-teal-100 p-4" aria-live="polite">
+                                    <p class="text-meta font-semibold text-teal-700">{{ $option->name }}</p>
+                                    <p class="mt-1 font-semibold text-navy">{{ $option->formatUsd($option->firstYearCents()) }} {{ $option->hasAnnualPricing() ? __('year one') : __('once') }}</p>
+                                    @if ($option->hasAnnualPricing())
+                                        <p class="text-meta text-muted">{{ $option->formatUsd($option->renewalCents()) }} {{ __('annual renewal') }}</p>
+                                    @endif
+                                </div>
+                            @endif
+                        @endforeach
                     @endif
 
                     <x-ui.field :label="__('Service')" for="service_id" :error="$errors->first('service_id')"

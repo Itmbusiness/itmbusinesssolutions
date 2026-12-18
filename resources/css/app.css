@@ -1182,7 +1182,8 @@ select:focus[data-flux-control] {
     .public-hero-content > p { max-width: 52ch; }
     .public-heading { font-size: 42px; line-height: 1.12; letter-spacing: 0; }
     .public-subheading { font-size: 32px; line-height: 1.2; letter-spacing: 0; }
-    .public-hero:not(.public-home-hero):not(.public-cta) .public-hero-content { min-height: 360px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+    .public-hero:not(.public-home-hero):not(.public-cta):not(.public-hero-compact) .public-hero-content { min-height: 360px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+    .public-hero-compact .public-hero-content { min-height: 220px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
     .public-promise-panel { background: rgb(11 24 41 / 0.9); border: 1px solid rgb(148 197 220 / 0.26); border-radius: var(--radius-card); box-shadow: 0 24px 60px rgb(0 0 0 / 0.35); }
     .public-cta { border-radius: var(--radius-card); }
     .public-cta .public-hero-content { max-width: 50%; }
@@ -1409,6 +1410,8 @@ select:focus[data-flux-control] {
     }
 
     @media (max-width: 767px) {
+        .public-hero-compact .public-hero-content { min-height: 190px; }
+        .section-tight.public-task-section { padding-block: 24px 40px; }
         .public-contact-layout { grid-template-columns: minmax(0, 1fr); gap: 32px; }
         .public-contact-section { padding-block: 32px 40px; }
         .public-contact-form { padding: 24px 20px; }
@@ -1419,7 +1422,7 @@ select:focus[data-flux-control] {
         .public-hero-image::after { background: rgb(9 25 42 / 0.78); }
         .public-hero-photo .public-hero-backdrop { left: 0; width: 100%; }
         .public-hero-content > p, .public-cta .public-hero-content { max-width: 100%; }
-        .public-hero:not(.public-home-hero):not(.public-cta) .public-hero-content { min-height: 320px; }
+        .public-hero:not(.public-home-hero):not(.public-cta):not(.public-hero-compact) .public-hero-content { min-height: 320px; }
         .public-process-sequence::after { background: rgb(9 25 42 / 0.82); }
         .public-content-image { min-height: 0; height: 240px; }
         .public-content-copy { padding: 24px 20px; }
@@ -1428,6 +1431,7 @@ select:focus[data-flux-control] {
         .public-service-row { min-height: 180px; grid-template-columns: minmax(0, 1fr); padding-right: 24px; padding-top: 160px; }
         .public-service-row-image { width: 100%; height: 140px; }
     }
+
 }
 
 /* Shared appearance. Flux owns the light/dark/system choice and persists it. */
@@ -1530,6 +1534,7 @@ html:root.dark .public-split-body {
     background: #10233a;
     color: #edf4f8;
 }
+html:root.dark .package-price-summary .text-navy { color: #edf4f8; }
 html:root.dark .password-reveal-btn { color: #a8bbcb; }
 html:root.dark .password-reveal-btn:hover { color: #8ce0f0; background: rgb(140 224 240 / 0.1); }
 html:root.dark .public-quote-next {
@@ -1771,3 +1776,19 @@ html:root.dark .site-header .scroll-rail { opacity: 0.65; }
 .sidebar-navy [data-flux-sidebar-profile] [data-flux-avatar] { color: var(--color-navy); background: var(--color-navy-100); }
 .sidebar-navy [data-flux-sidebar-profile] [data-flux-avatar] * { color: inherit; }
 .sidebar-navy :focus-visible { outline: 2px solid var(--color-teal-300); outline-offset: 2px; }
+
+/* The all-services index uses short, readable rows on phones. Keep these
+   overrides unlayered so they take precedence over utility-layer card styles. */
+@media (max-width: 639px) {
+    .itm-service-compact-mobile { background: #fff; color: var(--color-navy); border: 1px solid var(--color-line); }
+    .itm-service-compact-mobile .itm-service-image { display: none; }
+    .itm-service-compact-mobile .itm-service-content { padding: 18px; }
+    .itm-service-compact-mobile .itm-service-price { margin-top: 12px; color: var(--color-teal-700); }
+    .itm-service-compact-mobile .itm-service-summary { color: var(--color-muted); }
+    .itm-service-compact-mobile .itm-service-action { margin-top: 12px; }
+    .itm-service-compact-mobile .itm-pill-cta { padding: 0; min-height: 48px; color: var(--color-teal-700); box-shadow: none; }
+    .itm-service-compact-mobile .itm-pill-cta:hover { background: transparent; }
+    html:root.dark .itm-service-compact-mobile { background: #10233a; color: #edf4f8; border-color: rgb(122 169 201 / 0.24); }
+    html:root.dark .itm-service-compact-mobile .itm-service-price, html:root.dark .itm-service-compact-mobile .itm-pill-cta { color: #b8e2ee; }
+    html:root.dark .itm-service-compact-mobile .itm-service-summary { color: #b9cbd7; }
+}
