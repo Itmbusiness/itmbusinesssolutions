@@ -23,14 +23,14 @@
                     {{ __('Company registration, tax, NSSA, PRAZ, licensing and business documents — with clear requirements, a written quotation before you pay, and visible progress from start to finish.') }}
                 </p>
 
-                <div class="mt-9 flex flex-wrap items-center gap-3">
-                    <x-ui.button href="{{ $flagship ? route('quote.create', ['package' => $flagship->slug]) : route('services.index') }}" icon-trailing="arrow-right">
+                <div class="mt-9 flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center">
+                    <x-ui.button href="{{ $flagship ? route('quote.create', ['package' => $flagship->slug]) : route('services.index') }}" icon-trailing="arrow-right" class="w-full sm:w-auto">
                         {{ $flagship ? __('Start with the Pvt Ltd package') : __('Find the Right Service') }}
                     </x-ui.button>
-                    <x-ui.button variant="secondary" href="{{ $flagship ? route('packages') : route('page', 'contact') }}" class="on-navy">
+                    <x-ui.button variant="secondary" href="{{ $flagship ? route('packages') : route('page', 'contact') }}" class="on-navy w-full sm:w-auto">
                         {{ $flagship ? __('Compare packages') : __('Contact us') }}
                     </x-ui.button>
-                    <x-ui.button variant="secondary" icon="calendar-check" :href="route('consultations.index')" class="on-navy" data-analytics-event="consultation_cta_click" data-analytics-label="home-hero">
+                    <x-ui.button variant="secondary" icon="calendar-check" :href="route('consultations.index')" class="on-navy w-full sm:w-auto" data-analytics-event="consultation_cta_click" data-analytics-label="home-hero">
                         {{ __('Book a consultation') }}
                     </x-ui.button>
                 </div>
