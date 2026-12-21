@@ -82,6 +82,19 @@ Prefer these classes and components over ad-hoc Tailwind colour utilities. If a
 screen needs something the board does not cover, add it here first so the board and
 the code stay in step.
 
+## Booking calendar and dashboard activity
+
+`<x-ui.consultation-calendar>` uses the existing card, control and type tokens. Day
+cells keep a fixed height; dates with published times link to a list of individual
+session links below the grid. The same component serves visitors and staff, with
+Zimbabwe time shown explicitly. On narrow screens the grid scrolls horizontally.
+
+The admin enquiry trend uses six actual weekly counts and a small CSS bar chart.
+Numbers remain visible as text; only the bars animate briefly, and the animation
+is omitted when the visitor requests reduced motion. Actionable figures link to
+filtered work queues. Dense records remain on solid card and table surfaces in
+both light and dark modes.
+
 ## A note on `teal-*`
 
 Tailwind ships its own green-cyan `teal` palette. `app.css` clears it

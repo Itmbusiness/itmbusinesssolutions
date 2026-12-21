@@ -65,7 +65,7 @@ this release.
 | Client vs consultant dashboard | `app/Http/Controllers/DashboardController.php` prepares role-scoped data; `resources/views/dashboard.blade.php` dispatches to `pages/dashboard/{client,consultant}.blade.php`; shared linked stat at `components/ui/dashboard-stat.blade.php` |
 | Written quotations and acceptance | `Admin/ClientQuoteController` issues versions against leads and `ClientQuoteController` handles client review and acceptance |
 | Company compliance and reminders | `Admin/ComplianceController`, `ClientComplianceController`, and `SendComplianceReminders` scheduled in `routes/console.php` |
-| Consultancy offers and bookings | `ConsultationController` and `Admin/ConsultationController`; public slots at `/consultations` |
+| Consultancy offers and bookings | `ConsultationController` and `Admin/ConsultationController`; public slots at `/consultations`; shared month logic in `Support/ConsultationCalendar` and UI in `components/ui/consultation-calendar.blade.php` |
 | Consultant's own customers/notes/tasks | `routes/consultant.php` + `app/Http/Controllers/Consultant/` + `resources/views/pages/consultant/customers/` |
 | Workspace sidebar | `resources/views/layouts/app/sidebar.blade.php` |
 | Re-import the PRD content pack | `database/seeders/ContentPackSeeder.php`, then `php artisan db:seed` |

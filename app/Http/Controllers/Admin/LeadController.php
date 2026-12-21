@@ -22,11 +22,15 @@ class LeadController extends Controller
     {
         $status = $request->string('status')->toString();
         $awaitingResponse = $request->query('response') === 'waiting';
+        $awaitingQuote = $request->query('quotes') === 'awaiting';
 
         return view('pages.admin.leads.index', [
             'leads' => Lead::query()
                 ->when($status !== '', fn ($query) => $query->where('status', $status))
                 ->when($awaitingResponse, fn ($query) => $query->awaitingResponse())
+                ->when($awaitingQuote, fn ($query) => $query->whereHas('clientQuotes', fn ($quotes) => $quotes
+                    ->whereNull('accepted_at')->whereNull('superseded_at')
+                    ->whereDate('valid_until', '>=', today('Africa/Harare')->toDateString())))
                 ->when($request->filled('q'), function ($query) use ($request) {
                     $term = Sql::likePattern($request->string('q')->toString());
                     $query->where(fn ($q) => $q
@@ -42,6 +46,7 @@ class LeadController extends Controller
             'statuses' => LeadStatus::cases(),
             'activeStatus' => $status,
             'awaitingResponse' => $awaitingResponse,
+            'awaitingQuote' => $awaitingQuote,
         ]);
     }
 

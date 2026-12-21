@@ -2,8 +2,14 @@
 
 namespace Tests\Feature;
 
+use App\Enums\ConsultationStatus;
 use App\Enums\LeadStatus;
+use App\Enums\UserRole;
+use App\Models\ClientQuote;
 use App\Models\ConsultantCustomer;
+use App\Models\ConsultationBooking;
+use App\Models\ConsultationService;
+use App\Models\ConsultationSlot;
 use App\Models\Lead;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -109,5 +115,56 @@ class DashboardTest extends TestCase
         $this->get(route('dashboard'))
             ->assertSee('Back to website')
             ->assertSee(route('home'));
+    }
+
+    public function test_admin_overview_links_booking_work_and_shows_real_enquiry_activity(): void
+    {
+        $this->travelTo(today('UTC')->setDate(2027, 3, 3)->addHours(9));
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $service = ConsultationService::where('price_cents', 3500)->sole();
+        $slot = ConsultationSlot::create([
+            'consultation_service_id' => $service->id,
+            'starts_at' => now()->addDays(2),
+            'channel' => 'online',
+            'status' => 'reserved',
+        ]);
+        $booking = ConsultationBooking::create([
+            'consultation_slot_id' => $slot->id,
+            'reference' => 'CONS-DASHBOARD',
+            'name' => 'Agenda Client',
+            'email' => 'agenda@example.test',
+            'service_snapshot' => $service->snapshot(),
+            'status' => ConsultationStatus::Requested,
+            'consent_at' => now(),
+        ]);
+        Lead::factory()->create();
+
+        $this->withoutVite()->actingAs($admin)->get(route('admin.dashboard'))
+            ->assertOk()->assertSee('Consultation agenda')->assertSee('Agenda Client')
+            ->assertSee('booking-'.$booking->id)->assertSee('Requests by week')
+            ->assertSee('Booking requests');
+    }
+
+    public function test_admin_quote_queue_only_lists_live_unaccepted_quotes(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $client = User::factory()->create();
+        $open = Lead::factory()->create();
+        $closed = Lead::factory()->create();
+        foreach ([$open, $closed] as $lead) {
+            ClientQuote::create([
+                'lead_id' => $lead->id,
+                'user_id' => $client->id,
+                'version' => 1,
+                'title' => 'Company package',
+                'first_year_cents' => 145000,
+                'scope' => 'Registration and compliance',
+                'valid_until' => today('Africa/Harare')->addWeek(),
+                'accepted_at' => $lead->is($closed) ? now() : null,
+            ]);
+        }
+
+        $this->withoutVite()->actingAs($admin)->get(route('admin.leads.index', ['quotes' => 'awaiting']))
+            ->assertOk()->assertSee($open->reference)->assertDontSee($closed->reference);
     }
 }

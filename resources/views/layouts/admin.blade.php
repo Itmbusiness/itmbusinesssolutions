@@ -83,6 +83,24 @@
                 </button>
             </div>
 
+            <div @class([
+                'flex-none border-b border-white/10 pb-3',
+                'px-3 lg:px-2' => $flush,
+                'px-3' => ! $flush,
+            ])>
+                <a
+                    href="{{ route('home') }}"
+                    title="{{ __('Back to website') }}"
+                    @class([
+                        'flex min-h-10 items-center gap-3 rounded-control border border-white/15 bg-white/8 px-3 py-2 text-meta font-semibold text-white no-underline transition-colors hover:border-teal-300/50 hover:bg-white/15 hover:text-white hover:no-underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-teal-300',
+                        'lg:mx-auto lg:size-11 lg:justify-center lg:px-0 lg:py-0' => $flush,
+                    ])
+                >
+                    <x-ui.icon name="arrow-left" size="18px" class="flex-none text-teal-200" />
+                    <span @class(['lg:sr-only' => $flush])>{{ __('Back to website') }}</span>
+                </a>
+            </div>
+
             <nav aria-label="{{ __('Admin') }}" @class([
                 'min-h-0 flex-1 overflow-y-auto pb-3',
                 'navy-rail-scroll px-3 lg:px-2' => $flush,
@@ -152,17 +170,6 @@
                         <x-ui.theme-toggle class="mb-1.5" />
                     @endif
                 </div>
-                <a
-                    href="{{ route('home') }}"
-                    title="{{ __('Back to website') }}"
-                    @class([
-                        'flex items-center gap-3 rounded-control px-3 py-1.5 text-meta text-navy-300 no-underline hover:bg-white/8 hover:text-white hover:no-underline',
-                        'lg:size-10 lg:justify-center lg:px-0 lg:py-0' => $flush,
-                    ])
-                >
-                    <x-ui.icon name="arrow-left" size="18px" class="flex-none" />
-                    <span @class(['lg:sr-only' => $flush])>{{ __('Back to website') }}</span>
-                </a>
                 <form method="POST" action="{{ route('logout') }}" @class(['w-full' => ! $flush])>
                     @csrf
                     <button

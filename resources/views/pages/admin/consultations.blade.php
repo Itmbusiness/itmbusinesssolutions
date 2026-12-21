@@ -16,6 +16,8 @@
         </x-ui.alert>
     @endif
 
+    <x-ui.consultation-calendar class="mt-6" :month="$calendarMonth" :weeks="$calendarWeeks" :slots="$calendarSlots" route-name="admin.consultations.index" :horizon="12" staff />
+
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <section aria-label="Consultation offers">
             <h2 class="text-h3">Consultation offers</h2>
@@ -97,10 +99,16 @@
         </section>
     </div>
 
-    <section class="mt-8" aria-label="Consultation bookings">
-        <h2 class="text-h3">Booking requests</h2>
+    <section id="booking-requests" class="mt-8 scroll-mt-24" aria-label="Consultation bookings">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+            <h2 class="text-h3">Booking requests</h2>
+            <nav class="flex gap-2" aria-label="{{ __('Filter bookings') }}">
+                <a class="calendar-month-link" href="{{ route('admin.consultations.index').'#booking-requests' }}">{{ __('All bookings') }}</a>
+                <a class="calendar-month-link" href="{{ route('admin.consultations.index', ['booking_status' => 'requested']).'#booking-requests' }}">{{ __('Awaiting confirmation') }}</a>
+            </nav>
+        </div>
         @forelse ($bookings as $booking)
-            <details class="card mt-3">
+            <details id="booking-{{ $booking->id }}" class="card mt-3 scroll-mt-24">
                 <summary class="cursor-pointer font-semibold">{{ $booking->name }} · {{ $booking->service_snapshot['name'] }} · {{ $booking->status->label() }}</summary>
                 <p class="card-meta mt-2">{{ $booking->reference }} · {{ $booking->slot->startsInHarare()->format('j M Y, H:i') }} Zimbabwe time · {{ \App\Models\Package::formatUsd($booking->service_snapshot['price_cents']) }}</p>
                 <p class="card-body mt-2">{{ $booking->email }} @if ($booking->phone) · {{ $booking->phone }} @endif</p>
