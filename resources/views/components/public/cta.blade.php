@@ -25,8 +25,8 @@
                     >
                         {{ __('Request a Quotation') }}
                     </x-ui.button>
-                    <x-ui.button variant="secondary" href="{{ route('page', 'contact') }}" class="on-navy">
-                        {{ __('Contact us') }}
+                    <x-ui.button variant="secondary" icon="calendar-check" :href="route('consultations.index')" class="on-navy" data-analytics-event="consultation_cta_click" data-analytics-label="service-close">
+                        {{ __('Book a consultation') }}
                     </x-ui.button>
                 </div>
             </div>

@@ -30,6 +30,9 @@
                     <x-ui.button variant="secondary" href="{{ $flagship ? route('packages') : route('page', 'contact') }}" class="on-navy">
                         {{ $flagship ? __('Compare packages') : __('Contact us') }}
                     </x-ui.button>
+                    <x-ui.button variant="secondary" icon="calendar-check" :href="route('consultations.index')" class="on-navy" data-analytics-event="consultation_cta_click" data-analytics-label="home-hero">
+                        {{ __('Book a consultation') }}
+                    </x-ui.button>
                 </div>
                 @if ($whatsappUrl = \App\Support\WhatsAppLink::forGeneral('company registration or compliance support'))
                     <a class="mt-5 inline-flex min-h-12 items-center gap-2 text-meta font-semibold text-teal-300 hover:text-white" href="{{ $whatsappUrl }}" target="_blank" rel="noopener" data-analytics-event="whatsapp_cta_click" data-analytics-label="home-hero">
@@ -270,8 +273,8 @@
                         <x-ui.button href="{{ route('quote.create') }}" icon-trailing="arrow-right">
                             {{ __('Request a Quotation') }}
                         </x-ui.button>
-                        <x-ui.button variant="secondary" href="{{ route('page', 'contact') }}" class="on-navy">
-                            {{ __('Contact us') }}
+                        <x-ui.button variant="secondary" icon="calendar-check" :href="route('consultations.index')" class="on-navy" data-analytics-event="consultation_cta_click" data-analytics-label="home-close">
+                            {{ __('Book a consultation') }}
                         </x-ui.button>
                     </div>
                 </div>

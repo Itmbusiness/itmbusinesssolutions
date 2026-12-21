@@ -15,8 +15,15 @@
 
         @if ($priced->isNotEmpty())
             <section aria-labelledby="compare-prices">
-                <h2 id="compare-prices" class="text-h2 font-semibold">{{ __('Choose the support your business needs') }}</h2>
-                <p class="card-body mt-2 max-w-[70ch]">{{ __('Start with the complete launch and compliance package, or choose registration or annual support separately. Each price shows its billing period and scope.') }}</p>
+                <div class="flex flex-wrap items-end justify-between gap-4">
+                    <div>
+                        <h2 id="compare-prices" class="text-h2 font-semibold">{{ __('Choose the support your business needs') }}</h2>
+                        <p class="card-body mt-2 max-w-[70ch]">{{ __('Start with the complete launch and compliance package, or choose registration or annual support separately. Each price shows its billing period and scope.') }}</p>
+                    </div>
+                    <x-ui.button variant="secondary" icon="calendar-check" :href="route('consultations.index')" data-analytics-event="consultation_cta_click" data-analytics-label="packages-compare">
+                        {{ __('Book a consultation') }}
+                    </x-ui.button>
+                </div>
                 <div @class(['mt-5 grid gap-4 md:grid-cols-2', 'xl:grid-cols-3' => $priced->count() !== 4])>
                     @foreach ($priced as $package)
                         <x-public.package-card :package="$package" />
