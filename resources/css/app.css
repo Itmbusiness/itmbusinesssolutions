@@ -1187,6 +1187,7 @@ select:focus[data-flux-control] {
     .public-heading { font-size: 42px; line-height: 1.12; letter-spacing: 0; }
     .public-subheading { font-size: 32px; line-height: 1.2; letter-spacing: 0; }
     .public-hero:not(.public-home-hero):not(.public-cta) .public-hero-content { min-height: 360px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+    .public-hero.public-hero-compact .public-hero-content { min-height: 250px; padding-block: 40px; }
     .public-promise-panel { background: rgb(11 24 41 / 0.9); border: 1px solid rgb(148 197 220 / 0.26); border-radius: var(--radius-card); box-shadow: 0 24px 60px rgb(0 0 0 / 0.35); }
     .public-cta { border-radius: var(--radius-card); }
     .public-cta .public-hero-content { max-width: 50%; }
@@ -1424,6 +1425,7 @@ select:focus[data-flux-control] {
         .public-hero-photo .public-hero-backdrop { left: 0; width: 100%; }
         .public-hero-content > p, .public-cta .public-hero-content { max-width: 100%; }
         .public-hero:not(.public-home-hero):not(.public-cta) .public-hero-content { min-height: 320px; }
+        .public-hero.public-hero-compact .public-hero-content { min-height: 220px; padding-block: 32px; }
         .public-process-sequence::after { background: rgb(9 25 42 / 0.82); }
         .public-content-image { min-height: 0; height: 240px; }
         .public-content-copy { padding: 24px 20px; }
@@ -1778,6 +1780,60 @@ html:root.dark .site-header .scroll-rail { opacity: 0.65; }
 .sidebar-navy [data-flux-sidebar-profile] [data-flux-avatar] { color: var(--color-navy); background: var(--color-navy-100); }
 .sidebar-navy [data-flux-sidebar-profile] [data-flux-avatar] * { color: inherit; }
 .sidebar-navy :focus-visible { outline: 2px solid var(--color-teal-300); outline-offset: 2px; }
+
+/* Package comparison keeps the featured offer distinct and the price lines readable. */
+.package-card-spotlight.card {
+    overflow: hidden;
+    border-color: rgb(117 202 221 / .35);
+    background: radial-gradient(36rem 24rem at 95% 0%, rgb(36 123 160 / .3), transparent 68%), linear-gradient(135deg, #102e39, #0b192e 72%);
+    color: #fff;
+    padding: clamp(24px, 3.5vw, 44px);
+    box-shadow: 0 20px 46px rgb(15 39 59 / .18);
+}
+.package-card-spotlight .package-recommendation {
+    border: 1px solid rgb(243 196 96 / .62);
+    background: rgb(243 196 96 / .08);
+    color: #f3c460;
+}
+.package-spotlight-pricing {
+    min-width: 0;
+    border: 1px solid rgb(189 220 233 / .22);
+    border-radius: var(--radius-card);
+    background: rgb(255 255 255 / .07);
+    padding: clamp(20px, 2.5vw, 30px);
+    backdrop-filter: blur(10px);
+}
+.package-card-spotlight :is(.text-navy, .text-ink) { color: #fff; }
+.package-card-spotlight :is(.card-meta, .text-muted) { color: #c9dbe4; }
+.package-card-spotlight .package-spotlight-pricing dl:first-of-type dd { font-variant-numeric: tabular-nums; }
+.package-card-spotlight .package-spotlight-pricing dl:first-of-type > div + div { border-top: 1px solid rgb(255 255 255 / .16); padding-top: 12px; }
+.package-card-spotlight .package-spotlight-pricing details[open] dl { border-top: 1px solid rgb(255 255 255 / .16); padding-top: 12px; }
+.package-card-standard.card { transition: border-color .18s, box-shadow .18s; }
+.package-card-standard.card:hover { border-color: var(--color-teal); box-shadow: 0 14px 30px rgb(21 42 69 / .1); }
+.package-card-price-band { border-block: 1px solid var(--color-line-soft); padding-block: 16px; }
+.package-card-price-band > dl:first-child { margin-top: 0; }
+.package-comparison-scroll { overflow-x: auto; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: #fff; }
+.package-comparison-scroll:focus-visible { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+.package-comparison-table { width: 100%; min-width: 810px; border-collapse: collapse; text-align: left; }
+.package-comparison-table th, .package-comparison-table td { padding: 14px 16px; border-bottom: 1px solid var(--color-line-soft); vertical-align: middle; font-size: var(--text-meta); }
+.package-comparison-table thead th { background: #eaf3f2; color: var(--color-navy); font-weight: 700; }
+.package-comparison-table thead th:first-child, .package-comparison-table tbody th { min-width: 240px; }
+.package-comparison-table thead th:not(:first-child) { min-width: 180px; }
+.package-comparison-table tbody tr:last-child th, .package-comparison-table tbody tr:last-child td { border-bottom: 0; }
+.package-comparison-table tbody tr:hover { background: rgb(36 123 160 / .055); }
+.package-comparison-table a { color: var(--color-teal); text-decoration: none; }
+.package-comparison-table a:hover { text-decoration: underline; }
+.package-comparison-included { display: inline-flex; align-items: center; gap: 6px; color: var(--color-teal); font-weight: 600; white-space: nowrap; }
+@media (max-width: 639px) {
+    .package-card-spotlight .btn { width: 100%; }
+}
+html:root.dark .package-card-spotlight.card { border-color: rgb(117 202 221 / .38); background: radial-gradient(36rem 24rem at 95% 0%, rgb(36 123 160 / .3), transparent 68%), linear-gradient(135deg, #102e39, #0b192e 72%); }
+html:root.dark .package-card-spotlight :is(.text-navy, .text-ink) { color: #fff; }
+html:root.dark .package-card-standard.card:hover { box-shadow: 0 14px 30px rgb(0 0 0 / .25); }
+html:root.dark .package-comparison-scroll { background: #142b43; }
+html:root.dark .package-comparison-table thead th { background: #19354b; color: #edf4f8; }
+html:root.dark .package-comparison-table tbody tr:hover { background: rgb(103 208 230 / .08); }
+html:root.dark .package-comparison-table :is(a, .package-comparison-included) { color: #8dd4e3; }
 
 /* Consultation calendar: fixed cells keep the month stable as availability changes. */
 .consultation-calendar { min-width: 0; }

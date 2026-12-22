@@ -4,10 +4,11 @@
     'lead' => null,
     'breadcrumbs' => [],
     'image' => null,
+    'compact' => false,
 ])
 
 {{-- The navy band every inner page opens with — §01's "authority" ground. --}}
-<section class="ground-navy edge-light public-hero {{ $image ? 'public-hero-image' : '' }} {{ Str::contains($image ?? '', ['employer', 'nssa', 'brand', 'licen']) ? 'public-hero-photo' : '' }}">
+<section class="ground-navy edge-light public-hero {{ $image ? 'public-hero-image' : '' }} {{ $compact ? 'public-hero-compact' : '' }} {{ Str::contains($image ?? '', ['employer', 'nssa', 'brand', 'licen']) ? 'public-hero-photo' : '' }}">
     @if ($image)
         <x-public.media :subject="$image" priority class="public-hero-backdrop" />
     @endif

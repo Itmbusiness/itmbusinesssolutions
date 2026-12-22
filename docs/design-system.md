@@ -25,6 +25,16 @@ public panels share `--radius-card`; controls use `--radius-control`. Hover
 movement is brief and stops when reduced motion is requested. The home package
 panel remains visible on mobile.
 
+The packages page uses a compact hero and a distinct flagship panel. Its pricing
+panel stays readable on a solid translucent surface in both themes. Smaller
+offers use aligned cards with a clear billing period, price breakdown, scope
+conditions and quotation action. The comparison table is built from published
+price lines; a mark means the exact line is present and states whether it is
+one-time or annual. On narrow screens the table scrolls inside its labelled
+region. Keep authority charges and work outside the listed scope visible beside
+the prices, and link uncertain customers to consultation booking. Do not add a
+trial or monthly billing switch unless those offers exist in the package data.
+
 | Layer | File |
 | --- | --- |
 | Tokens (`@theme`) and component classes | `resources/css/app.css` |
