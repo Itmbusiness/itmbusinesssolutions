@@ -22,6 +22,32 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 22 December 2026: packages, booking calendar, catalogue and inbox updates
+
+Commit `7b45e29` and its four preceding branch commits were deployed from
+`codex/consultation-calendar-dashboard` over the confirmed `master` baseline.
+The release added the featured Pvt Ltd package panel, published-price comparison,
+consultation calls to action and calendar, admin dashboard activity, catalogue
+management and inbox attachment and compose updates. Before activation, 222 local
+tests passed and the Vite build completed. The staged nine production Composer
+updates passed platform checks on the host's PHP 8.3.38; route and Blade caches
+compiled. The application and asset archives matched their SHA-256 hashes after
+transfer.
+
+A fresh private backup is at
+`/home/itmcvepp/itm-deployment-backups/20261222-7b45e29` (database dump and full
+application/web-root archive). Release files are at
+`/home/itmcvepp/itm-release-7b45e29-20261222`. The new catalogue and inbox
+attachments migration ran once; no content seed or database reset ran. The live
+`.env`, customised domain `index.php` and `.htaccess` retained their exact
+pre-deployment SHA-256 hashes.
+
+Post-deployment HTTPS checks returned 200 for `/`, `/packages`, `/consultations`,
+`/request-a-quotation` and the manifest's CSS and JavaScript assets. The package
+page contains the new spotlight panel and US$1,450, US$1,260 and US$150 prices.
+Guest `/admin` and `/admin/catalogue` requests returned 302; the app reports
+production mode, debugging off, maintenance off and no pending migrations.
+
 ## Deployed on 17 December 2026: Core Web Vitals optimization & 8 confirmed UI component redesigns
 
 Commits `9c0e0b1`, `cc8a8d0`, and `43e02fc` deployed:
