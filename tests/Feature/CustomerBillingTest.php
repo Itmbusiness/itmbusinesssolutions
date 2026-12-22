@@ -80,6 +80,8 @@ class CustomerBillingTest extends TestCase
         $this->assertStringStartsWith('ITM-REC-', $receipt->number);
         $this->assertSame(95000, $invoice->balanceCents());
         $this->get(route('admin.business-documents.show', $receipt))->assertOk()->assertSee('BANK-123')->assertSee($invoice->number);
+        $this->post(route('admin.customers.receipts.store', $customer), [...$payment, 'amount' => '100.00'])
+            ->assertSessionHasErrors('payment_reference');
         $this->post(route('admin.customers.receipts.store', $customer), [...$payment, 'amount' => '950.01'])
             ->assertSessionHasErrors('amount');
         $this->assertSame(3, BusinessDocument::count());

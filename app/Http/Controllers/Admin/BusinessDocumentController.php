@@ -90,6 +90,9 @@ class BusinessDocumentController extends Controller
             if ($invoice->customer_id !== $customer->id || $invoice->type !== 'invoice' || $amount > $invoice->balanceCents()) {
                 throw ValidationException::withMessages(['amount' => 'Payment exceeds the invoice balance.']);
             }
+            if ($invoice->receipts()->where('payment_reference', $data['payment_reference'])->exists()) {
+                throw ValidationException::withMessages(['payment_reference' => 'This payment reference already has a receipt for this invoice.']);
+            }
 
             $receipt = BusinessDocument::create([
                 'customer_id' => $customer->id,
