@@ -1,0 +1,100 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Enums\UserRole;
+use App\Models\BusinessDocument;
+use App\Models\Customer;
+use App\Models\Lead;
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Tests\TestCase;
+
+class CustomerBillingTest extends TestCase
+{
+    use RefreshDatabase;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+        $this->withoutVite();
+    }
+
+    public function test_admin_can_link_a_lead_and_manage_its_customer(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $lead = Lead::factory()->create(['name' => 'Tariro', 'organisation_name' => 'Tariro Trading']);
+        $this->actingAs($admin)->post(route('admin.leads.customer.store', $lead))->assertRedirect();
+        $customer = Customer::sole();
+        $this->assertSame($customer->id, $lead->refresh()->customer_id);
+        $this->actingAs($admin)->get(route('admin.customers.index'))->assertOk()->assertSee('Tariro Trading');
+        $this->get(route('admin.customers.show', $customer))->assertOk()->assertSee($lead->reference);
+        $this->patch(route('admin.customers.update', $customer), [
+            'name' => 'Tariro', 'organisation_name' => 'Tariro Trading',
+            'email' => 'tariro@example.com', 'billing_address' => 'Harare',
+        ])->assertSessionHasNoErrors();
+        $this->assertSame('Harare', $customer->refresh()->billing_address);
+        $this->post(route('admin.leads.customer.store', $lead))->assertRedirect();
+        $this->assertSame(1, Customer::count());
+    }
+
+    public function test_quotation_invoice_and_receipt_are_numbered_a4_documents_with_safe_balances(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $customer = Customer::create(['name' => '<script>alert(1)</script>', 'organisation_name' => 'Example Pvt Ltd']);
+        $this->actingAs($admin);
+        $data = [
+            'title' => 'Pvt Ltd Launch and Compliance',
+            'due_on' => today('Africa/Harare')->addDays(14)->toDateString(),
+            'items' => [
+                ['description' => 'Company registration', 'quantity' => 1, 'unit_price' => '150.00'],
+                ['description' => 'Annual compliance', 'quantity' => 1, 'unit_price' => '1300.00'],
+            ],
+        ];
+        $this->post(route('admin.customers.documents.store', $customer), ['type' => 'quotation', ...$data])->assertRedirect();
+        $quote = BusinessDocument::where('type', 'quotation')->sole();
+        $this->assertSame(145000, $quote->total_cents);
+        $this->assertStringStartsWith('ITM-QUO-', $quote->number);
+        $customer->update(['name' => 'Updated contact']);
+        $this->assertSame('<script>alert(1)</script>', $quote->refresh()->customer_snapshot['name']);
+        $this->get(route('admin.business-documents.show', $quote))->assertOk()->assertSee('@page { size: A4', false)
+            ->assertSee('US$1,450.00')->assertDontSee('<script>alert(1)</script>', false);
+
+        $unrelatedLead = Lead::factory()->create();
+        $this->post(route('admin.customers.documents.store', $customer), ['type' => 'invoice', 'lead_id' => $unrelatedLead->id, ...$data])
+            ->assertSessionHasErrors('lead_id');
+
+        $this->post(route('admin.customers.documents.store', $customer), ['type' => 'invoice', ...$data])->assertRedirect();
+        $invoice = BusinessDocument::where('type', 'invoice')->sole();
+        $this->assertStringStartsWith('ITM-INV-', $invoice->number);
+        $payment = [
+            'invoice_id' => $invoice->id, 'amount' => '500.00',
+            'paid_on' => today('Africa/Harare')->toDateString(),
+            'payment_method' => 'Bank transfer', 'payment_reference' => 'BANK-123',
+            'confirmed' => '1',
+        ];
+        $this->post(route('admin.customers.receipts.store', $customer), array_diff_key($payment, ['confirmed' => true]))
+            ->assertSessionHasErrors('confirmed');
+        $this->post(route('admin.customers.receipts.store', $customer), $payment)->assertRedirect();
+        $receipt = BusinessDocument::where('type', 'receipt')->sole();
+        $this->assertStringStartsWith('ITM-REC-', $receipt->number);
+        $this->assertSame(95000, $invoice->balanceCents());
+        $this->get(route('admin.business-documents.show', $receipt))->assertOk()->assertSee('BANK-123')->assertSee($invoice->number);
+        $this->post(route('admin.customers.receipts.store', $customer), [...$payment, 'amount' => '950.01'])
+            ->assertSessionHasErrors('amount');
+        $this->assertSame(3, BusinessDocument::count());
+    }
+
+    public function test_customers_and_business_documents_are_admin_only_and_receipts_need_confirmation(): void
+    {
+        $client = User::factory()->create(['role' => UserRole::Client]);
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $customer = Customer::create(['name' => 'Client']);
+        $this->actingAs($client)->get(route('admin.customers.index'))->assertForbidden();
+        $this->post(route('admin.customers.documents.store', $customer), [])->assertForbidden();
+        $this->actingAs($admin)->post(route('admin.customers.receipts.store', $customer), [
+            'invoice_id' => 1, 'amount' => '50.00', 'paid_on' => today('Africa/Harare')->toDateString(),
+            'payment_method' => 'Cash', 'payment_reference' => 'X',
+        ])->assertSessionHasErrors();
+    }
+}

@@ -44,6 +44,10 @@ class ClientQuoteTest extends TestCase
         $this->assertNotNull($old->superseded_at);
         $this->assertSame($client->id, $quote->user_id);
         Mail::assertQueued(ClientQuoteIssued::class, 2);
+        $this->get(route('admin.leads.quotes.print', [$lead, $quote]))->assertOk()
+            ->assertSee('ITM-QUO-'.$lead->reference.'-V2')
+            ->assertSee('US$1,450.50')
+            ->assertSee('Annual renewal: US$1,250.40');
 
         $other = User::factory()->create();
         $this->actingAs($other)->get(route('client-quotes.index'))->assertOk()->assertDontSee('Revised proposal');

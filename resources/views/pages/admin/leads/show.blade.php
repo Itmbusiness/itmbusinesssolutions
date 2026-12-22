@@ -12,6 +12,19 @@
         <div class="flex flex-col gap-4">
             <x-ui.card>
                 <h2 class="card-title">{{ __('Contact') }}</h2>
+                <div class="mt-3 rounded-control border border-line p-4">
+                    <p class="text-meta font-semibold">{{ __('ITM customer record') }}</p>
+                    @if ($lead->customer)
+                        <p class="mt-1 text-meta"><a href="{{ route('admin.customers.show', $lead->customer) }}" class="text-teal">{{ $lead->customer->displayName() }} →</a></p>
+                    @else
+                        <p class="mt-1 text-meta text-muted">{{ __('This enquiry has not yet been linked to a customer.') }}</p>
+                    @endif
+                    <form method="POST" action="{{ route('admin.leads.customer.store', $lead) }}" class="mt-3 flex flex-wrap items-end gap-2">
+                        @csrf
+                        <x-ui.field label="Existing customer" for="lead-customer"><x-ui.select id="lead-customer" name="customer_id"><option value="">{{ __('Create a customer from this enquiry') }}</option>@foreach ($customers as $customer)<option value="{{ $customer->id }}">{{ $customer->displayName() }}</option>@endforeach</x-ui.select></x-ui.field>
+                        <x-ui.button type="submit" variant="secondary">{{ $lead->customer ? __('Open or relink customer') : __('Add to customers') }}</x-ui.button>
+                    </form>
+                </div>
                 <dl class="mt-4 grid gap-4 sm:grid-cols-2">
                     @foreach ([
                         __('Name') => $lead->name,
@@ -112,7 +125,7 @@
             <x-ui.card>
                 <h2 class="card-title">Written quotations</h2>
                 @foreach ($clientQuotes as $clientQuote)
-                    <p class="mt-3 card-body">{{ $clientQuote->title }} · Version {{ $clientQuote->version }} · {{ $clientQuote->statusLabel() }} · {{ \App\Models\Package::formatUsd($clientQuote->first_year_cents) }}</p>
+                    <p class="mt-3 card-body">{{ $clientQuote->title }} · Version {{ $clientQuote->version }} · {{ $clientQuote->statusLabel() }} · {{ \App\Models\Package::formatUsd($clientQuote->first_year_cents) }} · <a href="{{ route('admin.leads.quotes.print', [$lead, $clientQuote]) }}" class="text-teal">Print A4</a></p>
                 @endforeach
                 @unless ($clientQuotes->contains(fn ($clientQuote) => $clientQuote->accepted_at !== null))
                     <p class="card-meta mt-2">Issue to a verified client account. A new version replaces any version awaiting acceptance.</p>

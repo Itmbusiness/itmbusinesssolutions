@@ -5,17 +5,62 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
 use App\Mail\ClientQuoteIssued;
+use App\Models\BusinessDocument;
 use App\Models\ClientQuote;
 use App\Models\Lead;
+use App\Models\Setting;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\ValidationException;
+use Illuminate\View\View;
 
 class ClientQuoteController extends Controller
 {
+    public function print(Lead $lead, ClientQuote $quote): View
+    {
+        abort_unless($quote->lead_id === $lead->id, 404);
+        $document = new BusinessDocument([
+            'type' => 'quotation',
+            'number' => 'ITM-QUO-'.$lead->reference.'-V'.$quote->version,
+            'issued_on' => $quote->created_at->toDateString(),
+            'due_on' => $quote->valid_until->toDateString(),
+            'title' => $quote->title,
+            'items' => [[
+                'description' => $quote->title,
+                'quantity' => 1,
+                'unit_cents' => $quote->first_year_cents,
+                'total_cents' => $quote->first_year_cents,
+            ]],
+            'total_cents' => $quote->first_year_cents,
+            'customer_snapshot' => [
+                'name' => $lead->name,
+                'organisation_name' => $lead->organisation_name,
+                'email' => $lead->email,
+                'phone' => $lead->phone,
+                'billing_address' => $lead->customer?->billing_address,
+            ],
+            'issuer_snapshot' => [
+                'name' => 'ITM Business Solutions',
+                'address' => Setting::get('contact.address'),
+                'email' => Setting::get('contact.email'),
+                'phone' => Setting::get('contact.phone'),
+                'registration_number' => Setting::get('billing.registration_number'),
+                'tax_number' => Setting::get('billing.tax_number'),
+                'bank_details' => Setting::get('billing.bank_details'),
+            ],
+            'notes' => $quote->scope.($quote->renewal_cents !== null ? "\n\nAnnual renewal: ".BusinessDocument::usd($quote->renewal_cents) : ''),
+        ]);
+
+        return view('pages.admin.documents.business-print', [
+            'document' => $document,
+            'balanceCents' => null,
+            'backUrl' => route('admin.leads.show', $lead),
+        ]);
+    }
+
     public function store(Request $request, Lead $lead): RedirectResponse
     {
         $data = $request->validate([

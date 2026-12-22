@@ -1,6 +1,11 @@
 <x-layouts::admin title="Document templates">
     <h1 class="text-h2">Document templates</h1>
     <p class="mt-2 text-muted">Create reusable drafts for ITM Business Solutions client work. Generated copies remain fixed when a template changes.</p>
+    <x-ui.card class="mt-5">
+        <h2 class="card-title">Quotations, invoices and receipts</h2>
+        <p class="card-body mt-2">Create numbered A4 business documents from a customer record. Record a confirmed invoice payment there to issue a receipt.</p>
+        <x-ui.button variant="secondary" class="mt-4" :href="route('admin.customers.index')">Open customers</x-ui.button>
+    </x-ui.card>
 
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <x-ui.card>

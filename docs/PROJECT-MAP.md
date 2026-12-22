@@ -59,6 +59,7 @@ this release.
 | Lead statuses | `app/Enums/LeadStatus.php` |
 | ITM-owned omnichannel inbox | `Admin/InboxController`, `MetaInboxWebhookController`, `Support/Inbox/`, `Console/Commands/SyncInboxEmail`, `pages/admin/inbox/`; setup in `docs/inbox-operations.md` |
 | Operational document templates | `Admin/DocumentTemplateController`, `Support/Documents/RenderTemplate`, `document_templates` and `generated_documents`; create drafts from an admin lead record |
+| ITM customers and A4 financial documents | `Admin/CustomerController`, `Admin/BusinessDocumentController`, `customers` and `business_documents`; link a lead to a customer, then prepare quotations/invoices and record confirmed payments as receipts |
 | ITM lead ownership and first-response queue | `app/Http/Controllers/Admin/LeadController.php`, `Admin/DashboardController.php`, `pages/admin/leads/`, `pages/admin/dashboard.blade.php`; assignees are admins only |
 | Who can reach the admin | `app/Http/Middleware/EnsureUserIsAdmin.php`, `app/Enums/UserRole.php` |
 | Registration fields / roles | `app/Actions/Fortify/CreateNewUser.php` + `resources/views/pages/auth/register.blade.php` |

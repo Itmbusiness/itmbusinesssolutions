@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\LeadStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
 use App\Models\DocumentTemplate;
 use App\Models\Lead;
 use App\Models\MarketingSubscription;
@@ -53,7 +54,8 @@ class LeadController extends Controller
     public function show(Lead $lead): View
     {
         return view('pages.admin.leads.show', [
-            'lead' => $lead->load(['service', 'user', 'assignee', 'responseRecorder', 'marketingConsentEvents', 'inboxConversations']),
+            'lead' => $lead->load(['service', 'user', 'customer', 'assignee', 'responseRecorder', 'marketingConsentEvents', 'inboxConversations']),
+            'customers' => Customer::orderBy('name')->get(['id', 'name', 'organisation_name']),
             'clientQuotes' => $lead->clientQuotes()->orderByDesc('version')->get(),
             'marketingSubscription' => $lead->marketingConsentEvents->contains('action', 'requested')
                 ? MarketingSubscription::where('email', mb_strtolower(trim($lead->email)))->first()
