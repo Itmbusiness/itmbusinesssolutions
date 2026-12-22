@@ -22,6 +22,33 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 22 December 2026: ITM customers and A4 business documents
+
+Commits `f15d237` and `b2203ae` added an admin Customers area linked to leads,
+numbered A4 quotations, invoices and receipts, a print view for existing online
+quotations, and editable issuer details under Settings. A receipt requires a
+confirmed payment, cannot exceed the remaining invoice balance and cannot reuse
+the same payment reference on one invoice. No customer records were fabricated
+from existing enquiries; staff link leads explicitly.
+
+Before activation, the local suite passed 225 tests, PHPStan reported zero errors,
+Pint passed and the Vite build completed. A sample invoice rendered to one A4
+PDF page. Both releases passed Composer platform checks on production PHP 8.3.38,
+route and Blade cache compilation, archive hash verification and a read-only
+migration preview. Each had a separate private database and full-file backup:
+`/home/itmcvepp/itm-deployment-backups/20261222-f15d237` and
+`/home/itmcvepp/itm-deployment-backups/20261222-b2203ae`. Release files are in
+the correspondingly named `/home/itmcvepp/itm-release-*` directories.
+
+The customer/document tables, nullable lead customer link and unique invoice
+payment-reference index migrated successfully. No content seeder or database reset
+ran. Live `.env`, customised `index.php` and `.htaccess` retained their original
+checksums. HTTPS checks returned 200 for `/`, `/packages`, `/consultations` and
+the new CSS asset; guest `/admin/customers`, `/admin/documents` and business
+document routes returned 302. Production is out of maintenance mode with no
+pending migrations. An authenticated browser walkthrough of the new admin forms
+has not been performed on live customer data.
+
 ## Deployed on 22 December 2026: packages, booking calendar, catalogue and inbox updates
 
 Commit `7b45e29` and its four preceding branch commits were deployed from
