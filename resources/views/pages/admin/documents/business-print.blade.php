@@ -16,6 +16,7 @@
         .toolbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
         .toolbar-notice { max-width: 210mm; margin: -8px auto 16px; padding: 12px; background: #dff4e9; color: #145239; border-radius: 8px; font-size: 14px; }
         .toolbar-error { background: #fbe9e6; color: #922b21; }
+        .share-status { max-width: 210mm; margin: -8px auto 16px; color: #536c7d; font-size: 13px; }
         button { border: 0; background: #247ba0; color: white; border-radius: 8px; padding: 12px 18px; font: inherit; cursor: pointer; }
         .sheet { position: relative; width: 210mm; min-height: 297mm; margin: 0 auto 28px; padding: 17mm; background: white; box-shadow: 0 14px 38px #10243d20; display: flex; flex-direction: column; }
         .sheet.sample::before { content: 'SAMPLE'; position: absolute; top: 52%; left: 18%; transform: rotate(-32deg); color: #10243d; opacity: .08; font-size: 90px; font-weight: 800; letter-spacing: .1em; pointer-events: none; }
@@ -65,7 +66,7 @@
         .document-layout-editorial .notes { border: 0; border-left: 3px solid #20262c; border-radius: 0; padding-left: 18px; }
         .document-layout-editorial .foot { border-top-color: #20262c; color: #61666b; }
         @page { size: A4; margin: 0; }
-        @media print { :root { background: white; } .toolbar, .toolbar-notice { display: none; } .sheet { width: 210mm; min-height: 297mm; margin: 0; box-shadow: none; break-after: page; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+        @media print { :root { background: white; } .toolbar, .toolbar-notice, .share-status { display: none; } .sheet { width: 210mm; min-height: 297mm; margin: 0; box-shadow: none; break-after: page; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
         @media screen and (max-width: 800px) { .toolbar { margin: 12px; flex-wrap: wrap; } .sheet { width: 100%; min-height: 0; padding: 24px; } .top, .meta { gap: 12px; } .document-layout-executive .top { margin: -24px -24px 0; padding: 24px; } }
     </style>
 </head>
@@ -84,8 +85,13 @@
                 <button type="submit">{{ $document->exists ? 'Save layout' : 'Preview layout' }}</button>
             </form>
             <button type="button" onclick="window.print()">Print or save A4 PDF</button>
+            @if ($pdfUrl ?? false)
+                <a href="{{ $pdfUrl }}" download>Download PDF</a>
+                <button id="share-document" type="button" data-pdf-url="{{ $pdfUrl }}" data-filename="{{ $document->number }}.pdf" disabled>Preparing share file…</button>
+            @endif
         </div>
     </div>
+    @if ($pdfUrl ?? false)<p id="share-status" class="share-status" role="status" aria-live="polite">Share sends the PDF file to an app on your device. The recipient does not need dashboard access.</p>@endif
     @if (session('status')) <p class="toolbar-notice" role="status">{{ session('status') }}</p> @endif
     @if ($errors->any()) <p class="toolbar-notice toolbar-error" role="alert">{{ $errors->first() }}</p> @endif
     @if ($document->exists && $document->type === 'quotation')
@@ -150,5 +156,43 @@
         @if ($document->type === 'invoice' && $document->issuer_snapshot['bank_details'])<section class="notes"><strong>Payment details</strong><br>{{ $document->issuer_snapshot['bank_details'] }}</section>@endif
         <footer class="foot">ITM Business Solutions · {{ $document->number }}<br>{{ ($sample ?? false) ? 'Sample layout only — not a valid business document.' : 'Only the listed line items are included. Please refer to the written scope and terms for any additional charges.' }}</footer>
     </main>
+    @if ($pdfUrl ?? false)
+        <script>
+            (() => {
+                const button = document.getElementById('share-document');
+                const status = document.getElementById('share-status');
+                let file = null;
+
+                fetch(button.dataset.pdfUrl, { credentials: 'same-origin', headers: { Accept: 'application/pdf' } })
+                    .then(response => {
+                        if (!response.ok) throw new Error('PDF unavailable');
+                        return response.blob();
+                    })
+                    .then(blob => {
+                        file = new File([blob], button.dataset.filename, { type: 'application/pdf' });
+                        button.textContent = navigator.share && navigator.canShare?.({ files: [file] }) ? 'Share PDF to an app' : 'Download PDF to share';
+                        button.disabled = false;
+                    })
+                    .catch(() => {
+                        button.textContent = 'Download PDF to share';
+                        button.disabled = false;
+                    });
+
+                button.addEventListener('click', async () => {
+                    if (file && navigator.share && navigator.canShare?.({ files: [file] })) {
+                        try {
+                            await navigator.share({ files: [file], title: button.dataset.filename });
+                            status.textContent = 'Choose an app to send the PDF.';
+                            return;
+                        } catch (error) {
+                            if (error.name === 'AbortError') return;
+                        }
+                    }
+                    window.location.href = button.dataset.pdfUrl;
+                    status.textContent = 'PDF download started. Share the saved file from your device.';
+                });
+            })();
+        </script>
+    @endif
 </body>
 </html>

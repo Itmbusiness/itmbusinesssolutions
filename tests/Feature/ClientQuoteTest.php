@@ -91,6 +91,8 @@ class ClientQuoteTest extends TestCase
             ->assertSee('class="document-layout-editorial"', false)
             ->assertSee('US$1,450.50')
             ->assertSee('Annual renewal: US$1,250.40');
+        $pdf = $this->get(route('admin.leads.quotes.pdf', [$lead, $quote]))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $pdf->getContent());
         $this->get(route('admin.leads.quotes.print', ['lead' => $lead, 'quote' => $quote, 'layout' => 'classic']))
             ->assertOk()->assertSee('class="document-layout-classic"', false);
 

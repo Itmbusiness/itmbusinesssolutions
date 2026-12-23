@@ -60,7 +60,11 @@ class CustomerBillingTest extends TestCase
         $this->assertSame('<script>alert(1)</script>', $quote->refresh()->customer_snapshot['name']);
         $this->get(route('admin.business-documents.show', $quote))->assertOk()->assertSee('@page { size: A4', false)
             ->assertSee('document-layout-executive')
+            ->assertSee('Share PDF to an app')
             ->assertSee('US$1,450.00')->assertDontSee('<script>alert(1)</script>', false);
+        $quotePdf = $this->get(route('admin.business-documents.pdf', $quote))->assertOk()->assertHeader('Content-Type', 'application/pdf');
+        $this->assertStringStartsWith('%PDF-', $quotePdf->getContent());
+        $this->assertStringContainsString($quote->number.'.pdf', $quotePdf->headers->get('Content-Disposition'));
         $this->get(route('admin.business-documents.show', ['document' => $quote, 'layout' => 'editorial']))
             ->assertOk()->assertSee('class="document-layout-editorial"', false);
         $this->assertSame('executive', $quote->refresh()->layout);
@@ -75,6 +79,7 @@ class CustomerBillingTest extends TestCase
         $invoice = BusinessDocument::where('type', 'invoice')->sole();
         $this->assertStringStartsWith('ITM-INV-', $invoice->number);
         $this->assertSame('editorial', $invoice->layout);
+        $this->assertStringStartsWith('%PDF-', $this->get(route('admin.business-documents.pdf', $invoice))->assertOk()->getContent());
         $payment = [
             'invoice_id' => $invoice->id, 'amount' => '500.00',
             'paid_on' => today('Africa/Harare')->toDateString(),
@@ -89,6 +94,7 @@ class CustomerBillingTest extends TestCase
         $this->assertSame('executive', $receipt->layout);
         $this->assertSame(95000, $invoice->balanceCents());
         $this->get(route('admin.business-documents.show', $receipt))->assertOk()->assertSee('BANK-123')->assertSee($invoice->number);
+        $this->assertStringStartsWith('%PDF-', $this->get(route('admin.business-documents.pdf', $receipt))->assertOk()->getContent());
         $this->post(route('admin.customers.receipts.store', $customer), [...$payment, 'amount' => '100.00'])
             ->assertSessionHasErrors('payment_reference');
         $this->post(route('admin.customers.receipts.store', $customer), [...$payment, 'amount' => '950.01'])

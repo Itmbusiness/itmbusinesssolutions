@@ -47,6 +47,7 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::post('customers/{customer}/documents', [BusinessDocumentController::class, 'store'])->name('customers.documents.store');
         Route::post('customers/{customer}/receipts', [BusinessDocumentController::class, 'receipt'])->name('customers.receipts.store');
         Route::get('business-documents/{document}', [BusinessDocumentController::class, 'show'])->name('business-documents.show');
+        Route::get('business-documents/{document}/pdf', [BusinessDocumentController::class, 'pdf'])->name('business-documents.pdf');
         Route::post('business-documents/{document}/invoice', [BusinessDocumentController::class, 'convert'])->name('business-documents.convert');
         Route::patch('business-documents/{document}/layout', [BusinessDocumentController::class, 'updateLayout'])->name('business-documents.layout');
         Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
@@ -72,6 +73,7 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::post('leads/{lead}/response', [LeadController::class, 'recordResponse'])->name('leads.response');
         Route::post('leads/{lead}/quotes', [ClientQuoteController::class, 'store'])->name('leads.quotes.store');
         Route::get('leads/{lead}/quotes/{quote}/print', [ClientQuoteController::class, 'print'])->name('leads.quotes.print');
+        Route::get('leads/{lead}/quotes/{quote}/pdf', [ClientQuoteController::class, 'pdf'])->name('leads.quotes.pdf');
         Route::post('leads/{lead}/quotes/{quote}/invoice', [ClientQuoteController::class, 'invoice'])->name('leads.quotes.invoice');
         Route::delete('leads/{lead}', [LeadController::class, 'destroy'])->name('leads.destroy');
 

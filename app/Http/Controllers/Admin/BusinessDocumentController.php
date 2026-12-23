@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use App\Models\BusinessDocument;
 use App\Models\Customer;
 use App\Models\Setting;
+use App\Support\Documents\BusinessPdfRenderer;
 use App\Support\Documents\DocumentLayout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
@@ -127,6 +129,21 @@ class BusinessDocumentController extends Controller
             'document' => $document->load(['customer', 'invoice', 'quotation', 'invoices', 'clientQuote']),
             'balanceCents' => $document->type === 'invoice' ? $document->balanceCents() : null,
             'layout' => DocumentLayout::forPrint($request, $document->layout),
+            'pdfUrl' => route('admin.business-documents.pdf', ['document' => $document, 'layout' => DocumentLayout::forPrint($request, $document->layout)]),
+        ]);
+    }
+
+    public function pdf(Request $request, BusinessDocument $document, BusinessPdfRenderer $renderer): Response
+    {
+        $document->load('invoice');
+        $layout = DocumentLayout::forPrint($request, $document->layout);
+        $bytes = $renderer->render($document, $layout, $document->type === 'invoice' ? $document->balanceCents() : null);
+
+        return response($bytes, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$document->number.'.pdf"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

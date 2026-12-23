@@ -11,9 +11,11 @@ use App\Models\Customer;
 use App\Models\Lead;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Documents\BusinessPdfRenderer;
 use App\Support\Documents\DocumentLayout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Validation\Rule;
@@ -91,6 +93,32 @@ class ClientQuoteController extends Controller
 
     public function print(Request $request, Lead $lead, ClientQuote $quote): View
     {
+        $document = $this->documentFor($lead, $quote);
+
+        return view('pages.admin.documents.business-print', [
+            'document' => $document,
+            'balanceCents' => null,
+            'backUrl' => route('admin.leads.show', $lead),
+            'layout' => DocumentLayout::forPrint($request, $quote->print_layout),
+            'pdfUrl' => route('admin.leads.quotes.pdf', ['lead' => $lead, 'quote' => $quote, 'layout' => DocumentLayout::forPrint($request, $quote->print_layout)]),
+        ]);
+    }
+
+    public function pdf(Request $request, Lead $lead, ClientQuote $quote, BusinessPdfRenderer $renderer): Response
+    {
+        $document = $this->documentFor($lead, $quote);
+        $bytes = $renderer->render($document, DocumentLayout::forPrint($request, $quote->print_layout));
+
+        return response($bytes, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$document->number.'.pdf"',
+            'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
+        ]);
+    }
+
+    private function documentFor(Lead $lead, ClientQuote $quote): BusinessDocument
+    {
         abort_unless($quote->lead_id === $lead->id, 404);
         $document = new BusinessDocument([
             'type' => 'quotation',
@@ -124,12 +152,7 @@ class ClientQuoteController extends Controller
             'notes' => $quote->scope.($quote->renewal_cents !== null ? "\n\nAnnual renewal: ".BusinessDocument::usd($quote->renewal_cents) : ''),
         ]);
 
-        return view('pages.admin.documents.business-print', [
-            'document' => $document,
-            'balanceCents' => null,
-            'backUrl' => route('admin.leads.show', $lead),
-            'layout' => DocumentLayout::forPrint($request, $quote->print_layout),
-        ]);
+        return $document;
     }
 
     public function store(Request $request, Lead $lead): RedirectResponse
