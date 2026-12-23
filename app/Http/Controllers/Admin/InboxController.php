@@ -580,6 +580,8 @@ class InboxController extends Controller
         $whatsappTemplates = Schema::hasTable('whatsapp_templates')
             ? WhatsappTemplate::query()->approved()->ordered()->get()->map(fn (WhatsappTemplate $tpl): array => $tpl->toComposerArray())->values()->all()
             : [];
+        $catalogueItems = CatalogueItem::where('is_active', true)->orderBy('position')->get();
+        CatalogueItem::primeSources($catalogueItems);
 
         return [
             'connections' => $integrations->inboxChannelMap(),
@@ -596,7 +598,7 @@ class InboxController extends Controller
             'search' => $search,
             'filterParams' => $filterParams,
             'quickReplies' => config('inbox_replies', []),
-            'catalogueItems' => CatalogueItem::where('is_active', true)->orderBy('position')->get()->filter(fn (CatalogueItem $item): bool => $item->isShareable()),
+            'catalogueItems' => $catalogueItems->filter(fn (CatalogueItem $item): bool => $item->isShareable()),
             'whatsappTemplates' => $whatsappTemplates,
             'fromEmail' => $integrations->emailInboxConfig()['address'] ?: (string) config('mail.from.address', 'info@itmbusinesssolutions.co.zw'),
         ];

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\ArticleController;
+use App\Http\Controllers\CatalogueController;
 use App\Http\Controllers\ClientComplianceController;
 use App\Http\Controllers\ClientQuoteController;
 use App\Http\Controllers\ConsultationController;
@@ -30,6 +31,7 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', HomeController::class)->name('home');
 
 Route::get('services', [ServiceController::class, 'index'])->name('services.index');
+Route::get('catalogue', [CatalogueController::class, 'index'])->name('catalogue.index');
 Route::get('services/category/{category}', [ServiceController::class, 'category'])->name('services.category');
 Route::get('services/{service}', [ServiceController::class, 'show'])->name('services.show');
 

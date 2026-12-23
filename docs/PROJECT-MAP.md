@@ -192,6 +192,13 @@ These are non-obvious and were each found the hard way.
 
 ## 6. Tests
 
+The services catalogue is curated at `/admin/catalogue` and published at
+`/catalogue`. `CatalogueItem` keeps card order, visibility, optional description
+and image; names and prices come from the linked published service or package.
+The inbox catalogue picker shares those same cards. The card image endpoint
+re-encodes uploads to WebP under `public/images/uploads/catalogue`.
+`CatalogueTest` covers curation, images and public visibility.
+
 `tests/Feature/` — run with `php artisan test`, or `--filter=Name` for one.
 
 | File | Covers |

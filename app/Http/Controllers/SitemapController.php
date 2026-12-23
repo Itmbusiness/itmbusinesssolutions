@@ -19,6 +19,7 @@ class SitemapController extends Controller
         $hubs = [
             'home' => 'home',
             'services.index' => 'services',
+            'catalogue.index' => 'catalogue',
             'packages' => 'packages',
             'statutory-fees-guide' => 'zimbabwe-statutory-fees-guide',
             'consultations.index' => 'consultations',

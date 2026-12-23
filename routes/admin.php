@@ -55,6 +55,8 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::get('catalogue', [CatalogueController::class, 'index'])->name('catalogue.index');
         Route::post('catalogue', [CatalogueController::class, 'store'])->name('catalogue.store');
         Route::patch('catalogue/{item}', [CatalogueController::class, 'update'])->name('catalogue.update');
+        Route::post('catalogue/{item}/image', [CatalogueController::class, 'image'])->name('catalogue.image');
+        Route::delete('catalogue/{item}/image', [CatalogueController::class, 'removeImage'])->name('catalogue.image.destroy');
         Route::delete('catalogue/{item}', [CatalogueController::class, 'destroy'])->name('catalogue.destroy');
         Route::post('inbox/compose', [InboxController::class, 'compose'])->name('inbox.compose');
         Route::post('inbox/compose-whatsapp', [InboxController::class, 'composeWhatsApp'])->name('inbox.compose-whatsapp');

@@ -221,9 +221,9 @@
                                 <div x-cloak x-show="showCatalogue" class="absolute end-0 z-20 mt-1 w-72 rounded-card border border-line bg-white p-2 shadow-lg dark:bg-navy-900">
                                     @forelse ($catalogueItems as $item)
                                         @php $offer = $item->source(); @endphp
-                                        <button type="button" @click="insertTemplate(@js($item->shareText()))" class="block w-full rounded-control px-2 py-2 text-start text-xs hover:bg-page">
-                                            <span class="block font-semibold text-navy">{{ $offer?->name }}</span>
-                                            <span class="text-muted">{{ $item->price() }}</span>
+                                        <button type="button" @click="insertTemplate(@js($item->shareText()))" class="flex w-full items-center gap-2 rounded-control px-2 py-2 text-start text-xs hover:bg-page">
+                                            <img src="{{ $item->imageUrl() }}" alt="" width="40" height="40" loading="lazy" class="size-10 rounded-control object-cover">
+                                            <span class="min-w-0"><span class="block truncate font-semibold text-navy">{{ $offer?->name }}</span><span class="block text-muted">{{ $item->price() }}</span></span>
                                         </button>
                                     @empty
                                         <p class="p-2 text-xs text-muted">{{ __('No active offers yet.') }}</p>

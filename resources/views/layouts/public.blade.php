@@ -96,6 +96,7 @@
             <nav aria-label="{{ __('Primary') }}" class="hidden min-w-0 items-center justify-center gap-4 text-meta font-medium xl:flex 2xl:gap-6">
                 <a href="{{ route('home') }}" @class(['site-nav-link hidden whitespace-nowrap no-underline hover:no-underline 2xl:inline-flex', 'is-active text-teal' => request()->routeIs('home'), 'text-navy hover:text-teal' => ! request()->routeIs('home')])>{{ __('Home') }}</a>
                 <x-public.services-menu :categories="$chrome->categoriesWithServices()" />
+                <a href="{{ route('catalogue.index') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->routeIs('catalogue.index'), 'text-navy hover:text-teal' => ! request()->routeIs('catalogue.index')])>{{ __('Catalogue') }}</a>
                 <a href="{{ route('packages') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->routeIs('packages'), 'text-navy hover:text-teal' => ! request()->routeIs('packages')])>{{ __('Packages') }}</a>
                 <a href="{{ route('tools.index') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->routeIs('tools.*'), 'text-navy hover:text-teal' => ! request()->routeIs('tools.*')])>{{ __('Tools') }}</a>
                 <a href="{{ route('consultations.index') }}" @class(['site-nav-link whitespace-nowrap no-underline hover:no-underline', 'is-active text-teal' => request()->routeIs('consultations.*'), 'text-navy hover:text-teal' => ! request()->routeIs('consultations.*')])>{{ __('Consultations') }}</a>
@@ -218,6 +219,7 @@
                                 <x-ui.icon name="arrow-right" size="13px" />
                             </a>
                         </li>
+                        <li><a href="{{ route('catalogue.index') }}" class="site-footer-link">{{ __('Services catalogue') }}</a></li>
                     </ul>
                 </div>
 

@@ -164,9 +164,9 @@
                     <p class="px-2 py-1 text-xs font-semibold text-navy">{{ __('Share an offer') }}</p>
                     @forelse ($catalogueItems as $item)
                         @php $offer = $item->source(); @endphp
-                        <button type="button" @click="insertSnippet(@js($item->shareText()))" class="block w-full rounded-control px-2 py-2 text-start hover:bg-page">
-                            <span class="block text-meta font-semibold text-navy">{{ $offer?->name }}</span>
-                            <span class="text-xs text-muted">{{ $item->price() ?? __('Quote after assessment') }}</span>
+                        <button type="button" @click="insertSnippet(@js($item->shareText()))" class="flex w-full items-center gap-2 rounded-control px-2 py-2 text-start hover:bg-page">
+                            <img src="{{ $item->imageUrl() }}" alt="" width="42" height="42" loading="lazy" class="size-10 rounded-control object-cover">
+                            <span class="min-w-0"><span class="block truncate text-meta font-semibold text-navy">{{ $offer?->name }}</span><span class="block text-xs text-muted">{{ $item->price() ?? __('Quote after assessment') }}</span></span>
                         </button>
                     @empty
                         <p class="px-2 py-3 text-xs text-muted">{{ __('No active offers yet.') }}</p>

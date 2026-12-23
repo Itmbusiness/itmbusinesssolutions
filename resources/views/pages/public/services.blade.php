@@ -12,6 +12,10 @@
     />
 
     <div class="page-shell-wide section-tight public-task-section">
+        <div class="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-white p-5 dark:bg-navy-800">
+            <div><h2 class="text-h3">Prefer to browse by card?</h2><p class="card-body mt-1">Explore our visual services catalogue with clear prices and short summaries.</p></div>
+            <a href="{{ route('catalogue.index') }}" class="btn btn-secondary">View catalogue <span aria-hidden="true">&rarr;</span></a>
+        </div>
         @foreach ($categories as $category)
             @continue($category->services->isEmpty())
 
