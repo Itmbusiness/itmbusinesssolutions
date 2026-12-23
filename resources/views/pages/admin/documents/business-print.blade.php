@@ -11,8 +11,11 @@
         body { margin: 0; }
         .toolbar { max-width: 210mm; margin: 20px auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
         .toolbar a { color: #176f91; }
+        .toolbar form { display: flex; align-items: center; gap: 8px; margin-left: auto; }
+        .toolbar select { border: 1px solid #abc4d0; border-radius: 7px; background: white; padding: 10px; font: inherit; color: #10243d; }
         button { border: 0; background: #247ba0; color: white; border-radius: 8px; padding: 12px 18px; font: inherit; cursor: pointer; }
-        .sheet { width: 210mm; min-height: 297mm; margin: 0 auto 28px; padding: 17mm; background: white; box-shadow: 0 14px 38px #10243d20; display: flex; flex-direction: column; }
+        .sheet { position: relative; width: 210mm; min-height: 297mm; margin: 0 auto 28px; padding: 17mm; background: white; box-shadow: 0 14px 38px #10243d20; display: flex; flex-direction: column; }
+        .sheet.sample::before { content: 'SAMPLE'; position: absolute; top: 52%; left: 18%; transform: rotate(-32deg); color: #10243d; opacity: .08; font-size: 90px; font-weight: 800; letter-spacing: .1em; pointer-events: none; }
         .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 24px; padding-bottom: 22px; border-bottom: 3px solid #247ba0; }
         .brand { display: flex; align-items: center; gap: 12px; }
         .brand img { width: 42px; height: 42px; border-radius: 9px; }
@@ -38,14 +41,45 @@
         .total-row.primary { font-size: 18px; font-weight: 700; }
         .notes { margin-top: 30px; border: 1px solid #dce7ed; border-radius: 9px; padding: 16px; font-size: 12px; line-height: 1.55; white-space: pre-line; }
         .foot { margin-top: auto; padding-top: 30px; border-top: 1px solid #dce7ed; color: #55758b; font-size: 10px; line-height: 1.5; }
+        .document-layout-executive .top { margin: -17mm -17mm 0; padding: 17mm; border-bottom: 7px solid #d9ad54; background: linear-gradient(120deg, #09203a, #143c4c); color: #fff; }
+        .document-layout-executive .brand img { background: white; }
+        .document-layout-executive .brand small, .document-layout-executive .issuer { color: #d2e7ee; }
+        .document-layout-executive h1 { margin-top: 32px; }
+        .document-layout-executive .number { color: #0e728f; }
+        .document-layout-executive th { background: #143c4c; color: white; }
+        .document-layout-executive tbody tr:nth-child(even) { background: #f1f6f7; }
+        .document-layout-executive .total-box { padding: 16px; border-top: 5px solid #d9ad54; background: #102e3e; color: white; }
+        .document-layout-executive .notes { border-left: 4px solid #d9ad54; }
+        .document-layout-executive .foot { border-top: 3px solid #102e3e; }
+        .document-layout-editorial .top { border-bottom: 1px solid #20262c; }
+        .document-layout-editorial .brand img { filter: grayscale(1); }
+        .document-layout-editorial .brand small, .document-layout-editorial .issuer, .document-layout-editorial .label { color: #61666b; }
+        .document-layout-editorial h1 { letter-spacing: .11em; font-weight: 800; }
+        .document-layout-editorial .number { color: #20262c; }
+        .document-layout-editorial th { background: #20262c; color: #fff; }
+        .document-layout-editorial tbody tr:nth-child(even) { background: #eceef0; }
+        .document-layout-editorial .total-box { border: 0; padding: 14px 16px; background: #20262c; color: #fff; }
+        .document-layout-editorial .notes { border: 0; border-left: 3px solid #20262c; border-radius: 0; padding-left: 18px; }
+        .document-layout-editorial .foot { border-top-color: #20262c; color: #61666b; }
         @page { size: A4; margin: 0; }
         @media print { :root { background: white; } .toolbar { display: none; } .sheet { width: 210mm; min-height: 297mm; margin: 0; box-shadow: none; break-after: page; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
-        @media screen and (max-width: 800px) { .toolbar { margin: 12px; } .sheet { width: 100%; min-height: 0; padding: 24px; } .top, .meta { gap: 12px; } }
+        @media screen and (max-width: 800px) { .toolbar { margin: 12px; flex-wrap: wrap; } .sheet { width: 100%; min-height: 0; padding: 24px; } .top, .meta { gap: 12px; } .document-layout-executive .top { margin: -24px -24px 0; padding: 24px; } }
     </style>
 </head>
-<body>
-    <div class="toolbar"><a href="{{ $backUrl ?? route('admin.customers.show', $document->customer) }}">&larr; Back to record</a><button type="button" onclick="window.print()">Print or save A4 PDF</button></div>
-    <main class="sheet">
+<body class="document-layout-{{ $layout }}">
+    <div class="toolbar">
+        <a href="{{ $backUrl ?? route('admin.customers.show', $document->customer) }}">&larr; Back to record</a>
+        <form method="GET" action="{{ request()->url() }}">
+            <label for="print-layout">A4 layout</label>
+            <select id="print-layout" name="layout" onchange="this.form.submit()">
+                @foreach (\App\Support\Documents\DocumentLayout::options() as $key => $option)
+                    <option value="{{ $key }}" @selected($layout === $key)>{{ $option['label'] }}</option>
+                @endforeach
+            </select>
+        </form>
+        <button type="button" onclick="window.print()">Print or save A4 PDF</button>
+    </div>
+    <main @class(['sheet', 'sample' => $sample ?? false])>
         <header class="top">
             <div class="brand"><img src="{{ asset('images/itm-logo.webp') }}" alt=""><div><strong>ITM Business Solutions</strong><small>Business formation · Compliance · Advisory</small></div></div>
             <div class="issuer">
@@ -88,7 +122,7 @@
         </div></div>
         @if ($document->notes)<section class="notes"><strong>{{ $document->type === 'receipt' ? 'Payment note' : 'Scope and terms' }}</strong><br>{{ $document->notes }}</section>@endif
         @if ($document->type === 'invoice' && $document->issuer_snapshot['bank_details'])<section class="notes"><strong>Payment details</strong><br>{{ $document->issuer_snapshot['bank_details'] }}</section>@endif
-        <footer class="foot">ITM Business Solutions · {{ $document->number }}<br>Only the listed line items are included. Please refer to the written scope and terms for any additional charges.</footer>
+        <footer class="foot">ITM Business Solutions · {{ $document->number }}<br>{{ ($sample ?? false) ? 'Sample layout only — not a valid business document.' : 'Only the listed line items are included. Please refer to the written scope and terms for any additional charges.' }}</footer>
     </main>
 </body>
 </html>

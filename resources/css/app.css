@@ -1835,6 +1835,26 @@ html:root.dark .package-comparison-table thead th { background: #19354b; color: 
 html:root.dark .package-comparison-table tbody tr:hover { background: rgb(103 208 230 / .08); }
 html:root.dark .package-comparison-table :is(a, .package-comparison-included) { color: #8dd4e3; }
 
+/* Small A4 previews share the structure of the selectable print layouts. */
+.document-layout-option { display: flex; flex-direction: column; gap: 10px; cursor: pointer; padding: 14px; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: #fff; transition: border-color .18s, box-shadow .18s; }
+.document-layout-option:hover, .document-layout-option:has(input:checked) { border-color: var(--color-teal); box-shadow: 0 0 0 2px rgb(36 123 160 / .12); }
+.document-layout-option:focus-within { outline: 2px solid var(--color-teal); outline-offset: 2px; }
+.document-layout-option input { accent-color: var(--color-teal); width: 18px; height: 18px; }
+.document-layout-mini { display: flex; flex-direction: column; gap: 5px; width: 100%; height: 112px; padding: 12px 14px; background: #f8fafb; border: 1px solid #dce7ed; border-radius: 5px; }
+.document-layout-mini span { display: block; border-radius: 2px; }
+.document-layout-mini .mini-head { height: 19px; width: 100%; background: #e7f0f4; }
+.document-layout-mini .mini-title { height: 10px; width: 42%; background: #10243d; }
+.document-layout-mini .mini-rule { height: 5px; width: 100%; background: #247ba0; }
+.document-layout-mini .mini-row { height: 5px; width: 100%; background: #dce7ed; }
+.document-layout-mini .mini-row:nth-last-child(2) { width: 80%; }
+.document-layout-mini .mini-total { height: 11px; width: 38%; margin-left: auto; background: #247ba0; }
+.document-layout-mini-executive .mini-head { background: #10243d; height: 25px; }
+.document-layout-mini-executive .mini-rule, .document-layout-mini-executive .mini-total { background: #e4b65e; }
+.document-layout-mini-editorial .mini-head { background: #f8fafb; border-bottom: 2px solid #20262c; }
+.document-layout-mini-editorial .mini-rule, .document-layout-mini-editorial .mini-total { background: #20262c; }
+.document-layout-mini-editorial .mini-row:nth-of-type(even) { background: #e8eaed; }
+html:root.dark .document-layout-option { background: #142b43; }
+
 /* Consultation calendar: fixed cells keep the month stable as availability changes. */
 .consultation-calendar { min-width: 0; }
 .calendar-month-link, .calendar-slot-link, .calendar-slot-label {

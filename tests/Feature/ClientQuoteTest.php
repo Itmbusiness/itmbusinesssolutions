@@ -35,6 +35,7 @@ class ClientQuoteTest extends TestCase
             'renewal' => '1250.40',
             'scope' => 'Registry filing and tax preparation.',
             'valid_until' => today('Africa/Harare')->addDays(5)->toDateString(),
+            'print_layout' => 'editorial',
         ];
         $this->actingAs($admin)->post(route('admin.leads.quotes.store', $lead), $payload)->assertSessionHasNoErrors();
         $this->post(route('admin.leads.quotes.store', $lead), array_replace($payload, ['title' => 'Revised proposal']))
@@ -43,11 +44,15 @@ class ClientQuoteTest extends TestCase
         $quote = ClientQuote::where('version', 2)->sole();
         $this->assertNotNull($old->superseded_at);
         $this->assertSame($client->id, $quote->user_id);
+        $this->assertSame('editorial', $quote->print_layout);
         Mail::assertQueued(ClientQuoteIssued::class, 2);
         $this->get(route('admin.leads.quotes.print', [$lead, $quote]))->assertOk()
             ->assertSee('ITM-QUO-'.$lead->reference.'-V2')
+            ->assertSee('class="document-layout-editorial"', false)
             ->assertSee('US$1,450.50')
             ->assertSee('Annual renewal: US$1,250.40');
+        $this->get(route('admin.leads.quotes.print', ['lead' => $lead, 'quote' => $quote, 'layout' => 'classic']))
+            ->assertOk()->assertSee('class="document-layout-classic"', false);
 
         $other = User::factory()->create();
         $this->actingAs($other)->get(route('client-quotes.index'))->assertOk()->assertDontSee('Revised proposal');

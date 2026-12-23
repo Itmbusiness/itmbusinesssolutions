@@ -7,6 +7,25 @@
         <x-ui.button variant="secondary" class="mt-4" :href="route('admin.customers.index')">Open customers</x-ui.button>
     </x-ui.card>
 
+    <section class="mt-7" aria-labelledby="a4-layout-heading">
+        <h2 id="a4-layout-heading" class="text-h3">A4 layout gallery</h2>
+        <p class="card-body mt-2">Preview each design with sample details, then choose it when creating a quotation, invoice or receipt. Existing documents can switch layouts from their print page.</p>
+        <div class="mt-4 grid gap-4 md:grid-cols-3">
+            @foreach (\App\Support\Documents\DocumentLayout::options() as $key => $option)
+                <x-ui.card>
+                    <div class="document-layout-mini document-layout-mini-{{ $key }}" aria-hidden="true"><span class="mini-head"></span><span class="mini-title"></span><span class="mini-rule"></span><span class="mini-row"></span><span class="mini-row"></span><span class="mini-row"></span><span class="mini-total"></span></div>
+                    <h3 class="card-title mt-4">{{ $option['label'] }}</h3>
+                    <p class="card-meta mt-2">{{ $option['description'] }}</p>
+                    <div class="mt-4 flex flex-wrap gap-3 text-meta font-semibold">
+                        @foreach (['quotation' => 'Quotation', 'invoice' => 'Invoice', 'receipt' => 'Receipt'] as $type => $label)
+                            <a href="{{ route('admin.document-layouts.preview', [$key, $type]) }}" class="text-teal">{{ $label }} preview &rarr;</a>
+                        @endforeach
+                    </div>
+                </x-ui.card>
+            @endforeach
+        </div>
+    </section>
+
     <div class="mt-6 grid gap-6 lg:grid-cols-2">
         <x-ui.card>
             <h2 class="card-title">Available templates</h2>

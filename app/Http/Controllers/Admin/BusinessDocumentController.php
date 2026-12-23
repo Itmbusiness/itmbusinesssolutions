@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use App\Models\BusinessDocument;
 use App\Models\Customer;
 use App\Models\Setting;
+use App\Support\Documents\DocumentLayout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -19,6 +20,7 @@ class BusinessDocumentController extends Controller
     {
         $data = $request->validate([
             'type' => ['required', Rule::in(['quotation', 'invoice'])],
+            'layout' => ['sometimes', Rule::in(DocumentLayout::keys())],
             'title' => ['required', 'string', 'max:255'],
             'due_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.today('Africa/Harare')->toDateString()],
             'lead_id' => ['nullable', Rule::exists('leads', 'id')->where('customer_id', $customer->id)],
@@ -58,6 +60,7 @@ class BusinessDocumentController extends Controller
             'lead_id' => $data['lead_id'] ?? null,
             'created_by' => $request->user()->id,
             'type' => $data['type'],
+            'layout' => $data['layout'] ?? DocumentLayout::CLASSIC,
             'issued_on' => today('Africa/Harare'),
             'due_on' => $data['due_on'],
             'title' => $data['title'],
@@ -76,6 +79,7 @@ class BusinessDocumentController extends Controller
     {
         $data = $request->validate([
             'invoice_id' => ['required', Rule::exists('business_documents', 'id')->where('customer_id', $customer->id)->where('type', 'invoice')],
+            'layout' => ['sometimes', Rule::in(DocumentLayout::keys())],
             'amount' => ['required', 'numeric', 'decimal:0,2', 'min:0.01', 'max:999999'],
             'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.today('Africa/Harare')->toDateString()],
             'payment_method' => ['required', 'string', 'max:80'],
@@ -99,6 +103,7 @@ class BusinessDocumentController extends Controller
                 'invoice_id' => $invoice->id,
                 'created_by' => $request->user()->id,
                 'type' => 'receipt',
+                'layout' => $data['layout'] ?? DocumentLayout::CLASSIC,
                 'issued_on' => $data['paid_on'],
                 'title' => 'Payment for '.$invoice->number,
                 'total_cents' => $amount,
@@ -116,11 +121,53 @@ class BusinessDocumentController extends Controller
         return to_route('admin.business-documents.show', $document)->with('status', 'Payment receipt recorded.');
     }
 
-    public function show(BusinessDocument $document): View
+    public function show(Request $request, BusinessDocument $document): View
     {
         return view('pages.admin.documents.business-print', [
             'document' => $document->load(['customer', 'invoice']),
             'balanceCents' => $document->type === 'invoice' ? $document->balanceCents() : null,
+            'layout' => DocumentLayout::forPrint($request, $document->layout),
+        ]);
+    }
+
+    public function preview(Request $request, string $layout, string $type): View
+    {
+        abort_unless(in_array($layout, DocumentLayout::keys(), true) && in_array($type, ['quotation', 'invoice', 'receipt'], true), 404);
+
+        $customer = new Customer(['name' => 'Example Contact', 'organisation_name' => 'Example Pvt Ltd']);
+        $invoice = new BusinessDocument(['number' => 'SAMPLE-INV-001', 'title' => 'Pvt Ltd Launch and Compliance']);
+        $document = new BusinessDocument([
+            'type' => $type,
+            'layout' => $layout,
+            'number' => 'SAMPLE-'.strtoupper(substr($type, 0, 3)).'-001',
+            'issued_on' => today('Africa/Harare'),
+            'due_on' => $type === 'receipt' ? null : today('Africa/Harare')->addDays(14),
+            'title' => 'Pvt Ltd Launch and Compliance',
+            'items' => [
+                ['description' => 'Pvt Ltd company registration', 'quantity' => 1, 'unit_cents' => 15000, 'total_cents' => 15000],
+                ['description' => 'Bookkeeping and annual compliance support', 'quantity' => 1, 'unit_cents' => 130000, 'total_cents' => 130000],
+            ],
+            'total_cents' => 145000,
+            'customer_snapshot' => [
+                'name' => 'Example Contact', 'organisation_name' => 'Example Pvt Ltd',
+                'billing_address' => 'Harare, Zimbabwe', 'email' => 'example@example.com', 'phone' => '+263 00 000 0000',
+            ],
+            'issuer_snapshot' => self::issuerSnapshot(),
+            'notes' => 'Sample scope and payment terms. Confirm each real document before sharing.',
+            'payment_method' => $type === 'receipt' ? 'Bank transfer' : null,
+            'payment_reference' => $type === 'receipt' ? 'SAMPLE-REF' : null,
+        ]);
+        $document->setRelation('customer', $customer);
+        if ($type === 'receipt') {
+            $document->setRelation('invoice', $invoice);
+        }
+
+        return view('pages.admin.documents.business-print', [
+            'document' => $document,
+            'balanceCents' => $type === 'invoice' ? 145000 : null,
+            'backUrl' => route('admin.documents.index'),
+            'layout' => DocumentLayout::forPrint($request, $layout),
+            'sample' => true,
         ]);
     }
 

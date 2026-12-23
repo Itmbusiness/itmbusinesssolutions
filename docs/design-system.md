@@ -35,6 +35,14 @@ region. Keep authority charges and work outside the listed scope visible beside
 the prices, and link uncertain customers to consultation booking. Do not add a
 trial or monthly billing switch unless those offers exist in the package data.
 
+Business quotations, invoices and receipts use the same A4 content structure
+with three selectable layouts: Classic (navy and teal), Executive (navy banner
+and gold accent), and Editorial (monochrome). Staff choose a saved layout when
+creating a document and may switch the current print preview without changing
+its amounts or terms. The Documents gallery uses marked sample data for full
+page previews. All layouts keep ITM Business Solutions' real issuer details,
+readable type, and a one-page A4 result for ordinary short documents.
+
 | Layer | File |
 | --- | --- |
 | Tokens (`@theme`) and component classes | `resources/css/app.css` |

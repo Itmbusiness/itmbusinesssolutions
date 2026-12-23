@@ -10,16 +10,18 @@ use App\Models\ClientQuote;
 use App\Models\Lead;
 use App\Models\Setting;
 use App\Models\User;
+use App\Support\Documents\DocumentLayout;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 use Illuminate\View\View;
 
 class ClientQuoteController extends Controller
 {
-    public function print(Lead $lead, ClientQuote $quote): View
+    public function print(Request $request, Lead $lead, ClientQuote $quote): View
     {
         abort_unless($quote->lead_id === $lead->id, 404);
         $document = new BusinessDocument([
@@ -58,6 +60,7 @@ class ClientQuoteController extends Controller
             'document' => $document,
             'balanceCents' => null,
             'backUrl' => route('admin.leads.show', $lead),
+            'layout' => DocumentLayout::forPrint($request, $quote->print_layout),
         ]);
     }
 
@@ -69,6 +72,7 @@ class ClientQuoteController extends Controller
             'renewal' => ['nullable', 'numeric', 'decimal:0,2', 'min:0', 'max:999999'],
             'scope' => ['required', 'string', 'max:5000'],
             'valid_until' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.today('Africa/Harare')->toDateString()],
+            'print_layout' => ['sometimes', Rule::in(DocumentLayout::keys())],
         ]);
 
         [$quote, $client] = DB::transaction(function () use ($lead, $data): array {
@@ -96,6 +100,7 @@ class ClientQuoteController extends Controller
                 'renewal_cents' => isset($data['renewal']) ? (int) round((float) $data['renewal'] * 100) : null,
                 'scope' => $data['scope'],
                 'valid_until' => $data['valid_until'],
+                'print_layout' => $data['print_layout'] ?? DocumentLayout::CLASSIC,
             ]), $client];
         }, 3);
 

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
 /** @property CarbonInterface $valid_until */
-#[Fillable(['lead_id', 'user_id', 'version', 'title', 'package_slug', 'first_year_cents', 'renewal_cents', 'scope', 'valid_until', 'accepted_at', 'superseded_at'])]
+#[Fillable(['lead_id', 'user_id', 'version', 'title', 'package_slug', 'first_year_cents', 'renewal_cents', 'scope', 'valid_until', 'print_layout', 'accepted_at', 'superseded_at'])]
 class ClientQuote extends Model
 {
     protected function casts(): array

@@ -51,33 +51,42 @@ class CustomerBillingTest extends TestCase
                 ['description' => 'Annual compliance', 'quantity' => 1, 'unit_price' => '1300.00'],
             ],
         ];
-        $this->post(route('admin.customers.documents.store', $customer), ['type' => 'quotation', ...$data])->assertRedirect();
+        $this->post(route('admin.customers.documents.store', $customer), ['type' => 'quotation', 'layout' => 'executive', ...$data])->assertRedirect();
         $quote = BusinessDocument::where('type', 'quotation')->sole();
         $this->assertSame(145000, $quote->total_cents);
+        $this->assertSame('executive', $quote->layout);
         $this->assertStringStartsWith('ITM-QUO-', $quote->number);
         $customer->update(['name' => 'Updated contact']);
         $this->assertSame('<script>alert(1)</script>', $quote->refresh()->customer_snapshot['name']);
         $this->get(route('admin.business-documents.show', $quote))->assertOk()->assertSee('@page { size: A4', false)
+            ->assertSee('document-layout-executive')
             ->assertSee('US$1,450.00')->assertDontSee('<script>alert(1)</script>', false);
+        $this->get(route('admin.business-documents.show', ['document' => $quote, 'layout' => 'editorial']))
+            ->assertOk()->assertSee('class="document-layout-editorial"', false);
+        $this->assertSame('executive', $quote->refresh()->layout);
 
         $unrelatedLead = Lead::factory()->create();
         $this->post(route('admin.customers.documents.store', $customer), ['type' => 'invoice', 'lead_id' => $unrelatedLead->id, ...$data])
             ->assertSessionHasErrors('lead_id');
+        $this->post(route('admin.customers.documents.store', $customer), ['type' => 'invoice', 'layout' => 'unknown', ...$data])
+            ->assertSessionHasErrors('layout');
 
-        $this->post(route('admin.customers.documents.store', $customer), ['type' => 'invoice', ...$data])->assertRedirect();
+        $this->post(route('admin.customers.documents.store', $customer), ['type' => 'invoice', 'layout' => 'editorial', ...$data])->assertRedirect();
         $invoice = BusinessDocument::where('type', 'invoice')->sole();
         $this->assertStringStartsWith('ITM-INV-', $invoice->number);
+        $this->assertSame('editorial', $invoice->layout);
         $payment = [
             'invoice_id' => $invoice->id, 'amount' => '500.00',
             'paid_on' => today('Africa/Harare')->toDateString(),
             'payment_method' => 'Bank transfer', 'payment_reference' => 'BANK-123',
-            'confirmed' => '1',
+            'confirmed' => '1', 'layout' => 'executive',
         ];
         $this->post(route('admin.customers.receipts.store', $customer), array_diff_key($payment, ['confirmed' => true]))
             ->assertSessionHasErrors('confirmed');
         $this->post(route('admin.customers.receipts.store', $customer), $payment)->assertRedirect();
         $receipt = BusinessDocument::where('type', 'receipt')->sole();
         $this->assertStringStartsWith('ITM-REC-', $receipt->number);
+        $this->assertSame('executive', $receipt->layout);
         $this->assertSame(95000, $invoice->balanceCents());
         $this->get(route('admin.business-documents.show', $receipt))->assertOk()->assertSee('BANK-123')->assertSee($invoice->number);
         $this->post(route('admin.customers.receipts.store', $customer), [...$payment, 'amount' => '100.00'])
@@ -98,5 +107,16 @@ class CustomerBillingTest extends TestCase
             'invoice_id' => 1, 'amount' => '50.00', 'paid_on' => today('Africa/Harare')->toDateString(),
             'payment_method' => 'Cash', 'payment_reference' => 'X',
         ])->assertSessionHasErrors();
+    }
+
+    public function test_a4_gallery_previews_all_document_types_and_rejects_unknown_layouts(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $this->actingAs($admin)->get(route('admin.documents.index'))->assertOk()->assertSee('A4 layout gallery');
+        foreach (['quotation', 'invoice', 'receipt'] as $type) {
+            $this->get(route('admin.document-layouts.preview', ['executive', $type]))
+                ->assertOk()->assertSee('SAMPLE')->assertSee('document-layout-executive');
+        }
+        $this->get(route('admin.document-layouts.preview', ['unknown', 'invoice']))->assertNotFound();
     }
 }

@@ -153,6 +153,7 @@
                         <x-ui.field label="Itemised scope and terms" for="quote-scope" hint="Specify professional fees, authority charges, exclusions and payment terms.">
                             <x-ui.textarea id="quote-scope" name="scope" maxlength="5000" required>{{ old('scope') }}</x-ui.textarea>
                         </x-ui.field>
+                        <x-admin.document-layout-picker name="print_layout" id-prefix="online-quote" :selected="old('print_layout', 'classic')" />
                         <x-ui.button type="submit" class="self-start">Issue written quotation</x-ui.button>
                     </form>
                 @endunless

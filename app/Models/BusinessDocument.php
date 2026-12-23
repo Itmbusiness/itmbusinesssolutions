@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** @property CarbonInterface $issued_on */
-#[Fillable(['customer_id', 'lead_id', 'invoice_id', 'created_by', 'type', 'number', 'issued_on', 'due_on', 'title', 'items', 'total_cents', 'customer_snapshot', 'issuer_snapshot', 'notes', 'payment_method', 'payment_reference'])]
+#[Fillable(['customer_id', 'lead_id', 'invoice_id', 'created_by', 'type', 'layout', 'number', 'issued_on', 'due_on', 'title', 'items', 'total_cents', 'customer_snapshot', 'issuer_snapshot', 'notes', 'payment_method', 'payment_reference'])]
 class BusinessDocument extends Model
 {
     protected function casts(): array

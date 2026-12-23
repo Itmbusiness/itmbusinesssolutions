@@ -22,7 +22,7 @@
                 <h2 class="card-title">Quotations, invoices and receipts</h2>
                 @forelse ($documents as $document)
                     <div class="mt-3 flex flex-wrap justify-between gap-2 border-b border-line-soft pb-3">
-                        <div><a href="{{ route('admin.business-documents.show', $document) }}" class="font-semibold text-teal">{{ $document->number }}</a><p class="card-meta">{{ ucfirst($document->type) }} · {{ $document->title }}</p></div>
+                        <div><a href="{{ route('admin.business-documents.show', $document) }}" class="font-semibold text-teal">{{ $document->number }}</a><p class="card-meta">{{ ucfirst($document->type) }} · {{ ucfirst($document->layout) }} A4 · {{ $document->title }}</p></div>
                         <div class="text-right"><p class="font-semibold">{{ \App\Models\BusinessDocument::usd($document->total_cents) }}</p><p class="card-meta">{{ $document->issued_on->format('j M Y') }}</p></div>
                     </div>
                 @empty
@@ -40,6 +40,7 @@
                     </div>
                     <x-ui.field label="Title or service" for="document-title"><x-ui.input id="document-title" name="title" :value="old('title')" required maxlength="255" /></x-ui.field>
                     <x-ui.field label="Related enquiry (optional)" for="document-lead"><x-ui.select id="document-lead" name="lead_id"><option value="">No related enquiry</option>@foreach ($leads as $lead)<option value="{{ $lead->id }}">{{ $lead->reference }}</option>@endforeach</x-ui.select></x-ui.field>
+                    <x-admin.document-layout-picker id-prefix="customer-document" :selected="old('layout', 'classic')" />
                     <div>
                         <p class="text-meta font-semibold">Line items</p>
                         <template x-for="(row, index) in rows" :key="index">
@@ -70,6 +71,7 @@
                     <x-ui.field label="Date received" for="receipt-date"><x-ui.input id="receipt-date" name="paid_on" type="date" :value="today('Africa/Harare')->toDateString()" required /></x-ui.field>
                     <x-ui.field label="Payment method" for="receipt-method"><x-ui.input id="receipt-method" name="payment_method" placeholder="Bank transfer, cash, etc." required /></x-ui.field>
                     <x-ui.field label="Payment reference" for="receipt-reference"><x-ui.input id="receipt-reference" name="payment_reference" required /></x-ui.field>
+                    <div class="sm:col-span-2"><x-admin.document-layout-picker id-prefix="customer-receipt" :selected="old('layout', 'classic')" /></div>
                     <label class="flex items-center gap-2 text-meta sm:col-span-2"><input type="checkbox" name="confirmed" value="1" required> I confirm this payment was received.</label>
                     <x-ui.button type="submit" class="self-start sm:col-span-2">Record payment and create receipt</x-ui.button>
                 </form>

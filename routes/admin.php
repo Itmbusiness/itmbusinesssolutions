@@ -54,6 +54,7 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::delete('catalogue/{item}', [CatalogueController::class, 'destroy'])->name('catalogue.destroy');
         Route::post('inbox/compose', [InboxController::class, 'compose'])->name('inbox.compose');
         Route::get('documents', [DocumentTemplateController::class, 'index'])->name('documents.index');
+        Route::get('documents/layouts/{layout}/{type}', [BusinessDocumentController::class, 'preview'])->name('document-layouts.preview');
         Route::post('documents', [DocumentTemplateController::class, 'store'])->name('documents.store');
         Route::get('documents/templates/{template}/edit', [DocumentTemplateController::class, 'edit'])->name('documents.edit');
         Route::put('documents/templates/{template}', [DocumentTemplateController::class, 'update'])->name('documents.update');
