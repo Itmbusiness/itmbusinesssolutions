@@ -22,6 +22,29 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 23 December 2026: accepted online quotation invoicing
+
+Commit `5eea774` links an accepted online client quotation to one customer
+invoice. The admin must first link the enquiry to a customer; the invoice then
+uses the accepted first-year total, scope, renewal note and A4 layout. The
+existing payment and receipt workflow handles the resulting invoice.
+
+Before activation, 228 local tests (1,505 assertions), Pint, PHPStan, route
+cache and Blade compilation passed. Production PHP 8.3.38 linted all nine
+changed production files. The staged archive hash matched, and MySQL previewed
+the nullable `client_quote_id`, foreign key and unique index. A fresh private
+database and full-file backup is at
+`/home/itmcvepp/itm-deployment-backups/20261223-074111`; the release and
+code rollback copy are at `/home/itmcvepp/itm-release-5eea774-20261223`.
+
+The migration completed, caches rebuilt, and the app left maintenance mode.
+No seeder or database reset ran. Live `.env`, customised `index.php` and
+`.htaccess` retained their checksums. HTTPS `/` and `/packages` returned 200;
+guest lead, customer and document routes returned 302. The new invoice route
+is registered, the deployed controller hash matches the committed file, and
+there are no pending migrations. An authenticated production walkthrough was
+not performed on live customer data.
+
 ## Deployed on 23 December 2026: document workflow checks and fixes
 
 Commit `41bf498` lets staff turn a current manual quotation into one invoice,
