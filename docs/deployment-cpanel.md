@@ -22,6 +22,31 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 23 December 2026: D-U-N-S and digital services
+
+Commit `268af43` added D-U-N-S Number Registration Support, Graphic Design and
+Web Development as editable published services and catalogue cards. Digital and
+Creative Services is a new category. D-U-N-S copy distinguishes ITM Business
+Solutions' quoted assistance from Dun & Bradstreet's free standard request and
+states that Dun & Bradstreet issues the number. All three ITM fees remain
+quotation based until the owner sets prices in the dashboard.
+
+Local Pint, PHPStan (0 errors), 243 tests (1,660 assertions), Vite build and
+Blade compilation passed. Production PHP 8.3.38 linted the staged PHP files,
+and the private release archive at
+`/home/itmcvepp/itm-release-268af43-20261223` matched its SHA-256 hash. A fresh
+private backup was created at
+`/home/itmcvepp/itm-deployment-backups/20261223-152017` (database 365,267
+bytes; files 39,313,130 bytes). Migration
+`2026_12_23_150000_add_duns_and_digital_services` ran as batch 15 without a
+content-pack reseed or database reset.
+
+The app left maintenance mode. Live `.env`, domain `index.php` and `.htaccess`
+retained their pre-release checksums. The homepage, services list, catalogue,
+three service pages, new category, preselected quotation page and sitemap return
+HTTP 200; the catalogue now lists 39 offers. Guest `/admin/catalogue` returns
+302 to login, and there are no pending migrations.
+
 ## Deployed on 23 December 2026: visual services catalogue
 
 Commit `ae3b457` added visual catalogue cards with category and search filters,
