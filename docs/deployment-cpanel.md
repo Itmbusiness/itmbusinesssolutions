@@ -22,6 +22,31 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 23 December 2026: document workflow checks and fixes
+
+Commit `41bf498` lets staff turn a current manual quotation into one invoice,
+preserving its amounts, line items, customer snapshot, terms and A4 layout.
+Staff can save a different A4 layout, see invoice balances in the customer
+record, and record partial or full payments as receipts. Expired quotations
+cannot be converted; a second invoice from the same quotation is blocked.
+Validation errors retain entered document and receipt form values.
+
+Before activation, 227 local tests (1,485 assertions), Pint, PHPStan, route
+cache and Blade compilation passed. Production PHP 8.3.38 linted all seven
+changed production files. The release archive hash matched after transfer;
+the MySQL migration preview showed only a nullable quotation link, its foreign
+key and unique index. A fresh private database and full-file backup is at
+`/home/itmcvepp/itm-deployment-backups/20261223-073016`; the release and
+code rollback copy are at `/home/itmcvepp/itm-release-41bf498-20261222`.
+
+The migration completed, caches rebuilt and the app left maintenance mode.
+No seeder or database reset ran. Live `.env`, customised `index.php` and
+`.htaccess` retained their checksums. HTTPS `/` and `/packages` returned 200;
+guest document, template gallery and customer routes returned 302. The new
+conversion and layout routes are registered, the deployed controller hash
+matches the committed file, and there are no pending migrations. An
+authenticated production walkthrough was not performed on live customer data.
+
 ## Deployed on 22 December 2026: selectable A4 document layouts
 
 Commit `672af3e` added Classic, Executive and Editorial layouts for quotations,
