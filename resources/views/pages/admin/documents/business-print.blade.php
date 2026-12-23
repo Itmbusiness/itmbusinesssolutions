@@ -103,6 +103,7 @@
         </div>
     @endif
     @if ($document->exists && $document->quotation) <p class="toolbar-notice">Created from <a href="{{ route('admin.business-documents.show', $document->quotation) }}">{{ $document->quotation->number }}</a></p> @endif
+    @if ($document->exists && $document->clientQuote && $document->lead_id) <p class="toolbar-notice">Created from accepted <a href="{{ route('admin.leads.quotes.print', [$document->lead_id, $document->clientQuote]) }}">online quotation version {{ $document->clientQuote->version }}</a></p> @endif
     @if ($document->exists && $document->invoice) <p class="toolbar-notice">Payment for <a href="{{ route('admin.business-documents.show', $document->invoice) }}">{{ $document->invoice->number }}</a></p> @endif
     <main @class(['sheet', 'sample' => $sample ?? false])>
         <header class="top">

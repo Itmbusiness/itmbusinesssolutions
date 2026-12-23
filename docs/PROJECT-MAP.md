@@ -64,7 +64,7 @@ this release.
 | Who can reach the admin | `app/Http/Middleware/EnsureUserIsAdmin.php`, `app/Enums/UserRole.php` |
 | Registration fields / roles | `app/Actions/Fortify/CreateNewUser.php` + `resources/views/pages/auth/register.blade.php` |
 | Client vs consultant dashboard | `app/Http/Controllers/DashboardController.php` prepares role-scoped data; `resources/views/dashboard.blade.php` dispatches to `pages/dashboard/{client,consultant}.blade.php`; shared linked stat at `components/ui/dashboard-stat.blade.php` |
-| Written quotations and acceptance | `Admin/ClientQuoteController` issues versions against leads and `ClientQuoteController` handles client review and acceptance |
+| Written quotations and acceptance | `Admin/ClientQuoteController` issues versions against leads, `ClientQuoteController` handles client review and acceptance, and an accepted version can create one linked customer invoice once the lead has a customer record |
 | Company compliance and reminders | `Admin/ComplianceController`, `ClientComplianceController`, and `SendComplianceReminders` scheduled in `routes/console.php` |
 | Consultancy offers and bookings | `ConsultationController` and `Admin/ConsultationController`; public slots at `/consultations`; shared month logic in `Support/ConsultationCalendar` and UI in `components/ui/consultation-calendar.blade.php` |
 | Consultant's own customers/notes/tasks | `routes/consultant.php` + `app/Http/Controllers/Consultant/` + `resources/views/pages/consultant/customers/` |

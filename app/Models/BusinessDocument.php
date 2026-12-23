@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property CarbonInterface $issued_on
  * @property CarbonInterface|null $due_on
  */
-#[Fillable(['customer_id', 'lead_id', 'invoice_id', 'quotation_id', 'created_by', 'type', 'layout', 'number', 'issued_on', 'due_on', 'title', 'items', 'total_cents', 'customer_snapshot', 'issuer_snapshot', 'notes', 'payment_method', 'payment_reference'])]
+#[Fillable(['customer_id', 'lead_id', 'invoice_id', 'quotation_id', 'client_quote_id', 'created_by', 'type', 'layout', 'number', 'issued_on', 'due_on', 'title', 'items', 'total_cents', 'customer_snapshot', 'issuer_snapshot', 'notes', 'payment_method', 'payment_reference'])]
 class BusinessDocument extends Model
 {
     protected function casts(): array
@@ -45,6 +45,12 @@ class BusinessDocument extends Model
         return $this->belongsTo(self::class, 'quotation_id');
     }
 
+    /** @return BelongsTo<ClientQuote, $this> */
+    public function clientQuote(): BelongsTo
+    {
+        return $this->belongsTo(ClientQuote::class);
+    }
+
     /** @return HasMany<BusinessDocument, $this> */
     public function invoices(): HasMany
     {
@@ -70,5 +76,12 @@ class BusinessDocument extends Model
     public static function usd(int $cents): string
     {
         return 'US$'.number_format($cents / 100, 2);
+    }
+
+    public static function numberFor(self $document): string
+    {
+        $prefix = ['quotation' => 'QUO', 'invoice' => 'INV', 'receipt' => 'REC'][$document->type];
+
+        return sprintf('ITM-%s-%s-%06d', $prefix, $document->issued_on->format('Y'), $document->id);
     }
 }

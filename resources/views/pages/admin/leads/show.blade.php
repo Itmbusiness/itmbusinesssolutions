@@ -125,8 +125,22 @@
             <x-ui.card>
                 <h2 class="card-title">Written quotations</h2>
                 @foreach ($clientQuotes as $clientQuote)
-                    <p class="mt-3 card-body">{{ $clientQuote->title }} · Version {{ $clientQuote->version }} · {{ $clientQuote->statusLabel() }} · {{ \App\Models\Package::formatUsd($clientQuote->first_year_cents) }} · <a href="{{ route('admin.leads.quotes.print', [$lead, $clientQuote]) }}" class="text-teal">Print A4</a></p>
+                    <div class="mt-3 border-b border-line-soft pb-3">
+                        <p class="card-body">{{ $clientQuote->title }} · Version {{ $clientQuote->version }} · {{ $clientQuote->statusLabel() }} · {{ \App\Models\Package::formatUsd($clientQuote->first_year_cents) }} · <a href="{{ route('admin.leads.quotes.print', [$lead, $clientQuote]) }}" class="text-teal">Print A4</a></p>
+                        @if ($clientQuote->invoice)
+                            <a href="{{ route('admin.business-documents.show', $clientQuote->invoice) }}" class="mt-2 inline-block text-meta font-semibold text-teal">Open invoice {{ $clientQuote->invoice->number }} &rarr;</a>
+                        @elseif ($clientQuote->accepted_at && $lead->customer && $clientQuote->first_year_cents > 0)
+                            <form method="POST" action="{{ route('admin.leads.quotes.invoice', [$lead, $clientQuote]) }}" class="mt-3 flex flex-wrap items-end gap-2">
+                                @csrf
+                                <x-ui.field label="Invoice due date" for="online-invoice-due-{{ $clientQuote->id }}"><x-ui.input id="online-invoice-due-{{ $clientQuote->id }}" name="due_on" type="date" :value="old('due_on', today('Africa/Harare')->addDays(14)->toDateString())" required /></x-ui.field>
+                                <x-ui.button type="submit" variant="secondary">Create invoice from accepted quote</x-ui.button>
+                            </form>
+                        @elseif ($clientQuote->accepted_at && ! $lead->customer)
+                            <p class="card-meta mt-2">Link this enquiry to a customer to create its invoice.</p>
+                        @endif
+                    </div>
                 @endforeach
+                @if ($errors->has('quote') || $errors->has('due_on'))<x-ui.alert class="mt-3" variant="problem" title="Check invoice details">{{ $errors->first('quote') ?: $errors->first('due_on') }}</x-ui.alert>@endif
                 @unless ($clientQuotes->contains(fn ($clientQuote) => $clientQuote->accepted_at !== null))
                     <p class="card-meta mt-2">Issue to a verified client account. A new version replaces any version awaiting acceptance.</p>
                     @if ($errors->hasAny(['quote', 'title', 'first_year', 'renewal', 'scope', 'valid_until']))

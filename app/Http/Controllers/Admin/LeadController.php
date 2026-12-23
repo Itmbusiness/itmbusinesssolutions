@@ -56,7 +56,7 @@ class LeadController extends Controller
         return view('pages.admin.leads.show', [
             'lead' => $lead->load(['service', 'user', 'customer', 'assignee', 'responseRecorder', 'marketingConsentEvents', 'inboxConversations']),
             'customers' => Customer::orderBy('name')->get(['id', 'name', 'organisation_name']),
-            'clientQuotes' => $lead->clientQuotes()->orderByDesc('version')->get(),
+            'clientQuotes' => $lead->clientQuotes()->with('invoice')->orderByDesc('version')->get(),
             'marketingSubscription' => $lead->marketingConsentEvents->contains('action', 'requested')
                 ? MarketingSubscription::where('email', mb_strtolower(trim($lead->email)))->first()
                 : null,

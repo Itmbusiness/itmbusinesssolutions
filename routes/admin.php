@@ -72,6 +72,7 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::post('leads/{lead}/response', [LeadController::class, 'recordResponse'])->name('leads.response');
         Route::post('leads/{lead}/quotes', [ClientQuoteController::class, 'store'])->name('leads.quotes.store');
         Route::get('leads/{lead}/quotes/{quote}/print', [ClientQuoteController::class, 'print'])->name('leads.quotes.print');
+        Route::post('leads/{lead}/quotes/{quote}/invoice', [ClientQuoteController::class, 'invoice'])->name('leads.quotes.invoice');
         Route::delete('leads/{lead}', [LeadController::class, 'destroy'])->name('leads.destroy');
 
         Route::resource('categories', ServiceCategoryController::class)->except('show');

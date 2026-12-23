@@ -7,6 +7,7 @@ use App\Http\Controllers\Controller;
 use App\Mail\ClientQuoteIssued;
 use App\Models\BusinessDocument;
 use App\Models\ClientQuote;
+use App\Models\Customer;
 use App\Models\Lead;
 use App\Models\Setting;
 use App\Models\User;
@@ -21,6 +22,73 @@ use Illuminate\View\View;
 
 class ClientQuoteController extends Controller
 {
+    public function invoice(Request $request, Lead $lead, ClientQuote $quote): RedirectResponse
+    {
+        abort_unless($quote->lead_id === $lead->id, 404);
+        $data = $request->validate([
+            'due_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.today('Africa/Harare')->toDateString()],
+        ]);
+
+        $invoice = DB::transaction(function () use ($request, $lead, $quote, $data): BusinessDocument {
+            $record = Lead::whereKey($lead->id)->lockForUpdate()->firstOrFail();
+            $acceptedQuote = ClientQuote::whereKey($quote->id)->lockForUpdate()->firstOrFail();
+            if ($acceptedQuote->accepted_at === null) {
+                throw ValidationException::withMessages(['quote' => 'The client must accept this quotation before an invoice is created.']);
+            }
+            if ($acceptedQuote->first_year_cents < 1) {
+                throw ValidationException::withMessages(['quote' => 'A zero-value quotation does not need an invoice.']);
+            }
+            if ($acceptedQuote->invoice()->exists()) {
+                throw ValidationException::withMessages(['quote' => 'This quotation already has an invoice.']);
+            }
+            $customer = $record->customer;
+            if (! $customer instanceof Customer) {
+                throw ValidationException::withMessages(['quote' => 'Link this enquiry to a customer before creating its invoice.']);
+            }
+
+            $invoice = BusinessDocument::create([
+                'customer_id' => $customer->id,
+                'lead_id' => $record->id,
+                'client_quote_id' => $acceptedQuote->id,
+                'created_by' => $request->user()->id,
+                'type' => 'invoice',
+                'layout' => $acceptedQuote->print_layout,
+                'issued_on' => today('Africa/Harare'),
+                'due_on' => $data['due_on'],
+                'title' => $acceptedQuote->title,
+                'items' => [[
+                    'description' => $acceptedQuote->title,
+                    'quantity' => 1,
+                    'unit_cents' => $acceptedQuote->first_year_cents,
+                    'total_cents' => $acceptedQuote->first_year_cents,
+                ]],
+                'total_cents' => $acceptedQuote->first_year_cents,
+                'customer_snapshot' => [
+                    'name' => $customer->name,
+                    'organisation_name' => $customer->organisation_name,
+                    'email' => $customer->email,
+                    'phone' => $customer->phone,
+                    'billing_address' => $customer->billing_address,
+                ],
+                'issuer_snapshot' => [
+                    'name' => 'ITM Business Solutions',
+                    'address' => Setting::get('contact.address'),
+                    'email' => Setting::get('contact.email'),
+                    'phone' => Setting::get('contact.phone'),
+                    'registration_number' => Setting::get('billing.registration_number'),
+                    'tax_number' => Setting::get('billing.tax_number'),
+                    'bank_details' => Setting::get('billing.bank_details'),
+                ],
+                'notes' => $acceptedQuote->scope.($acceptedQuote->renewal_cents !== null ? "\n\nAnnual renewal: ".BusinessDocument::usd($acceptedQuote->renewal_cents) : ''),
+            ]);
+            $invoice->update(['number' => BusinessDocument::numberFor($invoice)]);
+
+            return $invoice;
+        }, 3);
+
+        return to_route('admin.business-documents.show', $invoice)->with('status', 'Invoice created from accepted quotation. Review it before sharing.');
+    }
+
     public function print(Request $request, Lead $lead, ClientQuote $quote): View
     {
         abort_unless($quote->lead_id === $lead->id, 404);

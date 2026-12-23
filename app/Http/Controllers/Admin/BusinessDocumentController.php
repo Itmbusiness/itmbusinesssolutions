@@ -70,7 +70,7 @@ class BusinessDocumentController extends Controller
             'issuer_snapshot' => self::issuerSnapshot(),
             'notes' => $data['notes'] ?? null,
         ]);
-        $document->update(['number' => self::number($document)]);
+        $document->update(['number' => BusinessDocument::numberFor($document)]);
 
         return to_route('admin.business-documents.show', $document)->with('status', 'Document created. Review it before sharing.');
     }
@@ -113,7 +113,7 @@ class BusinessDocumentController extends Controller
                 'payment_method' => $data['payment_method'],
                 'payment_reference' => $data['payment_reference'],
             ]);
-            $receipt->update(['number' => self::number($receipt)]);
+            $receipt->update(['number' => BusinessDocument::numberFor($receipt)]);
 
             return $receipt;
         }, 3);
@@ -124,7 +124,7 @@ class BusinessDocumentController extends Controller
     public function show(Request $request, BusinessDocument $document): View
     {
         return view('pages.admin.documents.business-print', [
-            'document' => $document->load(['customer', 'invoice', 'quotation', 'invoices']),
+            'document' => $document->load(['customer', 'invoice', 'quotation', 'invoices', 'clientQuote']),
             'balanceCents' => $document->type === 'invoice' ? $document->balanceCents() : null,
             'layout' => DocumentLayout::forPrint($request, $document->layout),
         ]);
@@ -162,7 +162,7 @@ class BusinessDocumentController extends Controller
                 'issuer_snapshot' => $quotation->issuer_snapshot,
                 'notes' => $quotation->notes,
             ]);
-            $invoice->update(['number' => self::number($invoice)]);
+            $invoice->update(['number' => BusinessDocument::numberFor($invoice)]);
 
             return $invoice;
         }, 3);
@@ -224,13 +224,6 @@ class BusinessDocumentController extends Controller
         [$whole, $fraction] = array_pad(explode('.', $amount, 2), 2, '');
 
         return ((int) $whole * 100) + (int) str_pad($fraction, 2, '0');
-    }
-
-    private static function number(BusinessDocument $document): string
-    {
-        $prefix = ['quotation' => 'QUO', 'invoice' => 'INV', 'receipt' => 'REC'][$document->type];
-
-        return sprintf('ITM-%s-%s-%06d', $prefix, $document->issued_on->format('Y'), $document->id);
     }
 
     /** @return array<string, string|null> */
