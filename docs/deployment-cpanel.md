@@ -22,6 +22,30 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 22 December 2026: selectable A4 document layouts
+
+Commit `672af3e` added Classic, Executive and Editorial layouts for quotations,
+invoices and receipts, plus admin previews and per-document layout selection.
+The local suite passed 226 tests (1,457 assertions), PHPStan and Pint passed,
+and the production frontend build completed. Sample invoices in all three
+layouts rendered as single-page A4 PDFs in headless Chrome.
+
+The release was staged and checked against production PHP 8.3.38 with Composer
+platform checks and Laravel route/view cache compilation. A staging copy first
+hit the cPanel account quota; two redundant staging vendor copies from prior
+releases were removed after verifying their full backup archives remained.
+The successful release used a fresh private database and full-file backup at
+`/home/itmcvepp/itm-deployment-backups/20261222-672af3e` and staging at
+`/home/itmcvepp/itm-release-672af3e-20261222`.
+
+The migration added `layout` to business documents and `print_layout` to online
+client quotes, both defaulting to Classic. No seeder or database reset ran. The
+live `.env`, customised domain `index.php` and `.htaccess` retained their original
+checksums. HTTPS checks returned 200 for `/`, `/packages` and the new CSS asset;
+guest admin gallery, documents and customers routes returned 302. The app is out
+of maintenance mode with no pending migrations. An authenticated walkthrough on
+live customer data has not been performed.
+
 ## Deployed on 22 December 2026: ITM customers and A4 business documents
 
 Commits `f15d237` and `b2203ae` added an admin Customers area linked to leads,
