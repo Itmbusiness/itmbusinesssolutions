@@ -22,6 +22,36 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 23 December 2026: downloadable and device-shareable A4 PDFs
+
+Commit `0c973ae` added protected PDF downloads for saved quotations, invoices,
+receipts and online client quotations. The document print page preloads the
+actual PDF file for the device's native share menu, with a download fallback.
+The three PDF layouts use a dedicated CSS-compatible A4 view. No external
+document or messaging service is required. The release added Dompdf 3.1.6 and
+updated CommonMark to 2.11.1, resolving the pre-existing Composer advisory.
+
+Before activation, 228 local tests (1,519 assertions), Pint, PHPStan, route
+cache, Blade compilation and Composer audit passed. All three sample invoice
+PDFs rendered to one A4 page and were visually checked. The isolated staging
+copy installed the exact lockfile on production PHP 8.3.38, passed Composer
+platform checks, compiled routes/views and generated a synthetic PDF. The
+first stage copy omitted a nested `public` component directory because of an
+over-broad rsync exclude; it was corrected and all stage checks reran before
+activation. The fresh private database and full-file backup is at
+`/home/itmcvepp/itm-deployment-backups/20261223-083216`. The archive,
+isolated app and previous vendor rollback copy are at
+`/home/itmcvepp/itm-release-0c973ae-20261223`.
+
+The live app and vendor dependencies switched together; caches rebuilt and
+the app left maintenance mode. No migration, seeder or database reset ran.
+Live `.env`, customised `index.php` and `.htaccess` retained their checksums.
+HTTPS `/` and `/packages` returned 200; guest admin document and PDF routes
+returned 302. Both PDF routes are registered, production platform requirements
+pass, a synthetic PDF rendered from the live app, and no migrations are pending.
+Native share-sheet behavior depends on the user's device and installed apps;
+it has not been tested on a physical phone.
+
 ## Deployed on 23 December 2026: accepted online quotation invoicing
 
 Commit `5eea774` links an accepted online client quotation to one customer
