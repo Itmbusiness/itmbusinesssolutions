@@ -289,5 +289,7 @@
             </div>
         </div>
     </footer>
+
+    <x-public.whatsapp-float :url="$chrome->whatsappUrl()" />
 </body>
 </html>
