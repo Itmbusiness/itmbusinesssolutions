@@ -22,6 +22,14 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 23 December 2026: Admin Tools Manager, ZIMRA/NSSA/VAT rates editor & mobile UI fixes
+
+Commit `d9bae84` (built on merged `master` `8ff5fc6` combining `codex/mobile-ui-fixes` and `codex/consultation-calendar-dashboard`) added database-backed management for all 10 interactive website tools under **Content CMS → Tools** (`/admin/tools`), a live **ZIMRA PAYE, NSSA & VAT Rates** editor (`/admin/tools/tax-rates`), editable Cost Estimator statutory notes and turnarounds, dynamic homepage featured tools, and the mobile service-card / quote package pre-selection fixes.
+
+Before activation, 235 local tests (1,578 assertions), Pint, PHPStan (0 errors) and the Vite production build (`app-CGMemuIL.css`, `app-Bvy902YP.js`, 0 warnings) passed. Production PHP 8.3.38 syntax-checked every staged PHP file, and both release archives matched their SHA-256 hashes after transfer (`app-d9bae84.tar.gz` and `build-d9bae84.tar.gz` in `/home/itmcvepp/itm-release-d9bae84-20261223`). A fresh private backup was created at `/home/itmcvepp/itm-deployment-backups/20261223-d9bae84` (`database.sql` 309K and `pre-deploy-files.tar.gz` 3.6M, mode 600).
+
+Only the new `2026_12_23_120000_create_tools_table` migration ran (batch 12, seeding the 10 interactive tools idempotently); no content-pack reseed or database reset ran. Live `.env`, customised domain `index.php` and `.htaccess` retained their exact pre-deployment SHA-256 checksums, and Laravel config, route and Blade caches rebuilt cleanly. Post-deployment checks confirmed `env=production`, `debug=false`, 10 published tools, 27 services, 9 packages, 6 leads, 1 user, HTTP 200 across `/`, `/services`, `/request-a-quotation`, `/tools`, `/tools/company-registration-cost-calculator`, `/tools/zimra-paye-nssa-calculator`, `/sitemap.xml` and compiled Vite assets, and HTTP 302 auth guards on `/admin/tools` and `/admin/tools/tax-rates`.
+
 ## Deployed on 23 December 2026: downloadable and device-shareable A4 PDFs
 
 Commit `0c973ae` added protected PDF downloads for saved quotations, invoices,
