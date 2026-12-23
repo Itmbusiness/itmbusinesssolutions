@@ -22,6 +22,12 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 23 December 2026: WhatsApp Template Messaging & 24h-Window Inbox Reopen
+
+Commit `d352f12` added Meta-approved WhatsApp message template sending (`type: "template"`), Meta Graph API template syncing (via optional `whatsapp_waba_id` in `/admin/integrations`), automatic composer switching to the **WhatsApp template** tab when a WhatsApp thread’s 24-hour customer service window expires, a **Compose → WhatsApp Template** tab to initiate new outbound WhatsApp chats, and a 1-click **Follow up via Email** fallback on expired Messenger/Instagram threads.
+
+Before activation, 240 local tests (1,598 assertions), Pint, PHPStan (0 errors), and the Vite production build (`app-Dp54_2FT.css`, `app-Bvy902YP.js`, 0 warnings) passed. Production PHP 8.3.38 linted all staged PHP files, both archives matched their SHA-256 hashes (`/home/itmcvepp/itm-release-d352f12-20261223`), and a fresh private backup was created at `/home/itmcvepp/itm-deployment-backups/20261223-d352f12` (`database.sql` 338K, `pre-deploy-files.tar.gz` 3.0M, mode 600). Only `2026_12_23_140000_create_whatsapp_templates_table` migrated (seeding `hello_world` idempotently); live `.env`, `index.php` and `.htaccess` retained their exact checksums, caches rebuilt cleanly, and live HTTPS verified `200` on `/` and new Vite assets plus `302` on `/admin/inbox`.
+
 ## Deployed on 23 December 2026: Admin Tools Manager, ZIMRA/NSSA/VAT rates editor & mobile UI fixes
 
 Commit `d9bae84` (built on merged `master` `8ff5fc6` combining `codex/mobile-ui-fixes` and `codex/consultation-calendar-dashboard`) added database-backed management for all 10 interactive website tools under **Content CMS → Tools** (`/admin/tools`), a live **ZIMRA PAYE, NSSA & VAT Rates** editor (`/admin/tools/tax-rates`), editable Cost Estimator statutory notes and turnarounds, dynamic homepage featured tools, and the mobile service-card / quote package pre-selection fixes.
