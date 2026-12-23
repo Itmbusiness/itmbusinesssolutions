@@ -14,6 +14,7 @@
         :filter-params="$filterParams"
         :quick-replies="$quickReplies"
         :catalogue-items="$catalogueItems"
+        :whatsapp-templates="$whatsappTemplates"
         :from-email="$fromEmail"
     />
 </x-layouts::admin>

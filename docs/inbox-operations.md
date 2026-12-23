@@ -49,10 +49,7 @@ Files are stored on the private local disk. Admins can download them from the
 thread. Messenger and Instagram receive a ten-minute signed media URL so Meta
 can fetch the file; `APP_URL` must be the public HTTPS site URL. WhatsApp media
 is uploaded directly to the Cloud API. Incoming media still appears as a
-placeholder and is not fetched or stored. Staff replies on Meta channels require an
-inbound message within the previous 24 hours; outside that window staff must
-ask the contact to message ITM Business Solutions again or use another permitted channel. Failed
-outbound attempts remain visible in the conversation with an error reason.
+placeholder and is not fetched or stored. Staff replies on Meta channels require an inbound message within the previous 24 hours for free-form text and attachments. On **WhatsApp Cloud API**, when the 24-hour window closes (or when initiating a new chat via **Compose → WhatsApp Template**), staff can switch to the **WhatsApp template** tab in the composer to send a Meta-approved message template (`type: "template"`). Adding the optional **WhatsApp Business Account ID (WABA ID)** on `/admin/integrations` (or `INBOX_WHATSAPP_WABA_ID`) lets staff click **Sync from Meta** to pull approved templates automatically. On **Messenger** and **Instagram**, expired 24-hour threads offer a 1-click **Follow up via Email** shortcut when the contact or linked lead has an email address. Failed outbound attempts remain visible in the conversation with an error reason.
 
 The `/admin/catalogue` module curates published services and packages for the
 inbox Catalogue button. Prices are read from the existing service/package

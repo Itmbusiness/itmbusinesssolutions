@@ -35,7 +35,11 @@ class SendReply
         }
 
         if (! $conversation->last_inbound_at || $conversation->last_inbound_at->lt(now()->subHours(24))) {
-            throw new RuntimeException('The platform reply window has expired. Ask the contact to message ITM again.');
+            throw new RuntimeException(
+                $conversation->channel === 'whatsapp'
+                    ? 'The 24-hour WhatsApp reply window has expired. Send an approved WhatsApp Template to reopen the conversation.'
+                    : 'The 24-hour Meta reply window has expired. Follow up by email or wait until the contact messages ITM again.',
+            );
         }
 
         $meta = $this->integrations->metaConfig();
@@ -108,6 +112,70 @@ class SendReply
         }
 
         return $externalId;
+    }
+
+    /**
+     * Send a Meta-approved WhatsApp message template (valid outside the 24-hour customer service window
+     * and when initiating a new WhatsApp conversation).
+     *
+     * @param  list<string>  $bodyParameters
+     */
+    public function sendWhatsAppTemplate(
+        InboxConversation $conversation,
+        string $templateName,
+        string $language = 'en_US',
+        array $bodyParameters = [],
+    ): string {
+        if ($conversation->channel !== 'whatsapp') {
+            throw new RuntimeException('WhatsApp templates can only be sent on WhatsApp conversations.');
+        }
+
+        $meta = $this->integrations->metaConfig();
+        $phoneId = $meta['whatsapp_phone_id'];
+        $token = $meta['whatsapp_token'];
+
+        if ($phoneId === '' || $token === '') {
+            throw new RuntimeException('WhatsApp Cloud API is not configured yet.');
+        }
+
+        $templatePayload = [
+            'name' => trim($templateName),
+            'language' => ['code' => trim($language) !== '' ? trim($language) : 'en_US'],
+        ];
+
+        $cleanedParams = array_map(
+            fn (string $value): string => trim($value),
+            $bodyParameters,
+        );
+
+        if ($cleanedParams !== []) {
+            $templatePayload['components'] = [
+                [
+                    'type' => 'body',
+                    'parameters' => array_map(
+                        fn (string $value): array => ['type' => 'text', 'text' => $value],
+                        $cleanedParams,
+                    ),
+                ],
+            ];
+        }
+
+        $url = 'https://graph.facebook.com/'.$meta['api_version'].'/'.$phoneId.'/messages';
+        $response = Http::withToken($token)->timeout(15)->post($url, [
+            'messaging_product' => 'whatsapp',
+            'to' => $conversation->external_key,
+            'type' => 'template',
+            'template' => $templatePayload,
+        ]);
+
+        if (! $response->successful()) {
+            $metaError = (string) ($response->json('error.message') ?? '');
+            $detail = $metaError !== '' ? ' '.$metaError : '';
+
+            throw new RuntimeException('WhatsApp rejected the template (HTTP '.$response->status().').'.$detail);
+        }
+
+        return (string) ($response->json('messages.0.id') ?? Str::ulid());
     }
 
     private function resolveEmailSubject(InboxConversation $conversation, ?string $explicitSubject): ?string

@@ -2,7 +2,12 @@
     'fromEmail' => 'info@itmbusinesssolutions.co.zw',
     'quickReplies' => [],
     'catalogueItems' => [],
+    'whatsappTemplates' => [],
 ])
+
+@php
+    $defaultComposeTemplateId = old('template_id', $whatsappTemplates[0]['id'] ?? '');
+@endphp
 
 <div
     x-cloak
@@ -11,7 +16,7 @@
     class="fixed inset-0 z-50 flex justify-end bg-navy/50 backdrop-blur-xs"
     role="dialog"
     aria-modal="true"
-    aria-labelledby="compose-email-title"
+    aria-labelledby="compose-drawer-title"
 >
     {{-- Backdrop click closes drawer --}}
     <div class="flex-1" @click="composeOpen = false" aria-hidden="true"></div>
@@ -29,6 +34,23 @@
             showQuickReplies: false,
             showCatalogue: false,
             selectedFiles: '',
+            templates: @js($whatsappTemplates),
+            selectedTemplateId: @js((string) $defaultComposeTemplateId),
+            templateParams: ['', '', '', '', ''],
+            get activeTemplate() {
+                return this.templates.find(t => String(t.id) === String(this.selectedTemplateId)) || null;
+            },
+            get renderedPreview() {
+                const tpl = this.activeTemplate;
+                if (!tpl) return '';
+                let body = tpl.body_text || '';
+                for (let i = 0; i < (tpl.parameter_count || 0); i++) {
+                    const token = '{' + '{' + (i + 1) + '}' + '}';
+                    const val = (this.templateParams[i] || '').trim() || token;
+                    body = body.split(token).join(val);
+                }
+                return [tpl.header_text, body, tpl.footer_text].filter(Boolean).join('\n\n');
+            },
             insertTemplate(text) {
                 const target = this.$refs.composeBody;
                 if (!target) return;
@@ -49,14 +71,25 @@
         {{-- Drawer Header --}}
         <div class="flex items-center justify-between gap-3 border-b border-line-soft px-5 py-4">
             <div class="flex items-center gap-2.5">
-                <span class="inline-flex size-9 items-center justify-center rounded-control bg-teal-100 text-teal dark:bg-teal/20 dark:text-teal-200">
-                    <x-ui.icon name="envelope-simple" size="18px" />
+                <span
+                    class="inline-flex size-9 items-center justify-center rounded-control"
+                    :class="composeChannel === 'whatsapp'
+                        ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-900/40 dark:text-emerald-300'
+                        : 'bg-teal-100 text-teal dark:bg-teal/20 dark:text-teal-200'"
+                >
+                    <x-ui.icon x-show="composeChannel !== 'whatsapp'" name="envelope-simple" size="18px" />
+                    <x-ui.icon x-cloak x-show="composeChannel === 'whatsapp'" name="whatsapp-logo" size="18px" />
                 </span>
                 <div>
-                    <h2 id="compose-email-title" class="text-base font-semibold text-navy">{{ __('Compose Email') }}</h2>
-                    <p class="text-xs text-muted">
+                    <h2 id="compose-drawer-title" class="text-base font-semibold text-navy" x-text="composeChannel === 'whatsapp' ? '{{ __('New WhatsApp Template') }}' : '{{ __('Compose Email') }}'">
+                        {{ __('Compose Email') }}
+                    </h2>
+                    <p class="text-xs text-muted" x-show="composeChannel !== 'whatsapp'">
                         {{ __('Sending from') }}
                         <span class="font-medium text-navy">{{ $fromEmail }}</span>
+                    </p>
+                    <p class="text-xs text-muted" x-cloak x-show="composeChannel === 'whatsapp'">
+                        {{ __('Start a new WhatsApp chat using a Meta-approved template') }}
                     </p>
                 </div>
             </div>
@@ -71,8 +104,39 @@
             </button>
         </div>
 
-        {{-- Form Body --}}
+        {{-- Channel Switcher --}}
+        <div class="flex gap-1 border-b border-line-soft bg-page/50 px-5 py-2 dark:bg-white/4" role="tablist" aria-label="{{ __('Compose channel') }}">
+            <button
+                type="button"
+                role="tab"
+                :aria-selected="(composeChannel === 'email').toString()"
+                @click="composeChannel = 'email'"
+                :class="composeChannel === 'email'
+                    ? 'bg-white text-teal shadow-2xs border-line dark:bg-navy-800 dark:text-teal-200'
+                    : 'border-transparent text-muted hover:text-navy'"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-control border px-3 py-1.5 text-xs font-semibold transition-colors"
+            >
+                <x-ui.icon name="envelope-simple" size="14px" />
+                <span>{{ __('Email') }}</span>
+            </button>
+            <button
+                type="button"
+                role="tab"
+                :aria-selected="(composeChannel === 'whatsapp').toString()"
+                @click="composeChannel = 'whatsapp'"
+                :class="composeChannel === 'whatsapp'
+                    ? 'bg-white text-emerald-700 shadow-2xs border-line dark:bg-navy-800 dark:text-emerald-300'
+                    : 'border-transparent text-muted hover:text-navy'"
+                class="inline-flex flex-1 items-center justify-center gap-1.5 rounded-control border px-3 py-1.5 text-xs font-semibold transition-colors"
+            >
+                <x-ui.icon name="whatsapp-logo" size="14px" />
+                <span>{{ __('WhatsApp Template') }}</span>
+            </button>
+        </div>
+
+        {{-- Email Form Body --}}
         <form
+            x-show="composeChannel === 'email'"
             x-ref="composeForm"
             method="POST"
             enctype="multipart/form-data"
@@ -152,51 +216,51 @@
                         </label>
 
                         <div class="flex items-center gap-2">
-                        <div class="relative" @click.outside="showCatalogue = false">
-                            <button type="button" @click="showCatalogue = !showCatalogue" class="rounded-control border border-line px-2 py-1 text-xs font-medium text-navy hover:border-teal">{{ __('Catalogue') }}</button>
-                            <div x-cloak x-show="showCatalogue" class="absolute end-0 z-20 mt-1 w-72 rounded-card border border-line bg-white p-2 shadow-lg dark:bg-navy-900">
-                                @forelse ($catalogueItems as $item)
-                                    @php $offer = $item->source(); @endphp
-                                    <button type="button" @click="insertTemplate(@js($item->shareText()))" class="block w-full rounded-control px-2 py-2 text-start text-xs hover:bg-page">
-                                        <span class="block font-semibold text-navy">{{ $offer?->name }}</span>
-                                        <span class="text-muted">{{ $item->price() }}</span>
-                                    </button>
-                                @empty
-                                    <p class="p-2 text-xs text-muted">{{ __('No active offers yet.') }}</p>
-                                @endforelse
-                                <a href="{{ route('admin.catalogue.index') }}" class="block border-t border-line px-2 py-2 text-xs font-semibold text-teal">{{ __('Manage catalogue') }}</a>
-                            </div>
-                        </div>
-                        @if (! empty($quickReplies))
-                            <div class="relative" @click.outside="showQuickReplies = false">
-                                <button
-                                    type="button"
-                                    @click="showQuickReplies = !showQuickReplies"
-                                    :aria-expanded="showQuickReplies.toString()"
-                                    class="inline-flex items-center gap-1 rounded-control border border-line px-2 py-0.5 text-xs font-medium text-navy transition-colors hover:border-teal hover:text-teal"
-                                >
-                                    <x-ui.icon name="lightning" size="12px" class="text-gold" />
-                                    <span>{{ __('Insert template') }}</span>
-                                </button>
-
-                                <div
-                                    x-cloak
-                                    x-show="showQuickReplies"
-                                    class="absolute end-0 z-20 mt-1.5 max-h-60 w-72 overflow-y-auto rounded-card border border-line bg-white p-1.5 shadow-lg dark:bg-navy-900"
-                                >
-                                    @foreach ($quickReplies as $reply)
-                                        <button
-                                            type="button"
-                                            @click="insertTemplate(@js($reply['body'] ?? ''))"
-                                            class="block w-full rounded-control px-2.5 py-2 text-start transition-colors hover:bg-page dark:hover:bg-white/6"
-                                        >
-                                            <span class="block text-xs font-semibold text-navy">{{ $reply['label'] ?? __('Template') }}</span>
-                                            <span class="mt-0.5 line-clamp-2 block text-[11px] text-muted">{{ $reply['body'] ?? '' }}</span>
+                            <div class="relative" @click.outside="showCatalogue = false">
+                                <button type="button" @click="showCatalogue = !showCatalogue" class="rounded-control border border-line px-2 py-1 text-xs font-medium text-navy hover:border-teal">{{ __('Catalogue') }}</button>
+                                <div x-cloak x-show="showCatalogue" class="absolute end-0 z-20 mt-1 w-72 rounded-card border border-line bg-white p-2 shadow-lg dark:bg-navy-900">
+                                    @forelse ($catalogueItems as $item)
+                                        @php $offer = $item->source(); @endphp
+                                        <button type="button" @click="insertTemplate(@js($item->shareText()))" class="block w-full rounded-control px-2 py-2 text-start text-xs hover:bg-page">
+                                            <span class="block font-semibold text-navy">{{ $offer?->name }}</span>
+                                            <span class="text-muted">{{ $item->price() }}</span>
                                         </button>
-                                    @endforeach
+                                    @empty
+                                        <p class="p-2 text-xs text-muted">{{ __('No active offers yet.') }}</p>
+                                    @endforelse
+                                    <a href="{{ route('admin.catalogue.index') }}" class="block border-t border-line px-2 py-2 text-xs font-semibold text-teal">{{ __('Manage catalogue') }}</a>
                                 </div>
                             </div>
-                        @endif
+                            @if (! empty($quickReplies))
+                                <div class="relative" @click.outside="showQuickReplies = false">
+                                    <button
+                                        type="button"
+                                        @click="showQuickReplies = !showQuickReplies"
+                                        :aria-expanded="showQuickReplies.toString()"
+                                        class="inline-flex items-center gap-1 rounded-control border border-line px-2 py-0.5 text-xs font-medium text-navy transition-colors hover:border-teal hover:text-teal"
+                                    >
+                                        <x-ui.icon name="lightning" size="12px" class="text-gold" />
+                                        <span>{{ __('Insert snippet') }}</span>
+                                    </button>
+
+                                    <div
+                                        x-cloak
+                                        x-show="showQuickReplies"
+                                        class="absolute end-0 z-20 mt-1.5 max-h-60 w-72 overflow-y-auto rounded-card border border-line bg-white p-1.5 shadow-lg dark:bg-navy-900"
+                                    >
+                                        @foreach ($quickReplies as $reply)
+                                            <button
+                                                type="button"
+                                                @click="insertTemplate(@js($reply['body'] ?? ''))"
+                                                class="block w-full rounded-control px-2.5 py-2 text-start transition-colors hover:bg-page dark:hover:bg-white/6"
+                                            >
+                                                <span class="block text-xs font-semibold text-navy">{{ $reply['label'] ?? __('Snippet') }}</span>
+                                                <span class="mt-0.5 line-clamp-2 block text-[11px] text-muted">{{ $reply['body'] ?? '' }}</span>
+                                            </button>
+                                        @endforeach
+                                    </div>
+                                </div>
+                            @endif
                         </div>
                     </div>
 
@@ -244,6 +308,155 @@
                     </button>
                 </div>
             </div>
+        </form>
+
+        {{-- WhatsApp Template Form Body --}}
+        <form
+            x-cloak
+            x-show="composeChannel === 'whatsapp'"
+            method="POST"
+            action="{{ route('admin.inbox.compose-whatsapp') }}"
+            class="flex min-h-0 flex-1 flex-col"
+        >
+            @csrf
+
+            <div class="flex-1 space-y-4 overflow-y-auto px-5 py-4">
+                @if ($errors->composeWhatsapp->any())
+                    <x-ui.alert variant="problem" :title="__('Could not send WhatsApp template')">
+                        {{ $errors->composeWhatsapp->first() }}
+                    </x-ui.alert>
+                @endif
+
+                <div class="grid gap-4 sm:grid-cols-2">
+                    <div>
+                        <label for="compose-wa-phone" class="mb-1.5 block text-xs font-semibold text-navy">
+                            {{ __('WhatsApp Number') }} <span class="text-rose-600" aria-hidden="true">*</span>
+                        </label>
+                        <input
+                            id="compose-wa-phone"
+                            name="to_phone"
+                            type="tel"
+                            required
+                            value="{{ old('to_phone') }}"
+                            placeholder="+263775423197"
+                            class="input text-sm"
+                        >
+                        @error('to_phone', 'composeWhatsapp')
+                            <p class="mt-1 text-xs text-rose-600 dark:text-rose-400">{{ $message }}</p>
+                        @enderror
+                    </div>
+
+                    <div>
+                        <label for="compose-wa-name" class="mb-1.5 block text-xs font-semibold text-navy">
+                            {{ __('Recipient Name') }} <span class="font-normal text-muted">({{ __('optional') }})</span>
+                        </label>
+                        <input
+                            id="compose-wa-name"
+                            name="to_name"
+                            type="text"
+                            value="{{ old('to_name') }}"
+                            placeholder="e.g. Tendai Moyo"
+                            class="input text-sm"
+                        >
+                    </div>
+                </div>
+
+                <div>
+                    <div class="mb-1.5 flex items-center justify-between gap-2">
+                        <label for="compose-wa-template" class="block text-xs font-semibold text-navy">
+                            {{ __('Approved Meta Template') }} <span class="text-rose-600" aria-hidden="true">*</span>
+                        </label>
+                        <button
+                            type="submit"
+                            form="sync-wa-templates-drawer-form"
+                            class="inline-flex items-center gap-1 rounded-control border border-line px-2 py-0.5 text-[11px] font-semibold text-emerald-700 hover:border-emerald-500 dark:text-emerald-300"
+                        >
+                            <x-ui.icon name="arrows-clockwise" size="12px" />
+                            <span>{{ __('Sync from Meta') }}</span>
+                        </button>
+                    </div>
+
+                    <select
+                        id="compose-wa-template"
+                        name="template_id"
+                        x-model="selectedTemplateId"
+                        class="input text-sm"
+                    >
+                        @foreach ($whatsappTemplates as $tpl)
+                            <option value="{{ $tpl['id'] }}">
+                                {{ $tpl['name'] }} ({{ $tpl['language'] }}) · {{ $tpl['category'] }}
+                            </option>
+                        @endforeach
+                        <option value="">{{ __('Enter custom approved template name…') }}</option>
+                    </select>
+                </div>
+
+                <template x-if="!activeTemplate">
+                    <div class="grid gap-3 sm:grid-cols-2">
+                        <div>
+                            <label for="compose-wa-custom-name" class="mb-1 block text-xs font-semibold text-navy">{{ __('Template name') }}</label>
+                            <input id="compose-wa-custom-name" type="text" name="custom_name" value="{{ old('custom_name') }}" placeholder="e.g. quote_ready" class="input font-mono text-sm">
+                        </div>
+                        <div>
+                            <label for="compose-wa-custom-lang" class="mb-1 block text-xs font-semibold text-navy">{{ __('Language code') }}</label>
+                            <input id="compose-wa-custom-lang" type="text" name="custom_language" value="{{ old('custom_language', 'en_US') }}" placeholder="en_US" class="input font-mono text-sm">
+                        </div>
+                    </div>
+                </template>
+
+                <template x-if="activeTemplate && activeTemplate.parameter_count > 0">
+                    <div class="space-y-3">
+                        <p class="text-xs font-semibold text-navy">{{ __('Template variables') }}</p>
+                        <template x-for="idx in activeTemplate.parameter_count" :key="idx">
+                            <div>
+                                <label :for="`compose-wa-param-${idx}`" class="mb-1 block text-xs font-medium text-muted" x-text="'Variable {' + '{' + idx + '}' + '}'"></label>
+                                <input
+                                    :id="`compose-wa-param-${idx}`"
+                                    type="text"
+                                    :name="`parameters[${idx - 1}]`"
+                                    x-model="templateParams[idx - 1]"
+                                    required
+                                    class="input text-sm"
+                                    :placeholder="'Enter value for {' + '{' + idx + '}' + '}'"
+                                />
+                            </div>
+                        </template>
+                    </div>
+                </template>
+
+                <template x-if="activeTemplate">
+                    <div class="rounded-card border border-emerald-200 bg-emerald-50/50 p-3.5 text-xs text-navy dark:border-emerald-700/40 dark:bg-emerald-950/30">
+                        <p class="text-[11px] font-semibold uppercase tracking-widest text-emerald-700 dark:text-emerald-300">{{ __('Live Preview') }}</p>
+                        <p class="mt-1.5 whitespace-pre-wrap leading-relaxed" x-text="renderedPreview"></p>
+                    </div>
+                </template>
+
+                <p class="text-[11px] text-muted">
+                    {{ __('Creates or reopens a WhatsApp thread in your Shared Inbox. Once the client responds, normal free-form messaging opens for 24 hours.') }}
+                </p>
+            </div>
+
+            {{-- Footer Actions --}}
+            <div class="flex items-center justify-end gap-2 border-t border-line-soft bg-page/60 px-5 py-3.5 dark:bg-white/4">
+                <button
+                    type="button"
+                    @click="composeOpen = false"
+                    class="rounded-control border border-line px-3.5 py-2 text-xs font-semibold text-navy transition-colors hover:border-teal hover:text-teal"
+                >
+                    {{ __('Cancel') }}
+                </button>
+                <button
+                    type="submit"
+                    class="inline-flex items-center gap-1.5 rounded-control bg-emerald-600 px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors hover:bg-emerald-700"
+                >
+                    <x-ui.icon name="whatsapp-logo" size="15px" />
+                    <span>{{ __('Send WhatsApp Template') }}</span>
+                </button>
+            </div>
+        </form>
+
+        <form id="sync-wa-templates-drawer-form" method="POST" action="{{ route('admin.inbox.whatsapp-templates.sync') }}" class="hidden">
+            @csrf
         </form>
     </div>
 </div>

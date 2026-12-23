@@ -13,6 +13,7 @@ return [
         'verify_token' => env('INBOX_META_VERIFY_TOKEN'),
         'api_version' => env('INBOX_META_API_VERSION', 'v27.0'),
         'whatsapp_phone_id' => env('INBOX_WHATSAPP_PHONE_ID'),
+        'whatsapp_waba_id' => env('INBOX_WHATSAPP_WABA_ID'),
         'whatsapp_token' => env('INBOX_WHATSAPP_TOKEN'),
         'facebook_page_id' => env('INBOX_FACEBOOK_PAGE_ID'),
         'facebook_page_token' => env('INBOX_FACEBOOK_PAGE_TOKEN'),

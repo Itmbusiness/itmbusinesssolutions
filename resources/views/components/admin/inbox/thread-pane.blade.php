@@ -3,6 +3,7 @@
     'filterParams' => [],
     'quickReplies' => [],
     'catalogueItems' => [],
+    'whatsappTemplates' => [],
 ])
 
 <section
@@ -244,6 +245,11 @@
         </div>
 
         {{-- ── Unified Tabbed Composer ──────────────────────────────────────── --}}
-        <x-admin.inbox.composer :conversation="$conversation" :quick-replies="$quickReplies" :catalogue-items="$catalogueItems" />
+        <x-admin.inbox.composer
+            :conversation="$conversation"
+            :quick-replies="$quickReplies"
+            :catalogue-items="$catalogueItems"
+            :whatsapp-templates="$whatsappTemplates"
+        />
     @endif
 </section>

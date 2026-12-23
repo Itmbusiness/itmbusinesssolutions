@@ -10,7 +10,9 @@ use App\Models\InboxConversation;
 use App\Models\InboxMessage;
 use App\Models\Lead;
 use App\Models\User;
+use App\Models\WhatsappTemplate;
 use App\Support\Inbox\SendReply;
+use App\Support\Inbox\WhatsAppTemplateService;
 use App\Support\Integrations\IntegrationStore;
 use App\Support\Sql;
 use Illuminate\Http\RedirectResponse;
@@ -18,6 +20,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
@@ -206,6 +209,242 @@ class InboxController extends Controller
         }
     }
 
+    public function sendTemplate(Request $request, InboxConversation $conversation, SendReply $sender): RedirectResponse
+    {
+        if ($conversation->channel !== 'whatsapp') {
+            return back()->withErrors(['template' => 'WhatsApp templates can only be sent on WhatsApp conversations.']);
+        }
+
+        $data = $request->validate([
+            'template_id' => ['nullable', 'integer', 'exists:whatsapp_templates,id'],
+            'custom_name' => ['nullable', 'string', 'max:160', 'regex:/^[a-z0-9_]+$/'],
+            'custom_language' => ['nullable', 'string', 'max:20', 'regex:/^[a-zA-Z0-9_-]+$/'],
+            'parameters' => ['nullable', 'array', 'max:10'],
+            'parameters.*' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        [$templateName, $language, $renderedBody, $params] = $this->resolveTemplateSubmission($data);
+
+        $message = $conversation->messages()->create([
+            'channel' => 'whatsapp',
+            'direction' => 'outbound',
+            'status' => 'pending',
+            'subject' => sprintf('Template: %s (%s)', $templateName, $language),
+            'body' => $renderedBody,
+            'author_id' => $request->user()->id,
+            'occurred_at' => now(),
+        ]);
+
+        try {
+            $externalId = $sender->sendWhatsAppTemplate($conversation, $templateName, $language, $params);
+            $message->update(['status' => 'sent', 'external_id' => $externalId]);
+            $conversation->update(['last_message_at' => now(), 'status' => 'pending']);
+
+            if ($conversation->lead_id) {
+                Lead::whereKey($conversation->lead_id)->whereNull('first_responded_at')->update([
+                    'first_responded_at' => now(),
+                    'response_recorded_by' => $request->user()->id,
+                ]);
+            }
+
+            return back()->with('status', sprintf('WhatsApp template "%s" sent.', $templateName));
+        } catch (Throwable $exception) {
+            Log::error('Inbox WhatsApp template delivery failed.', [
+                'conversation_id' => $conversation->id,
+                'template' => $templateName,
+                'exception' => $exception,
+            ]);
+
+            $safeMessage = $exception instanceof RuntimeException
+                ? $exception->getMessage()
+                : 'The WhatsApp template could not be delivered. Check the server logs and try again.';
+
+            $message->update(['status' => 'failed', 'error' => $safeMessage]);
+
+            return back()->withErrors(['template' => $safeMessage]);
+        }
+    }
+
+    public function composeWhatsApp(Request $request, SendReply $sender): RedirectResponse
+    {
+        $data = $request->validateWithBag('composeWhatsapp', [
+            'to_phone' => ['required', 'string', 'max:32'],
+            'to_name' => ['nullable', 'string', 'max:255'],
+            'template_id' => ['nullable', 'integer', 'exists:whatsapp_templates,id'],
+            'custom_name' => ['nullable', 'string', 'max:160', 'regex:/^[a-z0-9_]+$/'],
+            'custom_language' => ['nullable', 'string', 'max:20', 'regex:/^[a-zA-Z0-9_-]+$/'],
+            'parameters' => ['nullable', 'array', 'max:10'],
+            'parameters.*' => ['nullable', 'string', 'max:1000'],
+        ]);
+
+        $digits = preg_replace('/\D+/', '', (string) $data['to_phone']) ?? '';
+        if (strlen($digits) < 9 || strlen($digits) > 15) {
+            throw ValidationException::withMessages([
+                'to_phone' => 'Enter a valid WhatsApp number with country code (for example +263775423197).',
+            ])->errorBag('composeWhatsapp');
+        }
+
+        [$templateName, $language, $renderedBody, $params] = $this->resolveTemplateSubmission($data, 'composeWhatsapp');
+
+        $name = isset($data['to_name']) && trim((string) $data['to_name']) !== '' ? trim((string) $data['to_name']) : null;
+        $formattedPhone = '+'.$digits;
+
+        $leadId = Lead::query()
+            ->where(function ($query) use ($digits, $formattedPhone): void {
+                $query->where('phone', $formattedPhone)
+                    ->orWhere('phone', $digits)
+                    ->orWhere('phone', 'like', '%'.substr($digits, -9));
+            })
+            ->latest()
+            ->value('id');
+
+        $conversation = InboxConversation::firstOrCreate(
+            ['channel' => 'whatsapp', 'external_key' => $digits],
+            [
+                'contact_name' => $name,
+                'contact_phone' => $formattedPhone,
+                'lead_id' => $leadId,
+                'assigned_to' => $request->user()->id,
+                'status' => 'pending',
+                'last_message_at' => now(),
+            ],
+        );
+
+        $conversation->fill(array_filter([
+            'contact_phone' => $conversation->contact_phone ?: $formattedPhone,
+            'contact_name' => $conversation->contact_name ?: $name,
+            'assigned_to' => $conversation->assigned_to ?: $request->user()->id,
+        ], fn ($value) => $value !== null && $value !== ''));
+        $conversation->save();
+
+        $message = $conversation->messages()->create([
+            'channel' => 'whatsapp',
+            'direction' => 'outbound',
+            'status' => 'pending',
+            'subject' => sprintf('Template: %s (%s)', $templateName, $language),
+            'body' => $renderedBody,
+            'author_id' => $request->user()->id,
+            'occurred_at' => now(),
+        ]);
+
+        try {
+            $externalId = $sender->sendWhatsAppTemplate($conversation, $templateName, $language, $params);
+            $message->update(['status' => 'sent', 'external_id' => $externalId]);
+            $conversation->update(['last_message_at' => now(), 'status' => 'pending']);
+
+            if ($conversation->lead_id) {
+                Lead::whereKey($conversation->lead_id)->whereNull('first_responded_at')->update([
+                    'first_responded_at' => now(),
+                    'response_recorded_by' => $request->user()->id,
+                ]);
+            }
+
+            return redirect()
+                ->route('admin.inbox.show', $conversation)
+                ->with('status', sprintf('WhatsApp template "%s" sent to %s.', $templateName, $formattedPhone));
+        } catch (Throwable $exception) {
+            Log::error('Inbox compose WhatsApp template delivery failed.', [
+                'conversation_id' => $conversation->id,
+                'recipient' => $formattedPhone,
+                'template' => $templateName,
+                'exception' => $exception,
+            ]);
+
+            $safeMessage = $exception instanceof RuntimeException
+                ? $exception->getMessage()
+                : 'The WhatsApp template could not be delivered. Check the server logs and try again.';
+
+            $message->update(['status' => 'failed', 'error' => $safeMessage]);
+
+            return back()
+                ->withInput()
+                ->withErrors(['template' => $safeMessage], 'composeWhatsapp');
+        }
+    }
+
+    public function syncWhatsAppTemplates(WhatsAppTemplateService $templates): RedirectResponse
+    {
+        try {
+            $result = $templates->sync();
+
+            return back()->with(
+                'status',
+                sprintf(
+                    'Synced %d WhatsApp templates from Meta (%d approved and ready to send).',
+                    $result['total'],
+                    $result['approved'],
+                ),
+            );
+        } catch (Throwable $exception) {
+            Log::warning('WhatsApp template sync failed.', ['exception' => $exception]);
+
+            $message = $exception instanceof RuntimeException
+                ? $exception->getMessage()
+                : 'Could not sync WhatsApp templates from Meta.';
+
+            return back()->with('status', $message)->with('status_variant', 'attention');
+        }
+    }
+
+    /**
+     * @param  array<string, mixed>  $data
+     * @return array{0: string, 1: string, 2: string, 3: list<string>}
+     */
+    private function resolveTemplateSubmission(array $data, string $errorBag = 'default'): array
+    {
+        $template = null;
+        if (! empty($data['template_id'])) {
+            $template = WhatsappTemplate::query()->find((int) $data['template_id']);
+        }
+
+        $rawParams = is_array($data['parameters'] ?? null) ? $data['parameters'] : [];
+
+        if ($template instanceof WhatsappTemplate) {
+            if ($template->status !== 'APPROVED') {
+                throw ValidationException::withMessages([
+                    'template' => 'Only Meta-approved WhatsApp templates can be sent.',
+                ])->errorBag($errorBag);
+            }
+
+            $params = [];
+            for ($i = 0; $i < $template->parameter_count; $i++) {
+                $val = trim((string) ($rawParams[$i] ?? ''));
+                if ($val === '') {
+                    throw ValidationException::withMessages([
+                        'template' => sprintf('Fill in template variable {{%d}} before sending.', $i + 1),
+                    ])->errorBag($errorBag);
+                }
+                $params[] = $val;
+            }
+
+            return [
+                $template->name,
+                $template->language,
+                $template->renderBody($params),
+                $params,
+            ];
+        }
+
+        $customName = trim((string) ($data['custom_name'] ?? ''));
+        if ($customName === '') {
+            throw ValidationException::withMessages([
+                'template' => 'Select an approved WhatsApp template or enter a custom Meta template name.',
+            ])->errorBag($errorBag);
+        }
+
+        $language = trim((string) ($data['custom_language'] ?? 'en_US')) ?: 'en_US';
+        $params = array_values(array_filter(
+            array_map(fn (mixed $value): string => trim((string) $value), $rawParams),
+            fn (string $value): bool => $value !== '',
+        ));
+
+        $rendered = $params === []
+            ? sprintf('Sent Meta template "%s" (%s).', $customName, $language)
+            : sprintf('Sent Meta template "%s" (%s): %s', $customName, $language, implode(' · ', $params));
+
+        return [$customName, $language, $rendered, $params];
+    }
+
     /** @param array<int, UploadedFile> $files */
     private function requireContent(string $body, array $files, string $bag = 'default'): void
     {
@@ -338,6 +577,10 @@ class InboxController extends Controller
             'q' => $search !== '' ? $search : null,
         ], fn (?string $value): bool => $value !== null);
 
+        $whatsappTemplates = Schema::hasTable('whatsapp_templates')
+            ? WhatsappTemplate::query()->approved()->ordered()->get()->map(fn (WhatsappTemplate $tpl): array => $tpl->toComposerArray())->values()->all()
+            : [];
+
         return [
             'connections' => $integrations->inboxChannelMap(),
             'emailSync' => DB::table('inbox_sync_states')->where('channel', 'email')->first(),
@@ -354,6 +597,7 @@ class InboxController extends Controller
             'filterParams' => $filterParams,
             'quickReplies' => config('inbox_replies', []),
             'catalogueItems' => CatalogueItem::where('is_active', true)->orderBy('position')->get()->filter(fn (CatalogueItem $item): bool => $item->isShareable()),
+            'whatsappTemplates' => $whatsappTemplates,
             'fromEmail' => $integrations->emailInboxConfig()['address'] ?: (string) config('mail.from.address', 'info@itmbusinesssolutions.co.zw'),
         ];
     }

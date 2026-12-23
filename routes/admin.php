@@ -57,6 +57,8 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::patch('catalogue/{item}', [CatalogueController::class, 'update'])->name('catalogue.update');
         Route::delete('catalogue/{item}', [CatalogueController::class, 'destroy'])->name('catalogue.destroy');
         Route::post('inbox/compose', [InboxController::class, 'compose'])->name('inbox.compose');
+        Route::post('inbox/compose-whatsapp', [InboxController::class, 'composeWhatsApp'])->name('inbox.compose-whatsapp');
+        Route::post('inbox/whatsapp-templates/sync', [InboxController::class, 'syncWhatsAppTemplates'])->name('inbox.whatsapp-templates.sync');
         Route::get('documents', [DocumentTemplateController::class, 'index'])->name('documents.index');
         Route::get('documents/layouts/{layout}/{type}', [BusinessDocumentController::class, 'preview'])->name('document-layouts.preview');
         Route::post('documents', [DocumentTemplateController::class, 'store'])->name('documents.store');
@@ -68,6 +70,7 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::patch('inbox/{conversation}', [InboxController::class, 'update'])->name('inbox.update');
         Route::post('inbox/{conversation}/notes', [InboxController::class, 'note'])->name('inbox.notes.store');
         Route::post('inbox/{conversation}/reply', [InboxController::class, 'reply'])->name('inbox.reply');
+        Route::post('inbox/{conversation}/template', [InboxController::class, 'sendTemplate'])->name('inbox.template');
         Route::get('inbox/attachments/{attachment}', [InboxAttachmentController::class, 'download'])->name('inbox.attachments.download');
         Route::get('leads/{lead}', [LeadController::class, 'show'])->name('leads.show');
         Route::patch('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
