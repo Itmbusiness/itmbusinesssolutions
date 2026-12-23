@@ -41,6 +41,8 @@ class FlagshipPackageTest extends TestCase
         $this->get(route('packages'))
             ->assertOk()
             ->assertSee('Recommended for a new Pvt Ltd')
+            ->assertSee('Package comparison table')
+            ->assertSee('Book a consultation')
             ->assertSeeInOrder(['Pvt Ltd Launch and Compliance', 'US$1,450', 'US$1,260', 'Pvt Ltd company registration', 'US$150', $unpriced->name])
             ->assertSee(route('quote.create', ['package' => Package::FLAGSHIP_SLUG]))
             ->assertSee(route('quote.create', ['package' => $unpriced->slug]));
@@ -80,7 +82,11 @@ class FlagshipPackageTest extends TestCase
         $this->assertSame(15025, $package->pricing_lines[0]['amount_cents']);
         $this->assertCount(2, $package->pricing_lines);
 
-        $this->get(route('packages'))->assertSee('US$1,410.25')->assertSee('US$1,260');
+        $this->get(route('packages'))
+            ->assertSee('US$1,410.25')
+            ->assertSee('US$1,260')
+            ->assertSee('<th scope="row">Setup</th>', false)
+            ->assertDontSee('<th scope="row">ZIMRA registration and TIN setup</th>', false);
 
         $this->post(route('admin.packages.store'), [
             'name' => 'Ask for pricing',

@@ -13,7 +13,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 
 /** @property array{slug?: string, first_year_cents?: int|null, renewal_cents?: int|null, ...}|null $package_snapshot */
 #[Fillable([
-    'reference', 'user_id', 'service_id', 'name', 'email', 'phone', 'organisation_name',
+    'reference', 'user_id', 'service_id', 'customer_id', 'name', 'email', 'phone', 'organisation_name',
     'organisation_status', 'goal', 'message', 'preferred_channel', 'urgency', 'source',
     'status', 'assigned_to', 'internal_notes', 'consent_at',
     'utm_source', 'utm_medium', 'utm_campaign',
@@ -79,6 +79,12 @@ class Lead extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /** @return BelongsTo<Customer, $this> */
+    public function customer(): BelongsTo
+    {
+        return $this->belongsTo(Customer::class);
     }
 
     /** @return BelongsTo<User, $this> */

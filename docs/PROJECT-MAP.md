@@ -59,13 +59,14 @@ this release.
 | Lead statuses | `app/Enums/LeadStatus.php` |
 | ITM-owned omnichannel inbox | `Admin/InboxController`, `MetaInboxWebhookController`, `Support/Inbox/`, `Console/Commands/SyncInboxEmail`, `pages/admin/inbox/`; setup in `docs/inbox-operations.md` |
 | Operational document templates | `Admin/DocumentTemplateController`, `Support/Documents/RenderTemplate`, `document_templates` and `generated_documents`; create drafts from an admin lead record |
+| ITM customers and A4 financial documents | `Admin/CustomerController`, `Admin/BusinessDocumentController`, `Support/Documents/{DocumentLayout,BusinessPdfRenderer}`, `customers` and `business_documents`; link a lead to a customer, choose and save an A4 design, prepare a quotation, create its invoice once, then record confirmed partial or full payments as receipts. A manual invoice can also be created directly. The protected PDF routes provide downloadable files for native device sharing; the PDF uses `business-pdf.blade.php`. |
 | ITM lead ownership and first-response queue | `app/Http/Controllers/Admin/LeadController.php`, `Admin/DashboardController.php`, `pages/admin/leads/`, `pages/admin/dashboard.blade.php`; assignees are admins only |
 | Who can reach the admin | `app/Http/Middleware/EnsureUserIsAdmin.php`, `app/Enums/UserRole.php` |
 | Registration fields / roles | `app/Actions/Fortify/CreateNewUser.php` + `resources/views/pages/auth/register.blade.php` |
 | Client vs consultant dashboard | `app/Http/Controllers/DashboardController.php` prepares role-scoped data; `resources/views/dashboard.blade.php` dispatches to `pages/dashboard/{client,consultant}.blade.php`; shared linked stat at `components/ui/dashboard-stat.blade.php` |
-| Written quotations and acceptance | `Admin/ClientQuoteController` issues versions against leads and `ClientQuoteController` handles client review and acceptance |
+| Written quotations and acceptance | `Admin/ClientQuoteController` issues versions against leads, `ClientQuoteController` handles client review and acceptance, and an accepted version can create one linked customer invoice once the lead has a customer record |
 | Company compliance and reminders | `Admin/ComplianceController`, `ClientComplianceController`, and `SendComplianceReminders` scheduled in `routes/console.php` |
-| Consultancy offers and bookings | `ConsultationController` and `Admin/ConsultationController`; public slots at `/consultations` |
+| Consultancy offers and bookings | `ConsultationController` and `Admin/ConsultationController`; public slots at `/consultations`; shared month logic in `Support/ConsultationCalendar` and UI in `components/ui/consultation-calendar.blade.php` |
 | Consultant's own customers/notes/tasks | `routes/consultant.php` + `app/Http/Controllers/Consultant/` + `resources/views/pages/consultant/customers/` |
 | Workspace sidebar | `resources/views/layouts/app/sidebar.blade.php` |
 | Re-import the PRD content pack | `database/seeders/ContentPackSeeder.php`, then `php artisan db:seed` |

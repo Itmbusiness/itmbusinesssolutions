@@ -15,6 +15,20 @@
             <x-ui.alert class="mb-6" variant="info" :title="session('status')" />
         @endif
 
+        <form method="GET" action="{{ route('consultations.index') }}" class="mb-4 flex flex-wrap items-end gap-3">
+            <input type="hidden" name="month" value="{{ $calendarMonth->format('Y-m') }}">
+            <x-ui.field label="Session type" for="calendar-service" class="min-w-60 flex-1 sm:flex-none">
+                <x-ui.select id="calendar-service" name="service">
+                    <option value="">{{ __('All consultation types') }}</option>
+                    @foreach ($services as $service)
+                        <option value="{{ $service->id }}" @selected($selectedService?->id === $service->id)>{{ $service->name }}</option>
+                    @endforeach
+                </x-ui.select>
+            </x-ui.field>
+            <x-ui.button variant="secondary" type="submit">{{ __('Show times') }}</x-ui.button>
+        </form>
+        <x-ui.consultation-calendar class="mb-7" :month="$calendarMonth" :weeks="$calendarWeeks" :slots="$calendarSlots" route-name="consultations.index" :query-params="$selectedService ? ['service' => $selectedService->id] : []" />
+
         <div class="grid gap-5 md:grid-cols-2">
             @forelse ($services as $service)
                 <article class="itm-consultation-card flex flex-col justify-between rounded-[18px] border border-[#cde0de] bg-white p-6 shadow-2xs sm:p-7">

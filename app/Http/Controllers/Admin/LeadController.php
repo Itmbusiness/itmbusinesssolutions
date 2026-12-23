@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Admin;
 use App\Enums\LeadStatus;
 use App\Enums\UserRole;
 use App\Http\Controllers\Controller;
+use App\Models\Customer;
 use App\Models\DocumentTemplate;
 use App\Models\Lead;
 use App\Models\MarketingSubscription;
@@ -22,11 +23,15 @@ class LeadController extends Controller
     {
         $status = $request->string('status')->toString();
         $awaitingResponse = $request->query('response') === 'waiting';
+        $awaitingQuote = $request->query('quotes') === 'awaiting';
 
         return view('pages.admin.leads.index', [
             'leads' => Lead::query()
                 ->when($status !== '', fn ($query) => $query->where('status', $status))
                 ->when($awaitingResponse, fn ($query) => $query->awaitingResponse())
+                ->when($awaitingQuote, fn ($query) => $query->whereHas('clientQuotes', fn ($quotes) => $quotes
+                    ->whereNull('accepted_at')->whereNull('superseded_at')
+                    ->whereDate('valid_until', '>=', today('Africa/Harare')->toDateString())))
                 ->when($request->filled('q'), function ($query) use ($request) {
                     $term = Sql::likePattern($request->string('q')->toString());
                     $query->where(fn ($q) => $q
@@ -42,14 +47,16 @@ class LeadController extends Controller
             'statuses' => LeadStatus::cases(),
             'activeStatus' => $status,
             'awaitingResponse' => $awaitingResponse,
+            'awaitingQuote' => $awaitingQuote,
         ]);
     }
 
     public function show(Lead $lead): View
     {
         return view('pages.admin.leads.show', [
-            'lead' => $lead->load(['service', 'user', 'assignee', 'responseRecorder', 'marketingConsentEvents', 'inboxConversations']),
-            'clientQuotes' => $lead->clientQuotes()->orderByDesc('version')->get(),
+            'lead' => $lead->load(['service', 'user', 'customer', 'assignee', 'responseRecorder', 'marketingConsentEvents', 'inboxConversations']),
+            'customers' => Customer::orderBy('name')->get(['id', 'name', 'organisation_name']),
+            'clientQuotes' => $lead->clientQuotes()->with('invoice')->orderByDesc('version')->get(),
             'marketingSubscription' => $lead->marketingConsentEvents->contains('action', 'requested')
                 ? MarketingSubscription::where('email', mb_strtolower(trim($lead->email)))->first()
                 : null,

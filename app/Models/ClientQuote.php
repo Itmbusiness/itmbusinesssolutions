@@ -5,11 +5,18 @@ namespace App\Models;
 use Carbon\CarbonInterface;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 
 /** @property CarbonInterface $valid_until */
-#[Fillable(['lead_id', 'user_id', 'version', 'title', 'package_slug', 'first_year_cents', 'renewal_cents', 'scope', 'valid_until', 'accepted_at', 'superseded_at'])]
+#[Fillable(['lead_id', 'user_id', 'version', 'title', 'package_slug', 'first_year_cents', 'renewal_cents', 'scope', 'valid_until', 'print_layout', 'accepted_at', 'superseded_at'])]
 class ClientQuote extends Model
 {
+    /** @return HasOne<BusinessDocument, $this> */
+    public function invoice(): HasOne
+    {
+        return $this->hasOne(BusinessDocument::class);
+    }
+
     protected function casts(): array
     {
         return ['valid_until' => 'date', 'accepted_at' => 'datetime', 'superseded_at' => 'datetime'];

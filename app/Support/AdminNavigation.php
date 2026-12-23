@@ -47,6 +47,7 @@ class AdminNavigation
                     ['route' => 'admin.inbox.index', 'icon' => 'chat-teardrop-text', 'label' => 'Inbox', 'pattern' => 'admin.inbox.*', 'badge' => $openInbox],
                     ['route' => 'admin.catalogue.index', 'icon' => 'storefront', 'label' => 'Catalogue', 'pattern' => 'admin.catalogue.*', 'badge' => 0],
                     ['route' => 'admin.leads.index', 'icon' => 'tray', 'label' => 'Leads', 'pattern' => 'admin.leads.*', 'badge' => $awaitingLeads],
+                    ['route' => 'admin.customers.index', 'icon' => 'users-three', 'label' => 'Customers', 'pattern' => 'admin.customers.*', 'badge' => 0],
                     ['route' => 'admin.compliance.index', 'icon' => 'list-checks', 'label' => 'Compliance', 'pattern' => 'admin.compliance.*', 'badge' => 0],
                     ['route' => 'admin.consultations.index', 'icon' => 'calendar', 'label' => 'Consultations', 'pattern' => 'admin.consultations.*', 'badge' => 0],
                     ['route' => 'admin.documents.index', 'icon' => 'file-doc', 'label' => 'Documents', 'pattern' => 'admin.documents.*', 'badge' => 0],

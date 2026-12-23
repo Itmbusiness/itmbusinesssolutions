@@ -1,10 +1,12 @@
 <?php
 
 use App\Http\Controllers\Admin\ArticleController;
+use App\Http\Controllers\Admin\BusinessDocumentController;
 use App\Http\Controllers\Admin\CatalogueController;
 use App\Http\Controllers\Admin\ClientQuoteController;
 use App\Http\Controllers\Admin\ComplianceController;
 use App\Http\Controllers\Admin\ConsultationController;
+use App\Http\Controllers\Admin\CustomerController;
 use App\Http\Controllers\Admin\DashboardController;
 use App\Http\Controllers\Admin\DocumentTemplateController;
 use App\Http\Controllers\Admin\FaqController;
@@ -37,6 +39,17 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::get('/', DashboardController::class)->name('dashboard');
 
         Route::get('leads', [LeadController::class, 'index'])->name('leads.index');
+        Route::get('customers', [CustomerController::class, 'index'])->name('customers.index');
+        Route::post('customers', [CustomerController::class, 'store'])->name('customers.store');
+        Route::get('customers/{customer}', [CustomerController::class, 'show'])->name('customers.show');
+        Route::patch('customers/{customer}', [CustomerController::class, 'update'])->name('customers.update');
+        Route::post('leads/{lead}/customer', [CustomerController::class, 'linkLead'])->name('leads.customer.store');
+        Route::post('customers/{customer}/documents', [BusinessDocumentController::class, 'store'])->name('customers.documents.store');
+        Route::post('customers/{customer}/receipts', [BusinessDocumentController::class, 'receipt'])->name('customers.receipts.store');
+        Route::get('business-documents/{document}', [BusinessDocumentController::class, 'show'])->name('business-documents.show');
+        Route::get('business-documents/{document}/pdf', [BusinessDocumentController::class, 'pdf'])->name('business-documents.pdf');
+        Route::post('business-documents/{document}/invoice', [BusinessDocumentController::class, 'convert'])->name('business-documents.convert');
+        Route::patch('business-documents/{document}/layout', [BusinessDocumentController::class, 'updateLayout'])->name('business-documents.layout');
         Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
         Route::get('catalogue', [CatalogueController::class, 'index'])->name('catalogue.index');
         Route::post('catalogue', [CatalogueController::class, 'store'])->name('catalogue.store');
@@ -44,6 +57,7 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::delete('catalogue/{item}', [CatalogueController::class, 'destroy'])->name('catalogue.destroy');
         Route::post('inbox/compose', [InboxController::class, 'compose'])->name('inbox.compose');
         Route::get('documents', [DocumentTemplateController::class, 'index'])->name('documents.index');
+        Route::get('documents/layouts/{layout}/{type}', [BusinessDocumentController::class, 'preview'])->name('document-layouts.preview');
         Route::post('documents', [DocumentTemplateController::class, 'store'])->name('documents.store');
         Route::get('documents/templates/{template}/edit', [DocumentTemplateController::class, 'edit'])->name('documents.edit');
         Route::put('documents/templates/{template}', [DocumentTemplateController::class, 'update'])->name('documents.update');
@@ -58,6 +72,9 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::patch('leads/{lead}', [LeadController::class, 'update'])->name('leads.update');
         Route::post('leads/{lead}/response', [LeadController::class, 'recordResponse'])->name('leads.response');
         Route::post('leads/{lead}/quotes', [ClientQuoteController::class, 'store'])->name('leads.quotes.store');
+        Route::get('leads/{lead}/quotes/{quote}/print', [ClientQuoteController::class, 'print'])->name('leads.quotes.print');
+        Route::get('leads/{lead}/quotes/{quote}/pdf', [ClientQuoteController::class, 'pdf'])->name('leads.quotes.pdf');
+        Route::post('leads/{lead}/quotes/{quote}/invoice', [ClientQuoteController::class, 'invoice'])->name('leads.quotes.invoice');
         Route::delete('leads/{lead}', [LeadController::class, 'destroy'])->name('leads.destroy');
 
         Route::resource('categories', ServiceCategoryController::class)->except('show');

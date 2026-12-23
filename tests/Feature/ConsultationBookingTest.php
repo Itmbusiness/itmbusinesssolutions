@@ -103,12 +103,41 @@ class ConsultationBookingTest extends TestCase
             'starts_at' => now()->addHours(62),
             'channel' => 'online',
         ]);
-
         $response = $this->get(route('consultations.index'))->assertOk()
             ->assertSee(route('consultations.create', $later));
 
         $visible = $response->viewData('services')->keyBy('id');
         $this->assertCount(8, $visible[$busy->id]->slots);
         $this->assertCount(1, $visible[$other->id]->slots);
+    }
+
+    public function test_public_and_staff_calendars_show_the_selected_month_in_zimbabwe_time(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $service = ConsultationService::where('price_cents', 3500)->sole();
+        $slot = ConsultationSlot::create([
+            'consultation_service_id' => $service->id,
+            'starts_at' => '2027-04-01 22:00:00', // 2 April in Zimbabwe.
+            'channel' => 'online',
+        ]);
+        $otherService = ConsultationService::where('price_cents', 7000)->sole();
+        ConsultationSlot::create([
+            'consultation_service_id' => $otherService->id,
+            'starts_at' => '2027-04-02 09:00:00',
+            'channel' => 'office',
+        ]);
+
+        $this->get(route('consultations.index', ['month' => '2027-04']))
+            ->assertOk()->assertSee('April 2027')->assertSee('day-2027-04-02')
+            ->assertSee(route('consultations.create', $slot));
+        $this->get(route('consultations.index', ['month' => '2027-13']))
+            ->assertOk()->assertSee('March 2027');
+        $this->get(route('consultations.index', ['month' => ['2027-04']]))
+            ->assertOk()->assertSee('March 2027');
+        $filtered = $this->get(route('consultations.index', ['month' => '2027-04', 'service' => $service->id]))
+            ->assertOk()->assertSee('service='.$service->id);
+        $this->assertCount(1, $filtered->viewData('calendarSlots')->get('2027-04-02'));
+        $this->actingAs($admin)->get(route('admin.consultations.index', ['month' => '2027-04']))
+            ->assertOk()->assertSee('day-2027-04-02')->assertSee('Business consultation');
     }
 }

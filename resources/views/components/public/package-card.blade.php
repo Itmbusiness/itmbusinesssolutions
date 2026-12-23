@@ -2,20 +2,24 @@
 
 @php $featured = $package->slug === \App\Models\Package::FLAGSHIP_SLUG; @endphp
 
-<x-ui.card id="package-{{ $package->slug }}" @class(['flex flex-col', 'package-card-featured' => $featured])>
+<x-ui.card id="package-{{ $package->slug }}" @class(['package-card-standard flex flex-col', 'package-card-featured' => $featured])>
     @if ($featured)
         <p class="package-recommendation mb-4"><x-ui.icon name="star" weight="fill" size="15px" /> {{ __('Recommended for a new Pvt Ltd') }}</p>
     @endif
-    <h3 class="text-h3 font-semibold tracking-tight">{{ $package->name }}</h3>
+    <p class="card-kicker">{{ filled($package->pricing_lines) ? ($package->hasAnnualPricing() ? __('Annual support') : __('One-time service')) : __('Quoted after assessment') }}</p>
+    <h3 class="mt-2 text-h3 font-semibold tracking-tight">{{ $package->name }}</h3>
     <p class="card-body mt-2">{{ $package->summary }}</p>
 
-    <x-public.package-pricing :package="$package" />
+    <div class="package-card-price-band mt-5">
+        <x-public.package-pricing :package="$package" />
+    </div>
 
     @if (filled($package->includes))
-        <ul class="mt-4 flex flex-col gap-2">
+        <p class="mt-5 text-meta font-semibold">{{ __('Scope and conditions') }}</p>
+        <ul class="mt-3 flex flex-col gap-2">
             @foreach ($package->includes as $item)
                 <li class="flex gap-2.5 text-meta text-ink">
-                    <x-ui.icon name="check" size="15px" class="mt-0.5 flex-none text-teal" />
+                    <x-ui.icon name="info" size="16px" class="mt-0.5 flex-none text-teal" />
                     <span>{{ $item }}</span>
                 </li>
             @endforeach

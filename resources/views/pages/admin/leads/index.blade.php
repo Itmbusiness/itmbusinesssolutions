@@ -4,6 +4,9 @@
             @if ($activeStatus)
                 <input type="hidden" name="status" value="{{ $activeStatus }}">
             @endif
+            @if ($awaitingQuote)
+                <input type="hidden" name="quotes" value="awaiting">
+            @endif
             <x-ui.field :label="__('Search')" for="q" class="w-full sm:w-64">
                 <x-ui.input id="q" name="q" :value="request('q')" :placeholder="__('Name, email or reference')" />
             </x-ui.field>
@@ -25,6 +28,10 @@
         <a href="{{ route('admin.leads.index', ['response' => 'waiting', 'q' => request('q')]) }}"
             @class(['badge', $awaitingResponse ? 'badge-info' : 'badge-neutral', 'no-underline hover:no-underline'])>
             {{ __('No response recorded') }}
+        </a>
+        <a href="{{ route('admin.leads.index', ['quotes' => 'awaiting', 'q' => request('q')]) }}"
+            @class(['badge', $awaitingQuote ? 'badge-info' : 'badge-neutral', 'no-underline hover:no-underline'])>
+            {{ __('Quotes awaiting acceptance') }}
         </a>
     </nav>
 

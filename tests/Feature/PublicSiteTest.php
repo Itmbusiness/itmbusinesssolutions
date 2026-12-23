@@ -55,6 +55,24 @@ class PublicSiteTest extends TestCase
             ->assertSee('Company Registration');
     }
 
+    public function test_consultation_booking_buttons_appear_at_customer_decision_points(): void
+    {
+        $service = $this->service($this->category());
+
+        $this->get(route('home'))->assertOk()
+            ->assertSee('data-analytics-label="home-hero"', false)
+            ->assertSee('Book a consultation')
+            ->assertSee(route('consultations.index'));
+
+        $this->get(route('packages'))->assertOk()
+            ->assertSee('data-analytics-label="packages-compare"', false)
+            ->assertSee('Book a consultation');
+
+        $this->get(route('services.show', $service))->assertOk()
+            ->assertSee('data-analytics-label="service-close"', false)
+            ->assertSee('Book a consultation');
+    }
+
     public function test_the_homepage_hides_unpublished_categories(): void
     {
         $this->category(['name' => 'Hidden Category', 'slug' => 'hidden', 'is_published' => false]);

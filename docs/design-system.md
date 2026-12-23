@@ -25,6 +25,24 @@ public panels share `--radius-card`; controls use `--radius-control`. Hover
 movement is brief and stops when reduced motion is requested. The home package
 panel remains visible on mobile.
 
+The packages page uses a compact hero and a distinct flagship panel. Its pricing
+panel stays readable on a solid translucent surface in both themes. Smaller
+offers use aligned cards with a clear billing period, price breakdown, scope
+conditions and quotation action. The comparison table is built from published
+price lines; a mark means the exact line is present and states whether it is
+one-time or annual. On narrow screens the table scrolls inside its labelled
+region. Keep authority charges and work outside the listed scope visible beside
+the prices, and link uncertain customers to consultation booking. Do not add a
+trial or monthly billing switch unless those offers exist in the package data.
+
+Business quotations, invoices and receipts use the same A4 content structure
+with three selectable layouts: Classic (navy and teal), Executive (navy banner
+and gold accent), and Editorial (monochrome). Staff choose a saved layout when
+creating a document and may switch the current print preview without changing
+its amounts or terms. The Documents gallery uses marked sample data for full
+page previews. All layouts keep ITM Business Solutions' real issuer details,
+readable type, and a one-page A4 result for ordinary short documents.
+
 | Layer | File |
 | --- | --- |
 | Tokens (`@theme`) and component classes | `resources/css/app.css` |
@@ -81,6 +99,19 @@ top of `app.css`.
 Prefer these classes and components over ad-hoc Tailwind colour utilities. If a
 screen needs something the board does not cover, add it here first so the board and
 the code stay in step.
+
+## Booking calendar and dashboard activity
+
+`<x-ui.consultation-calendar>` uses the existing card, control and type tokens. Day
+cells keep a fixed height; dates with published times link to a list of individual
+session links below the grid. The same component serves visitors and staff, with
+Zimbabwe time shown explicitly. On narrow screens the grid scrolls horizontally.
+
+The admin enquiry trend uses six actual weekly counts and a small CSS bar chart.
+Numbers remain visible as text; only the bars animate briefly, and the animation
+is omitted when the visitor requests reduced motion. Actionable figures link to
+filtered work queues. Dense records remain on solid card and table surfaces in
+both light and dark modes.
 
 ## A note on `teal-*`
 

@@ -9,6 +9,7 @@ use App\Models\ConsultationService;
 use App\Models\ConsultationSlot;
 use App\Models\Page;
 use App\Models\Setting;
+use App\Support\ConsultationCalendar;
 use App\Support\Inbox\IngestMessage;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -20,16 +21,29 @@ use Illuminate\View\View;
 
 class ConsultationController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
         $page = Page::where('slug', 'consultations')->first();
+        $monthInput = $request->query('month');
+        $month = ConsultationCalendar::month(is_string($monthInput) ? $monthInput : null);
+        [$from, $until] = ConsultationCalendar::utcBounds($month);
+        $services = ConsultationService::where('is_published', true)
+            ->with(['slots' => fn ($slots) => $slots->available()->orderBy('starts_at')->limit(8)])
+            ->orderBy('duration_minutes')->get();
+        $selectedService = $services->firstWhere('id', $request->integer('service'));
+        $calendarSlots = ConsultationSlot::available()->with('service')
+            ->where('starts_at', '>=', $from)->where('starts_at', '<', $until)
+            ->when($selectedService, fn ($query) => $query->where('consultation_service_id', $selectedService->id))
+            ->orderBy('starts_at')->get();
 
         return view('pages.public.consultations.index', [
             'page' => $page?->is_published ? $page : null,
             'indexable' => $page === null || ($page->is_published && $page->is_indexable),
-            'services' => ConsultationService::where('is_published', true)
-                ->with(['slots' => fn ($slots) => $slots->available()->orderBy('starts_at')->limit(8)])
-                ->orderBy('duration_minutes')->get(),
+            'calendarMonth' => $month,
+            'calendarWeeks' => ConsultationCalendar::weeks($month),
+            'calendarSlots' => $calendarSlots->groupBy(fn (ConsultationSlot $slot) => $slot->startsInHarare()->toDateString()),
+            'selectedService' => $selectedService,
+            'services' => $services,
         ]);
     }
 

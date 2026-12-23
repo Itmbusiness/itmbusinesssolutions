@@ -8,6 +8,7 @@ use App\Mail\ConsultationUpdate;
 use App\Models\ConsultationBooking;
 use App\Models\ConsultationService;
 use App\Models\ConsultationSlot;
+use App\Support\ConsultationCalendar;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -19,12 +20,27 @@ use Illuminate\View\View;
 
 class ConsultationController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $monthInput = $request->query('month');
+        $month = ConsultationCalendar::month(is_string($monthInput) ? $monthInput : null, 12);
+        $bookingId = $request->query('booking');
+        [$from, $until] = ConsultationCalendar::utcBounds($month);
+
         return view('pages.admin.consultations', [
+            'calendarMonth' => $month,
+            'calendarWeeks' => ConsultationCalendar::weeks($month),
+            'calendarSlots' => ConsultationSlot::with('service')->where('starts_at', '>=', $from)
+                ->where('starts_at', '<', $until)->orderBy('starts_at')->get()
+                ->groupBy(fn (ConsultationSlot $slot) => $slot->startsInHarare()->toDateString()),
             'services' => ConsultationService::orderBy('duration_minutes')->get(),
             'slots' => ConsultationSlot::with('service')->where('starts_at', '>', now())->orderBy('starts_at')->paginate(15, pageName: 'slots'),
-            'bookings' => ConsultationBooking::with('slot')->latest('id')->paginate(20, pageName: 'bookings'),
+            'bookings' => ConsultationBooking::with('slot')
+                ->when(is_string($bookingId) && ctype_digit($bookingId),
+                    fn ($query) => $query->whereKey((int) $bookingId))
+                ->when($request->query('booking_status') === ConsultationStatus::Requested->value,
+                    fn ($query) => $query->where('status', ConsultationStatus::Requested->value))
+                ->latest('id')->paginate(20, pageName: 'bookings')->withQueryString(),
         ]);
     }
 

@@ -22,6 +22,161 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 23 December 2026: downloadable and device-shareable A4 PDFs
+
+Commit `0c973ae` added protected PDF downloads for saved quotations, invoices,
+receipts and online client quotations. The document print page preloads the
+actual PDF file for the device's native share menu, with a download fallback.
+The three PDF layouts use a dedicated CSS-compatible A4 view. No external
+document or messaging service is required. The release added Dompdf 3.1.6 and
+updated CommonMark to 2.11.1, resolving the pre-existing Composer advisory.
+
+Before activation, 228 local tests (1,519 assertions), Pint, PHPStan, route
+cache, Blade compilation and Composer audit passed. All three sample invoice
+PDFs rendered to one A4 page and were visually checked. The isolated staging
+copy installed the exact lockfile on production PHP 8.3.38, passed Composer
+platform checks, compiled routes/views and generated a synthetic PDF. The
+first stage copy omitted a nested `public` component directory because of an
+over-broad rsync exclude; it was corrected and all stage checks reran before
+activation. The fresh private database and full-file backup is at
+`/home/itmcvepp/itm-deployment-backups/20261223-083216`. The archive,
+isolated app and previous vendor rollback copy are at
+`/home/itmcvepp/itm-release-0c973ae-20261223`.
+
+The live app and vendor dependencies switched together; caches rebuilt and
+the app left maintenance mode. No migration, seeder or database reset ran.
+Live `.env`, customised `index.php` and `.htaccess` retained their checksums.
+HTTPS `/` and `/packages` returned 200; guest admin document and PDF routes
+returned 302. Both PDF routes are registered, production platform requirements
+pass, a synthetic PDF rendered from the live app, and no migrations are pending.
+Native share-sheet behavior depends on the user's device and installed apps;
+it has not been tested on a physical phone.
+
+## Deployed on 23 December 2026: accepted online quotation invoicing
+
+Commit `5eea774` links an accepted online client quotation to one customer
+invoice. The admin must first link the enquiry to a customer; the invoice then
+uses the accepted first-year total, scope, renewal note and A4 layout. The
+existing payment and receipt workflow handles the resulting invoice.
+
+Before activation, 228 local tests (1,505 assertions), Pint, PHPStan, route
+cache and Blade compilation passed. Production PHP 8.3.38 linted all nine
+changed production files. The staged archive hash matched, and MySQL previewed
+the nullable `client_quote_id`, foreign key and unique index. A fresh private
+database and full-file backup is at
+`/home/itmcvepp/itm-deployment-backups/20261223-074111`; the release and
+code rollback copy are at `/home/itmcvepp/itm-release-5eea774-20261223`.
+
+The migration completed, caches rebuilt, and the app left maintenance mode.
+No seeder or database reset ran. Live `.env`, customised `index.php` and
+`.htaccess` retained their checksums. HTTPS `/` and `/packages` returned 200;
+guest lead, customer and document routes returned 302. The new invoice route
+is registered, the deployed controller hash matches the committed file, and
+there are no pending migrations. An authenticated production walkthrough was
+not performed on live customer data.
+
+## Deployed on 23 December 2026: document workflow checks and fixes
+
+Commit `41bf498` lets staff turn a current manual quotation into one invoice,
+preserving its amounts, line items, customer snapshot, terms and A4 layout.
+Staff can save a different A4 layout, see invoice balances in the customer
+record, and record partial or full payments as receipts. Expired quotations
+cannot be converted; a second invoice from the same quotation is blocked.
+Validation errors retain entered document and receipt form values.
+
+Before activation, 227 local tests (1,485 assertions), Pint, PHPStan, route
+cache and Blade compilation passed. Production PHP 8.3.38 linted all seven
+changed production files. The release archive hash matched after transfer;
+the MySQL migration preview showed only a nullable quotation link, its foreign
+key and unique index. A fresh private database and full-file backup is at
+`/home/itmcvepp/itm-deployment-backups/20261223-073016`; the release and
+code rollback copy are at `/home/itmcvepp/itm-release-41bf498-20261222`.
+
+The migration completed, caches rebuilt and the app left maintenance mode.
+No seeder or database reset ran. Live `.env`, customised `index.php` and
+`.htaccess` retained their checksums. HTTPS `/` and `/packages` returned 200;
+guest document, template gallery and customer routes returned 302. The new
+conversion and layout routes are registered, the deployed controller hash
+matches the committed file, and there are no pending migrations. An
+authenticated production walkthrough was not performed on live customer data.
+
+## Deployed on 22 December 2026: selectable A4 document layouts
+
+Commit `672af3e` added Classic, Executive and Editorial layouts for quotations,
+invoices and receipts, plus admin previews and per-document layout selection.
+The local suite passed 226 tests (1,457 assertions), PHPStan and Pint passed,
+and the production frontend build completed. Sample invoices in all three
+layouts rendered as single-page A4 PDFs in headless Chrome.
+
+The release was staged and checked against production PHP 8.3.38 with Composer
+platform checks and Laravel route/view cache compilation. A staging copy first
+hit the cPanel account quota; two redundant staging vendor copies from prior
+releases were removed after verifying their full backup archives remained.
+The successful release used a fresh private database and full-file backup at
+`/home/itmcvepp/itm-deployment-backups/20261222-672af3e` and staging at
+`/home/itmcvepp/itm-release-672af3e-20261222`.
+
+The migration added `layout` to business documents and `print_layout` to online
+client quotes, both defaulting to Classic. No seeder or database reset ran. The
+live `.env`, customised domain `index.php` and `.htaccess` retained their original
+checksums. HTTPS checks returned 200 for `/`, `/packages` and the new CSS asset;
+guest admin gallery, documents and customers routes returned 302. The app is out
+of maintenance mode with no pending migrations. An authenticated walkthrough on
+live customer data has not been performed.
+
+## Deployed on 22 December 2026: ITM customers and A4 business documents
+
+Commits `f15d237` and `b2203ae` added an admin Customers area linked to leads,
+numbered A4 quotations, invoices and receipts, a print view for existing online
+quotations, and editable issuer details under Settings. A receipt requires a
+confirmed payment, cannot exceed the remaining invoice balance and cannot reuse
+the same payment reference on one invoice. No customer records were fabricated
+from existing enquiries; staff link leads explicitly.
+
+Before activation, the local suite passed 225 tests, PHPStan reported zero errors,
+Pint passed and the Vite build completed. A sample invoice rendered to one A4
+PDF page. Both releases passed Composer platform checks on production PHP 8.3.38,
+route and Blade cache compilation, archive hash verification and a read-only
+migration preview. Each had a separate private database and full-file backup:
+`/home/itmcvepp/itm-deployment-backups/20261222-f15d237` and
+`/home/itmcvepp/itm-deployment-backups/20261222-b2203ae`. Release files are in
+the correspondingly named `/home/itmcvepp/itm-release-*` directories.
+
+The customer/document tables, nullable lead customer link and unique invoice
+payment-reference index migrated successfully. No content seeder or database reset
+ran. Live `.env`, customised `index.php` and `.htaccess` retained their original
+checksums. HTTPS checks returned 200 for `/`, `/packages`, `/consultations` and
+the new CSS asset; guest `/admin/customers`, `/admin/documents` and business
+document routes returned 302. Production is out of maintenance mode with no
+pending migrations. An authenticated browser walkthrough of the new admin forms
+has not been performed on live customer data.
+
+## Deployed on 22 December 2026: packages, booking calendar, catalogue and inbox updates
+
+Commit `7b45e29` and its four preceding branch commits were deployed from
+`codex/consultation-calendar-dashboard` over the confirmed `master` baseline.
+The release added the featured Pvt Ltd package panel, published-price comparison,
+consultation calls to action and calendar, admin dashboard activity, catalogue
+management and inbox attachment and compose updates. Before activation, 222 local
+tests passed and the Vite build completed. The staged nine production Composer
+updates passed platform checks on the host's PHP 8.3.38; route and Blade caches
+compiled. The application and asset archives matched their SHA-256 hashes after
+transfer.
+
+A fresh private backup is at
+`/home/itmcvepp/itm-deployment-backups/20261222-7b45e29` (database dump and full
+application/web-root archive). Release files are at
+`/home/itmcvepp/itm-release-7b45e29-20261222`. The new catalogue and inbox
+attachments migration ran once; no content seed or database reset ran. The live
+`.env`, customised domain `index.php` and `.htaccess` retained their exact
+pre-deployment SHA-256 hashes.
+
+Post-deployment HTTPS checks returned 200 for `/`, `/packages`, `/consultations`,
+`/request-a-quotation` and the manifest's CSS and JavaScript assets. The package
+page contains the new spotlight panel and US$1,450, US$1,260 and US$150 prices.
+Guest `/admin` and `/admin/catalogue` requests returned 302; the app reports
+production mode, debugging off, maintenance off and no pending migrations.
+
 ## Deployed on 17 December 2026: Core Web Vitals optimization & 8 confirmed UI component redesigns
 
 Commits `9c0e0b1`, `cc8a8d0`, and `43e02fc` deployed:
