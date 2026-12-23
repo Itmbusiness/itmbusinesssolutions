@@ -9,10 +9,13 @@
         :root { color-scheme: light; font-family: Arial, Helvetica, sans-serif; color: #10243d; background: #e9eef2; }
         * { box-sizing: border-box; }
         body { margin: 0; }
-        .toolbar { max-width: 210mm; margin: 20px auto; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 14px; }
+        .toolbar { max-width: 210mm; margin: 20px auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; font-size: 14px; }
         .toolbar a { color: #176f91; }
-        .toolbar form { display: flex; align-items: center; gap: 8px; margin-left: auto; }
-        .toolbar select { border: 1px solid #abc4d0; border-radius: 7px; background: white; padding: 10px; font: inherit; color: #10243d; }
+        .toolbar form { display: flex; align-items: center; gap: 8px; }
+        .toolbar select, .toolbar input { border: 1px solid #abc4d0; border-radius: 7px; background: white; padding: 10px; font: inherit; color: #10243d; }
+        .toolbar-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-left: auto; }
+        .toolbar-notice { max-width: 210mm; margin: -8px auto 16px; padding: 12px; background: #dff4e9; color: #145239; border-radius: 8px; font-size: 14px; }
+        .toolbar-error { background: #fbe9e6; color: #922b21; }
         button { border: 0; background: #247ba0; color: white; border-radius: 8px; padding: 12px 18px; font: inherit; cursor: pointer; }
         .sheet { position: relative; width: 210mm; min-height: 297mm; margin: 0 auto 28px; padding: 17mm; background: white; box-shadow: 0 14px 38px #10243d20; display: flex; flex-direction: column; }
         .sheet.sample::before { content: 'SAMPLE'; position: absolute; top: 52%; left: 18%; transform: rotate(-32deg); color: #10243d; opacity: .08; font-size: 90px; font-weight: 800; letter-spacing: .1em; pointer-events: none; }
@@ -62,23 +65,45 @@
         .document-layout-editorial .notes { border: 0; border-left: 3px solid #20262c; border-radius: 0; padding-left: 18px; }
         .document-layout-editorial .foot { border-top-color: #20262c; color: #61666b; }
         @page { size: A4; margin: 0; }
-        @media print { :root { background: white; } .toolbar { display: none; } .sheet { width: 210mm; min-height: 297mm; margin: 0; box-shadow: none; break-after: page; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
+        @media print { :root { background: white; } .toolbar, .toolbar-notice { display: none; } .sheet { width: 210mm; min-height: 297mm; margin: 0; box-shadow: none; break-after: page; } body { print-color-adjust: exact; -webkit-print-color-adjust: exact; } }
         @media screen and (max-width: 800px) { .toolbar { margin: 12px; flex-wrap: wrap; } .sheet { width: 100%; min-height: 0; padding: 24px; } .top, .meta { gap: 12px; } .document-layout-executive .top { margin: -24px -24px 0; padding: 24px; } }
     </style>
 </head>
 <body class="document-layout-{{ $layout }}">
     <div class="toolbar">
         <a href="{{ $backUrl ?? route('admin.customers.show', $document->customer) }}">&larr; Back to record</a>
-        <form method="GET" action="{{ request()->url() }}">
-            <label for="print-layout">A4 layout</label>
-            <select id="print-layout" name="layout" onchange="this.form.submit()">
-                @foreach (\App\Support\Documents\DocumentLayout::options() as $key => $option)
-                    <option value="{{ $key }}" @selected($layout === $key)>{{ $option['label'] }}</option>
-                @endforeach
-            </select>
-        </form>
-        <button type="button" onclick="window.print()">Print or save A4 PDF</button>
+        <div class="toolbar-actions">
+            <form method="{{ $document->exists ? 'POST' : 'GET' }}" action="{{ $document->exists ? route('admin.business-documents.layout', $document) : request()->url() }}">
+                @if ($document->exists) @csrf @method('PATCH') @endif
+                <label for="print-layout">A4 layout</label>
+                <select id="print-layout" name="layout">
+                    @foreach (\App\Support\Documents\DocumentLayout::options() as $key => $option)
+                        <option value="{{ $key }}" @selected($layout === $key)>{{ $option['label'] }}</option>
+                    @endforeach
+                </select>
+                <button type="submit">{{ $document->exists ? 'Save layout' : 'Preview layout' }}</button>
+            </form>
+            <button type="button" onclick="window.print()">Print or save A4 PDF</button>
+        </div>
     </div>
+    @if (session('status')) <p class="toolbar-notice" role="status">{{ session('status') }}</p> @endif
+    @if ($errors->any()) <p class="toolbar-notice toolbar-error" role="alert">{{ $errors->first() }}</p> @endif
+    @if ($document->exists && $document->type === 'quotation')
+        <div class="toolbar">
+            @if ($document->invoices->isNotEmpty())
+                <a href="{{ route('admin.business-documents.show', $document->invoices->first()) }}">Open invoice {{ $document->invoices->first()->number }} &rarr;</a>
+            @else
+                <form method="POST" action="{{ route('admin.business-documents.convert', $document) }}">
+                    @csrf
+                    <label for="invoice-due">Invoice due date</label>
+                    <input id="invoice-due" type="date" name="due_on" min="{{ today('Africa/Harare')->toDateString() }}" value="{{ old('due_on', today('Africa/Harare')->addDays(14)->toDateString()) }}" required>
+                    <button type="submit">Create invoice from quotation</button>
+                </form>
+            @endif
+        </div>
+    @endif
+    @if ($document->exists && $document->quotation) <p class="toolbar-notice">Created from <a href="{{ route('admin.business-documents.show', $document->quotation) }}">{{ $document->quotation->number }}</a></p> @endif
+    @if ($document->exists && $document->invoice) <p class="toolbar-notice">Payment for <a href="{{ route('admin.business-documents.show', $document->invoice) }}">{{ $document->invoice->number }}</a></p> @endif
     <main @class(['sheet', 'sample' => $sample ?? false])>
         <header class="top">
             <div class="brand"><img src="{{ asset('images/itm-logo.webp') }}" alt=""><div><strong>ITM Business Solutions</strong><small>Business formation · Compliance · Advisory</small></div></div>

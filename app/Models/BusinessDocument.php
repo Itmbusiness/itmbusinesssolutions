@@ -8,8 +8,11 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 
-/** @property CarbonInterface $issued_on */
-#[Fillable(['customer_id', 'lead_id', 'invoice_id', 'created_by', 'type', 'layout', 'number', 'issued_on', 'due_on', 'title', 'items', 'total_cents', 'customer_snapshot', 'issuer_snapshot', 'notes', 'payment_method', 'payment_reference'])]
+/**
+ * @property CarbonInterface $issued_on
+ * @property CarbonInterface|null $due_on
+ */
+#[Fillable(['customer_id', 'lead_id', 'invoice_id', 'quotation_id', 'created_by', 'type', 'layout', 'number', 'issued_on', 'due_on', 'title', 'items', 'total_cents', 'customer_snapshot', 'issuer_snapshot', 'notes', 'payment_method', 'payment_reference'])]
 class BusinessDocument extends Model
 {
     protected function casts(): array
@@ -34,6 +37,18 @@ class BusinessDocument extends Model
     public function invoice(): BelongsTo
     {
         return $this->belongsTo(self::class, 'invoice_id');
+    }
+
+    /** @return BelongsTo<BusinessDocument, $this> */
+    public function quotation(): BelongsTo
+    {
+        return $this->belongsTo(self::class, 'quotation_id');
+    }
+
+    /** @return HasMany<BusinessDocument, $this> */
+    public function invoices(): HasMany
+    {
+        return $this->hasMany(self::class, 'quotation_id')->where('type', 'invoice');
     }
 
     /** @return HasMany<BusinessDocument, $this> */

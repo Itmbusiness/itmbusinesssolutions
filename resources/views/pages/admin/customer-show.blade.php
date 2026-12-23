@@ -23,7 +23,7 @@
                 @forelse ($documents as $document)
                     <div class="mt-3 flex flex-wrap justify-between gap-2 border-b border-line-soft pb-3">
                         <div><a href="{{ route('admin.business-documents.show', $document) }}" class="font-semibold text-teal">{{ $document->number }}</a><p class="card-meta">{{ ucfirst($document->type) }} · {{ ucfirst($document->layout) }} A4 · {{ $document->title }}</p></div>
-                        <div class="text-right"><p class="font-semibold">{{ \App\Models\BusinessDocument::usd($document->total_cents) }}</p><p class="card-meta">{{ $document->issued_on->format('j M Y') }}</p></div>
+                        <div class="text-right"><p class="font-semibold">{{ \App\Models\BusinessDocument::usd($document->total_cents) }}</p><p class="card-meta">{{ $document->type === 'invoice' ? 'Balance '.\App\Models\BusinessDocument::usd(max(0, $document->total_cents - ($document->paid_cents ?? 0))) : $document->issued_on->format('j M Y') }}</p></div>
                     </div>
                 @empty
                     <p class="mt-3 text-muted">No business documents yet. Create a quotation or invoice below.</p>
@@ -32,14 +32,14 @@
             <x-ui.card id="create-document">
                 <h2 class="card-title">Create an A4 quotation or invoice</h2>
                 <p class="card-meta mt-2">Amounts are in USD. Include any applicable taxes or authority fees as separate lines. Saved documents keep their original customer details and amounts.</p>
-                <form method="POST" action="{{ route('admin.customers.documents.store', $customer) }}" class="mt-4 grid gap-4" x-data="{ rows: [{ description: '', quantity: 1, unit_price: '' }] }">
+                <form method="POST" action="{{ route('admin.customers.documents.store', $customer) }}" class="mt-4 grid gap-4" x-data="{ rows: @js(old('items', [['description' => '', 'quantity' => 1, 'unit_price' => '']])) }">
                     @csrf
                     <div class="grid gap-3 sm:grid-cols-2">
-                        <x-ui.field label="Document type" for="document-type"><x-ui.select id="document-type" name="type" required><option value="quotation">Quotation</option><option value="invoice">Invoice</option></x-ui.select></x-ui.field>
+                        <x-ui.field label="Document type" for="document-type"><x-ui.select id="document-type" name="type" required><option value="quotation" @selected(old('type') === 'quotation')>Quotation</option><option value="invoice" @selected(old('type') === 'invoice')>Invoice</option></x-ui.select></x-ui.field>
                         <x-ui.field label="Valid until / due date" for="document-due"><x-ui.input id="document-due" name="due_on" type="date" :value="old('due_on')" required /></x-ui.field>
                     </div>
                     <x-ui.field label="Title or service" for="document-title"><x-ui.input id="document-title" name="title" :value="old('title')" required maxlength="255" /></x-ui.field>
-                    <x-ui.field label="Related enquiry (optional)" for="document-lead"><x-ui.select id="document-lead" name="lead_id"><option value="">No related enquiry</option>@foreach ($leads as $lead)<option value="{{ $lead->id }}">{{ $lead->reference }}</option>@endforeach</x-ui.select></x-ui.field>
+                    <x-ui.field label="Related enquiry (optional)" for="document-lead"><x-ui.select id="document-lead" name="lead_id"><option value="">No related enquiry</option>@foreach ($leads as $lead)<option value="{{ $lead->id }}" @selected((string) old('lead_id') === (string) $lead->id)>{{ $lead->reference }}</option>@endforeach</x-ui.select></x-ui.field>
                     <x-admin.document-layout-picker id-prefix="customer-document" :selected="old('layout', 'classic')" />
                     <div>
                         <p class="text-meta font-semibold">Line items</p>
@@ -66,11 +66,11 @@
                 @else
                 <form method="POST" action="{{ route('admin.customers.receipts.store', $customer) }}" class="mt-4 grid gap-3 sm:grid-cols-2">
                     @csrf
-                    <x-ui.field label="Invoice" for="receipt-invoice"><x-ui.select id="receipt-invoice" name="invoice_id" required><option value="">Choose an invoice</option>@foreach ($openInvoices as $invoice)<option value="{{ $invoice->id }}">{{ $invoice->number }} · Due {{ \App\Models\BusinessDocument::usd($invoice->total_cents - ($invoice->paid_cents ?? 0)) }}</option>@endforeach</x-ui.select></x-ui.field>
-                    <x-ui.field label="Amount received (USD)" for="receipt-amount"><x-ui.input id="receipt-amount" name="amount" type="number" min="0.01" step="0.01" required /></x-ui.field>
-                    <x-ui.field label="Date received" for="receipt-date"><x-ui.input id="receipt-date" name="paid_on" type="date" :value="today('Africa/Harare')->toDateString()" required /></x-ui.field>
-                    <x-ui.field label="Payment method" for="receipt-method"><x-ui.input id="receipt-method" name="payment_method" placeholder="Bank transfer, cash, etc." required /></x-ui.field>
-                    <x-ui.field label="Payment reference" for="receipt-reference"><x-ui.input id="receipt-reference" name="payment_reference" required /></x-ui.field>
+                    <x-ui.field label="Invoice" for="receipt-invoice"><x-ui.select id="receipt-invoice" name="invoice_id" required><option value="">Choose an invoice</option>@foreach ($openInvoices as $invoice)<option value="{{ $invoice->id }}" @selected((string) old('invoice_id') === (string) $invoice->id)>{{ $invoice->number }} · Due {{ \App\Models\BusinessDocument::usd($invoice->total_cents - ($invoice->paid_cents ?? 0)) }}</option>@endforeach</x-ui.select></x-ui.field>
+                    <x-ui.field label="Amount received (USD)" for="receipt-amount"><x-ui.input id="receipt-amount" name="amount" type="number" min="0.01" step="0.01" :value="old('amount')" required /></x-ui.field>
+                    <x-ui.field label="Date received" for="receipt-date"><x-ui.input id="receipt-date" name="paid_on" type="date" :value="old('paid_on', today('Africa/Harare')->toDateString())" required /></x-ui.field>
+                    <x-ui.field label="Payment method" for="receipt-method"><x-ui.input id="receipt-method" name="payment_method" :value="old('payment_method')" placeholder="Bank transfer, cash, etc." required /></x-ui.field>
+                    <x-ui.field label="Payment reference" for="receipt-reference"><x-ui.input id="receipt-reference" name="payment_reference" :value="old('payment_reference')" required /></x-ui.field>
                     <div class="sm:col-span-2"><x-admin.document-layout-picker id-prefix="customer-receipt" :selected="old('layout', 'classic')" /></div>
                     <label class="flex items-center gap-2 text-meta sm:col-span-2"><input type="checkbox" name="confirmed" value="1" required> I confirm this payment was received.</label>
                     <x-ui.button type="submit" class="self-start sm:col-span-2">Record payment and create receipt</x-ui.button>

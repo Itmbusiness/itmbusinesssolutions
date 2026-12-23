@@ -47,6 +47,8 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::post('customers/{customer}/documents', [BusinessDocumentController::class, 'store'])->name('customers.documents.store');
         Route::post('customers/{customer}/receipts', [BusinessDocumentController::class, 'receipt'])->name('customers.receipts.store');
         Route::get('business-documents/{document}', [BusinessDocumentController::class, 'show'])->name('business-documents.show');
+        Route::post('business-documents/{document}/invoice', [BusinessDocumentController::class, 'convert'])->name('business-documents.convert');
+        Route::patch('business-documents/{document}/layout', [BusinessDocumentController::class, 'updateLayout'])->name('business-documents.layout');
         Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
         Route::get('catalogue', [CatalogueController::class, 'index'])->name('catalogue.index');
         Route::post('catalogue', [CatalogueController::class, 'store'])->name('catalogue.store');

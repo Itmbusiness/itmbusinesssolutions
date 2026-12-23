@@ -32,7 +32,7 @@ class CustomerController extends Controller
         return view('pages.admin.customer-show', [
             'customer' => $customer,
             'leads' => $customer->leads()->with('service')->latest()->get(),
-            'documents' => $customer->documents()->latest()->get(),
+            'documents' => $customer->documents()->withSum('receipts as paid_cents', 'total_cents')->latest()->get(),
             'invoices' => $customer->documents()->where('type', 'invoice')->withSum('receipts as paid_cents', 'total_cents')->latest()->get(),
         ]);
     }

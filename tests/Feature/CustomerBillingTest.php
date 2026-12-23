@@ -119,4 +119,63 @@ class CustomerBillingTest extends TestCase
         }
         $this->get(route('admin.document-layouts.preview', ['unknown', 'invoice']))->assertNotFound();
     }
+
+    public function test_quotation_can_be_invoiced_once_with_its_exact_terms_and_layout_then_paid_in_parts(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $customer = Customer::create(['name' => 'Tariro', 'organisation_name' => 'Tariro Trading']);
+        $this->actingAs($admin);
+        $this->post(route('admin.customers.documents.store', $customer), [
+            'type' => 'quotation', 'layout' => 'executive', 'title' => 'Company launch',
+            'due_on' => today('Africa/Harare')->addDays(10)->toDateString(),
+            'notes' => 'Registration and compliance',
+            'items' => [['description' => 'Registration', 'quantity' => 1, 'unit_price' => '150.00']],
+        ])->assertSessionHasNoErrors();
+        $quotation = BusinessDocument::where('type', 'quotation')->sole();
+        $this->get(route('admin.business-documents.show', $quotation))->assertOk()->assertSee('Create invoice from quotation');
+
+        $this->patch(route('admin.business-documents.layout', $quotation), ['layout' => 'editorial'])->assertSessionHasNoErrors();
+        $this->assertSame('editorial', $quotation->refresh()->layout);
+        $this->patch(route('admin.business-documents.layout', $quotation), ['layout' => 'unknown'])->assertSessionHasErrors('layout');
+        $this->post(route('admin.business-documents.convert', $quotation), [
+            'due_on' => today('Africa/Harare')->subDay()->toDateString(),
+        ])->assertSessionHasErrors('due_on');
+
+        $quotation->update(['due_on' => today('Africa/Harare')->subDay()]);
+        $this->post(route('admin.business-documents.convert', $quotation), [
+            'due_on' => today('Africa/Harare')->addDays(14)->toDateString(),
+        ])->assertSessionHasErrors('quotation');
+        $quotation->update(['due_on' => today('Africa/Harare')->addDays(10)]);
+
+        $this->post(route('admin.business-documents.convert', $quotation), [
+            'due_on' => today('Africa/Harare')->addDays(14)->toDateString(),
+        ])->assertSessionHasNoErrors();
+        $invoice = BusinessDocument::where('type', 'invoice')->sole();
+        $this->assertSame($quotation->id, $invoice->quotation_id);
+        $this->assertSame($quotation->items, $invoice->items);
+        $this->assertSame($quotation->total_cents, $invoice->total_cents);
+        $this->assertSame($quotation->customer_snapshot, $invoice->customer_snapshot);
+        $this->assertSame('editorial', $invoice->layout);
+        $this->get(route('admin.business-documents.show', $invoice))->assertOk()->assertSee($quotation->number);
+        $this->post(route('admin.business-documents.convert', $quotation), [
+            'due_on' => today('Africa/Harare')->addDays(14)->toDateString(),
+        ])->assertSessionHasErrors('quotation');
+
+        foreach ([['50.00', 'A'], ['100.00', 'B']] as [$amount, $reference]) {
+            $this->post(route('admin.customers.receipts.store', $customer), [
+                'invoice_id' => $invoice->id, 'amount' => $amount,
+                'paid_on' => today('Africa/Harare')->toDateString(),
+                'payment_method' => 'Bank transfer', 'payment_reference' => $reference,
+                'confirmed' => '1',
+            ])->assertSessionHasNoErrors();
+        }
+        $this->assertSame(0, $invoice->balanceCents());
+        $this->assertSame(2, $invoice->receipts()->count());
+        $this->assertSame('editorial', $invoice->receipts()->first()->layout);
+        $this->post(route('admin.customers.receipts.store', $customer), [
+            'invoice_id' => $invoice->id, 'amount' => '1.00',
+            'paid_on' => today('Africa/Harare')->toDateString(),
+            'payment_method' => 'Bank transfer', 'payment_reference' => 'C', 'confirmed' => '1',
+        ])->assertSessionHasErrors('amount');
+    }
 }

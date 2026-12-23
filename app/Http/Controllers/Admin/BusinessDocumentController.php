@@ -103,7 +103,7 @@ class BusinessDocumentController extends Controller
                 'invoice_id' => $invoice->id,
                 'created_by' => $request->user()->id,
                 'type' => 'receipt',
-                'layout' => $data['layout'] ?? DocumentLayout::CLASSIC,
+                'layout' => $data['layout'] ?? $invoice->layout,
                 'issued_on' => $data['paid_on'],
                 'title' => 'Payment for '.$invoice->number,
                 'total_cents' => $amount,
@@ -124,10 +124,58 @@ class BusinessDocumentController extends Controller
     public function show(Request $request, BusinessDocument $document): View
     {
         return view('pages.admin.documents.business-print', [
-            'document' => $document->load(['customer', 'invoice']),
+            'document' => $document->load(['customer', 'invoice', 'quotation', 'invoices']),
             'balanceCents' => $document->type === 'invoice' ? $document->balanceCents() : null,
             'layout' => DocumentLayout::forPrint($request, $document->layout),
         ]);
+    }
+
+    public function convert(Request $request, BusinessDocument $document): RedirectResponse
+    {
+        abort_unless($document->type === 'quotation', 404);
+        $data = $request->validate([
+            'due_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:'.today('Africa/Harare')->toDateString()],
+        ]);
+
+        $invoice = DB::transaction(function () use ($document, $data, $request): BusinessDocument {
+            $quotation = BusinessDocument::whereKey($document->id)->lockForUpdate()->firstOrFail();
+            if ($quotation->due_on?->lt(today('Africa/Harare'))) {
+                throw ValidationException::withMessages(['quotation' => 'This quotation has expired. Create a new quotation before invoicing.']);
+            }
+            if ($quotation->invoices()->exists()) {
+                throw ValidationException::withMessages(['quotation' => 'This quotation already has an invoice.']);
+            }
+
+            $invoice = BusinessDocument::create([
+                'customer_id' => $quotation->customer_id,
+                'lead_id' => $quotation->lead_id,
+                'quotation_id' => $quotation->id,
+                'created_by' => $request->user()->id,
+                'type' => 'invoice',
+                'layout' => $quotation->layout,
+                'issued_on' => today('Africa/Harare'),
+                'due_on' => $data['due_on'],
+                'title' => $quotation->title,
+                'items' => $quotation->items,
+                'total_cents' => $quotation->total_cents,
+                'customer_snapshot' => $quotation->customer_snapshot,
+                'issuer_snapshot' => $quotation->issuer_snapshot,
+                'notes' => $quotation->notes,
+            ]);
+            $invoice->update(['number' => self::number($invoice)]);
+
+            return $invoice;
+        }, 3);
+
+        return to_route('admin.business-documents.show', $invoice)->with('status', 'Invoice created from quotation. Review it before sharing.');
+    }
+
+    public function updateLayout(Request $request, BusinessDocument $document): RedirectResponse
+    {
+        $data = $request->validate(['layout' => ['required', Rule::in(DocumentLayout::keys())]]);
+        $document->update(['layout' => $data['layout']]);
+
+        return to_route('admin.business-documents.show', $document)->with('status', 'Document layout saved.');
     }
 
     public function preview(Request $request, string $layout, string $type): View
