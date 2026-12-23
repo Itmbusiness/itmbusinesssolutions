@@ -22,6 +22,35 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 23 December 2026: visual services catalogue
+
+Commit `ae3b457` added visual catalogue cards with category and search filters,
+optional card descriptions and WebP images, order and visibility controls, a
+public `/catalogue` page, and image-backed inbox catalogue selection. The new
+migration adds two nullable card fields and populated the previously empty
+catalogue from published packages and services. It did not run a content-pack
+seeder.
+
+The release was synced with `origin/master` before implementation and pushed to
+`codex/consultation-calendar-dashboard`. Local Pint, PHPStan (0 errors), 241
+tests (1,620 assertions), the Vite build, route cache and Blade cache passed.
+Production PHP 8.3.38 linted the staged PHP files, previewed the migration SQL,
+and confirmed GD support. Both release archive SHA-256 hashes matched after
+transfer. A private backup is at
+`/home/itmcvepp/itm-deployment-backups/20261223-131548` (database 349,591
+bytes; files 39,120,650 bytes). The staged release is at
+`/home/itmcvepp/itm-release-ae3b457-20261223`.
+
+The migration ran as batch 14, caches rebuilt, and the app left maintenance
+mode. Live `.env`, domain `index.php` and `.htaccess` retained their pre-release
+hashes. `/`, `/catalogue`, `/services`, `/sitemap.xml`, the compiled CSS and
+JavaScript and sampled catalogue images return HTTP 200. The catalogue lists
+36 offers. Unauthenticated `/admin/catalogue` and `/admin/inbox` return 302 to
+login, uploads are writable, and there are no pending migrations.
+Desktop and mobile browser captures showed all 36 cards with no horizontal
+overflow. A follow-up stylesheet build improves the consultation button's
+contrast on the dark catalogue hero and aligns both hero buttons on mobile.
+
 ## Deployed on 23 December 2026: WhatsApp Template Messaging & 24h-Window Inbox Reopen
 
 Commit `d352f12` added Meta-approved WhatsApp message template sending (`type: "template"`), Meta Graph API template syncing (via optional `whatsapp_waba_id` in `/admin/integrations`), automatic composer switching to the **WhatsApp template** tab when a WhatsApp thread’s 24-hour customer service window expires, a **Compose → WhatsApp Template** tab to initiate new outbound WhatsApp chats, and a 1-click **Follow up via Email** fallback on expired Messenger/Instagram threads.

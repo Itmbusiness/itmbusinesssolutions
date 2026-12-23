@@ -1956,6 +1956,8 @@ html:root.dark .calendar-month-link, html:root.dark .calendar-slot-link, html:ro
 .catalogue-empty h3 { margin-top: 13px; color: var(--color-navy); font-size: 1.12rem; font-weight: 700; }
 .catalogue-empty p { max-width: 430px; margin: 8px auto 0; color: var(--color-muted); font-size: .88rem; }
 .catalogue-public-hero { background: radial-gradient(45rem 30rem at 90% 12%, rgb(37 135 161 / .45), transparent 65%), linear-gradient(125deg, #0b1c31, #153d4a); }
+.catalogue-public-hero .btn-secondary { border-color: rgb(255 255 255 / .46); background: rgb(255 255 255 / .08); color: #fff; }
+.catalogue-public-hero .btn-secondary:hover { background: rgb(255 255 255 / .18); }
 .catalogue-public-filters { padding: 15px; border: 1px solid var(--color-line); border-radius: var(--radius-card); background: #fff; }
 html:root.dark .catalogue-overview, html:root.dark .catalogue-card, html:root.dark .catalogue-add, html:root.dark .catalogue-empty, html:root.dark .catalogue-public-filters { border-color: rgb(148 188 203 / .2); background: #11283a; }
 html:root.dark .catalogue-overview strong, html:root.dark .catalogue-card-title, html:root.dark .catalogue-empty h3 { color: #f3f8fa; }
@@ -1963,5 +1965,5 @@ html:root.dark .catalogue-card-description { color: #c8d7de; }
 html:root.dark .catalogue-card-price, html:root.dark .catalogue-card-link, html:root.dark .catalogue-card-manage summary { color: #91d5e5; }
 html:root.dark .catalogue-card:hover { box-shadow: 0 18px 42px rgb(0 0 0 / .25); }
 @media (max-width: 1100px) { .catalogue-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 700px) { .catalogue-grid, .catalogue-add { grid-template-columns: 1fr; } .catalogue-overview { gap: 0; padding: 12px; } .catalogue-overview > div { padding: 6px; } .catalogue-overview strong { font-size: 1.15rem; } .catalogue-overview span { font-size: .67rem; } .catalogue-filters input, .catalogue-filters select { width: 100%; max-width: none; } .catalogue-filters .btn { flex: 1; } }
+@media (max-width: 700px) { .catalogue-grid, .catalogue-add { grid-template-columns: 1fr; } .catalogue-overview { gap: 0; padding: 12px; } .catalogue-overview > div { padding: 6px; } .catalogue-overview strong { font-size: 1.15rem; } .catalogue-overview span { font-size: .67rem; } .catalogue-filters input, .catalogue-filters select { width: 100%; max-width: none; } .catalogue-filters .btn { flex: 1; } .catalogue-public-hero .btn { min-width: 190px; justify-content: center; } }
 @media (prefers-reduced-motion: reduce) { .catalogue-card, .catalogue-card-image { transition: none; } .catalogue-card:hover, .catalogue-card:hover .catalogue-card-image { transform: none; } }
