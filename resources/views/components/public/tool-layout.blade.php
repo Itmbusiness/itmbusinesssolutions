@@ -9,6 +9,7 @@
     :title="$tool['seo_title'] ?? $tool['name']"
     :meta-description="$tool['meta_description'] ?? $tool['lead']"
     :canonical="route('tools.show', $tool['slug'])"
+    :indexable="$tool['is_indexable'] ?? true"
     :schema="$schema"
 >
     <x-public.page-header

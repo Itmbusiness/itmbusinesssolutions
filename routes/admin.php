@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\PublicImageController;
 use App\Http\Controllers\Admin\ServiceCategoryController;
 use App\Http\Controllers\Admin\ServiceController;
 use App\Http\Controllers\Admin\SettingController;
+use App\Http\Controllers\Admin\ToolController;
 use App\Http\Controllers\Admin\UserController;
 use App\Http\Controllers\InboxAttachmentController;
 use App\Http\Middleware\PreventPrivateCaching;
@@ -102,6 +103,16 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::get('pages', [PageController::class, 'index'])->name('pages.index');
         Route::get('pages/{page}/edit', [PageController::class, 'edit'])->name('pages.edit');
         Route::put('pages/{page}', [PageController::class, 'update'])->name('pages.update');
+
+        // Interactive tools are seeded system records with fixed URLs and calculator engines.
+        Route::get('tools', [ToolController::class, 'index'])->name('tools.index');
+        Route::get('tools/tax-rates', [ToolController::class, 'editTaxRates'])->name('tools.tax-rates.edit');
+        Route::put('tools/tax-rates', [ToolController::class, 'updateTaxRates'])->name('tools.tax-rates.update');
+        Route::delete('tools/tax-rates', [ToolController::class, 'resetTaxRates'])->name('tools.tax-rates.reset');
+        Route::get('tools/{tool}/edit', [ToolController::class, 'edit'])->name('tools.edit');
+        Route::put('tools/{tool}', [ToolController::class, 'update'])->name('tools.update');
+        Route::patch('tools/{tool}/toggle', [ToolController::class, 'toggle'])->name('tools.toggle');
+        Route::post('tools/{tool}/reset-estimator', [ToolController::class, 'resetEstimator'])->name('tools.estimator.reset');
 
         Route::get('integrations', [IntegrationController::class, 'index'])->name('integrations.index');
         Route::put('integrations/{integration}', [IntegrationController::class, 'update'])

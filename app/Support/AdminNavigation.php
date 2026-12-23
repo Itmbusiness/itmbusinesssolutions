@@ -59,6 +59,7 @@ class AdminNavigation
                     ['route' => 'admin.services.index', 'icon' => 'briefcase', 'label' => 'Services', 'pattern' => 'admin.services.*', 'badge' => 0],
                     ['route' => 'admin.categories.index', 'icon' => 'folders', 'label' => 'Categories', 'pattern' => 'admin.categories.*', 'badge' => 0],
                     ['route' => 'admin.packages.index', 'icon' => 'package', 'label' => 'Packages', 'pattern' => 'admin.packages.*', 'badge' => 0],
+                    ['route' => 'admin.tools.index', 'icon' => 'wrench', 'label' => 'Tools', 'pattern' => 'admin.tools.*', 'badge' => 0],
                     ['route' => 'admin.articles.index', 'icon' => 'article', 'label' => 'Articles', 'pattern' => 'admin.articles.*', 'badge' => 0],
                     ['route' => 'admin.faqs.index', 'icon' => 'question', 'label' => 'FAQs', 'pattern' => 'admin.faqs.*', 'badge' => 0],
                     ['route' => 'admin.pages.index', 'icon' => 'browsers', 'label' => 'Pages', 'pattern' => 'admin.pages.*', 'badge' => 0],

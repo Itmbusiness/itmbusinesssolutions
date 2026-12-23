@@ -154,21 +154,20 @@
                 </div>
             </div>
 
-            <div class="mt-8 grid gap-5 md:grid-cols-3">
-                @foreach ([
-                    ['calculator', __('Separated-Fee Cost Estimator'), __('Select PLC, PBC, Trust or PVO plus tax and PRAZ add-ons to estimate your setup budget.'), 'company-registration-cost-calculator'],
-                    ['magnifying-glass', __('Company Name Pre-Check'), __('Screen up to 5 proposed names for CIPZ formatting and restricted-word warnings before filing.'), 'company-name-search'],
-                    ['clipboard-text', __('Tender & PRAZ Readiness Scorer'), __('Score your 6 core statutory tender documents and isolate missing gaps in under a minute.'), 'praz-tender-readiness-check'],
-                ] as [$icon, $toolTitle, $toolDesc, $toolSlug])
-                    <x-public.tool-card
-                        :icon="$icon"
-                        :title="$toolTitle"
-                        :description="$toolDesc"
-                        :href="route('tools.show', $toolSlug)"
-                        cta="Launch tool"
-                    />
-                @endforeach
-            </div>
+            @if (! empty($featuredTools))
+                <div class="mt-8 grid gap-5 md:grid-cols-3">
+                    @foreach ($featuredTools as $homeTool)
+                        <x-public.tool-card
+                            :icon="$homeTool['icon'] ?? 'wrench'"
+                            :category="$homeTool['category'] ?? null"
+                            :title="$homeTool['short_name'] ?? $homeTool['name']"
+                            :description="$homeTool['lead']"
+                            :href="route('tools.show', $homeTool['slug'])"
+                            cta="Launch tool"
+                        />
+                    @endforeach
+                </div>
+            @endif
         </div>
     </section>
 

@@ -39,7 +39,8 @@ this release.
 | Goal | Files |
 | --- | --- |
 | Public page copy (about, contact, privacy, terms…) | Not in code — **edit in `/admin` → Pages** (`pages` table) |
-| Service/article/package/FAQ content | Not in code — **edit in `/admin`** (`services`, `articles`, `packages`, `faqs`) |
+| Service/article/package/FAQ/tool content | Not in code — **edit in `/admin`** (`services`, `articles`, `packages`, `faqs`, `tools`) |
+| Interactive tools & ZIMRA/NSSA/VAT rates | `/admin/tools` (`Admin/ToolController`, `App\Support\ToolCatalog`, `tools` table + `settings` keys `tools.tax_rates` & `tools.cost_estimator`) |
 | Phone, WhatsApp, email, hours, address | Not in code — **`/admin` → Settings** (`settings` table) |
 | Homepage *layout* (not its copy) | `resources/views/pages/public/home.blade.php` + `app/Http/Controllers/HomeController.php` |
 | Service page *layout* | `resources/views/pages/public/service.blade.php` + `ServiceController@show` |
@@ -130,6 +131,7 @@ Migrations in `database/migrations/`. Content tables are in
 | `related_services` | — | Self-referencing pivot for "Related services" |
 | `articles` | `Article` | Guidance articles; `body` is Markdown |
 | `packages` | `Package` | Bundled offerings |
+| `tools` | `Tool` | Seeded interactive calculators & checklists (`slug` fixed to Blade/JS engines; order, visibility, copy, FAQs, SEO & related services editable in `/admin/tools`) |
 | `pages` | `Page` | Editable static pages. `is_system` = has a fixed route, cannot be deleted |
 | `faqs` | `Faq` | **Polymorphic**: attached to a service, or `faqable_type = null` for the site-wide `/faq` page |
 | `settings` | `Setting` | Key/value, cached. Read via `Setting::get()` / `Setting::values()` |

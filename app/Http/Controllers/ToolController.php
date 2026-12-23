@@ -6,10 +6,13 @@ use App\Models\Package;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Support\Seo;
+use App\Support\ToolCatalog;
 use Illuminate\View\View;
 
 class ToolController extends Controller
 {
+    public function __construct(private readonly ToolCatalog $catalog) {}
+
     public function index(): View
     {
         $tools = collect($this->toolItems());
@@ -122,11 +125,7 @@ class ToolController extends Controller
      */
     private function loadTaxRatesConfig(): array
     {
-        $raw = file_get_contents(resource_path('data/tools/tax-rates.json'));
-        /** @var array<string, mixed> $config */
-        $config = is_string($raw) ? json_decode($raw, true, 512, JSON_THROW_ON_ERROR) : [];
-
-        return $config;
+        return $this->catalog->taxRatesConfig();
     }
 
     /**
@@ -134,9 +133,7 @@ class ToolController extends Controller
      */
     private function toolItems(): array
     {
-        $configured = config('tools.items', []);
-
-        return is_array($configured) ? $configured : [];
+        return $this->catalog->publishedItems();
     }
 
     /**
@@ -148,9 +145,7 @@ class ToolController extends Controller
      */
     private function buildCostEstimatorConfig(): array
     {
-        $raw = file_get_contents(resource_path('data/tools/cost-estimator.json'));
-        /** @var array<string, mixed> $config */
-        $config = is_string($raw) ? json_decode($raw, true, 512, JSON_THROW_ON_ERROR) : [];
+        $config = $this->catalog->costEstimatorConfig();
 
         $entities = is_array($config['entities'] ?? null) ? $config['entities'] : [];
         $addons = is_array($config['addons'] ?? null) ? $config['addons'] : [];

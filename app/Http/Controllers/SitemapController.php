@@ -7,11 +7,12 @@ use App\Models\Page;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Support\Seo;
+use App\Support\ToolCatalog;
 use Illuminate\Http\Response;
 
 class SitemapController extends Controller
 {
-    public function __invoke(): Response
+    public function __invoke(ToolCatalog $tools): Response
     {
         $urls = [];
         $pages = Page::query()->get()->keyBy('slug');
@@ -55,18 +56,26 @@ class SitemapController extends Controller
             ];
         }
 
-        $urls[] = [
-            'loc' => route('tools.index'),
-            'priority' => '0.8',
-            'lastmod' => null,
-        ];
-
-        foreach (array_keys(config('tools.items', [])) as $toolSlug) {
+        $publishedTools = $tools->publishedItems();
+        if ($publishedTools !== []) {
             $urls[] = [
-                'loc' => route('tools.show', $toolSlug),
+                'loc' => route('tools.index'),
                 'priority' => '0.8',
                 'lastmod' => null,
             ];
+
+            foreach ($publishedTools as $toolSlug => $toolItem) {
+                if (($toolItem['is_indexable'] ?? true) === false) {
+                    continue;
+                }
+
+                $updatedAt = $toolItem['updated_at'] ?? null;
+                $urls[] = [
+                    'loc' => route('tools.show', $toolSlug),
+                    'priority' => '0.8',
+                    'lastmod' => $updatedAt instanceof \DateTimeInterface ? $updatedAt->format(\DateTimeInterface::ATOM) : null,
+                ];
+            }
         }
 
         foreach (Page::published()->where('is_indexable', true)->get() as $page) {
