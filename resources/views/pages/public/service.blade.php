@@ -81,7 +81,13 @@
                             <div>
                                 <dt class="text-[12px] font-semibold uppercase tracking-widest text-muted">{{ __('Fee model') }}</dt>
                                 <dd class="mt-1 text-meta font-medium text-navy">
-                                    {{ $service->formattedPrice() ? __('ITM fee: :price · Statutory tariffs separated', ['price' => $service->formattedPrice()]) : __('Separated statutory & professional quote') }}
+                                    @if ($service->formattedPrice())
+                                        {{ __('ITM fee: :price', ['price' => $service->formattedPrice()]) }}
+                                    @elseif (filled($service->statutory_fee_summary))
+                                        {{ __('Professional fee quoted; external charges shown separately') }}
+                                    @else
+                                        {{ __('Scope and price confirmed in a written quotation') }}
+                                    @endif
                                 </dd>
                             </div>
                         </dl>
@@ -170,11 +176,11 @@
                             </tr>
                         </thead>
                         <tbody>
-                            @foreach ([
+                            @foreach (array_filter([
                                 [__('Professional fee'), $service->formattedPrice() ?? __('Quoted after assessment'), __('Work performed by ITM Business Solutions')],
-                                [__('Statutory / authority fee'), $service->statutory_fee_summary ?: __('Confirmed at quotation'), __('Paid to or for the responsible authority')],
-                                [__('Optional costs'), __('If selected'), __('Courier, certified copies, expedited handling')],
-                            ] as [$type, $amount, $note])
+                                filled($service->statutory_fee_summary) ? [__('Authority / third-party fee'), $service->statutory_fee_summary, __('Paid to or for the responsible provider')] : null,
+                                [__('Optional costs'), __('If selected'), __('Any agreed third-party or additional work')],
+                            ]) as [$type, $amount, $note])
                                 <tr>
                                     <th scope="row" class="font-normal">{{ $type }}</th>
                                     <td @class(['font-semibold text-navy' => $loop->first && $service->formattedPrice(), 'text-muted' => ! ($loop->first && $service->formattedPrice())])>{{ $amount }}</td>
@@ -185,7 +191,9 @@
                     </x-ui.table>
                     <p class="field-hint mt-4">
                         {{ __('Payment is requested only after you approve the current quotation version.') }}
-                        <a href="{{ route('tools.show', 'company-registration-cost-calculator') }}" class="font-semibold text-teal">{{ __('Estimate your separated fees →') }}</a>
+                        @if ($service->category->slug === 'company-registration')
+                            <a href="{{ route('tools.show', 'company-registration-cost-calculator') }}" class="font-semibold text-teal">{{ __('Estimate your separated fees →') }}</a>
+                        @endif
                     </p>
                 </section>
 

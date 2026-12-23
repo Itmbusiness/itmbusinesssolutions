@@ -25,7 +25,7 @@ class PublicMedia
             str_contains($subject, 'requirement') => 'requirements',
             str_contains($subject, 'licen') => 'licensing',
             str_contains($subject, 'nssa'), str_contains($subject, 'employer') => 'employer',
-            str_contains($subject, 'brand'), str_contains($subject, 'profile') => 'branding',
+            str_contains($subject, 'brand'), str_contains($subject, 'profile'), str_contains($subject, 'digital'), str_contains($subject, 'creative') => 'branding',
             str_contains($subject, 'tax'), str_contains($subject, 'fiscal'), str_contains($subject, 'tin'), str_contains($subject, 'pay') => 'tax',
             str_contains($subject, 'about'), str_contains($subject, 'trust'), str_contains($subject, 'tender'), str_contains($subject, 'pbc') => 'consultation',
             str_contains($subject, 'resource'), str_contains($subject, 'document') => 'resources',

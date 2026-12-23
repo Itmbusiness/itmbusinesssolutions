@@ -44,7 +44,7 @@ class EditorialContentRepairTest extends TestCase
         $this->assertStringContainsString('A PBC and a private limited company', $article->fresh()->body);
         $this->assertStringStartsWith('Compare PBC and private limited', $article->fresh()->excerpt);
         $this->assertSame($article->fresh()->excerpt, $article->fresh()->meta_description);
-        $this->assertStringStartsWith('Please ask us to check', DB::table('faqs')->value('answer'));
+        $this->assertStringStartsWith('Please ask us to check', DB::table('faqs')->where('question', 'Is company re-registration still open?')->value('answer'));
     }
 
     public function test_inline_call_to_action_has_one_label_and_one_link(): void
