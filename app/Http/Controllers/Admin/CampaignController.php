@@ -188,6 +188,17 @@ class CampaignController extends Controller
         $stats = [
             'total' => $campaign->prospects()->count(),
             'with_email' => $campaign->prospects()->whereNotNull('email')->where('email', '!=', '')->count(),
+            'ready_to_send' => $campaign->prospects()
+                ->whereNotNull('email')
+                ->where('email', '!=', '')
+                ->whereIn('status', ['new', 'drafted'])
+                ->where('current_step', 0)
+                ->count(),
+            'needs_enrichment' => $campaign->prospects()
+                ->whereNotNull('domain')
+                ->where('domain', '!=', '')
+                ->where(fn ($q) => $q->whereNull('email')->orWhere('email', ''))
+                ->count(),
             'with_draft' => $campaign->prospects()->whereNotNull('custom_body')->where('custom_body', '!=', '')->count(),
             'in_sequence' => $campaign->prospects()->where('status', 'in_sequence')->count(),
             'sent_today' => $campaign->sentTodayCount(),
@@ -195,6 +206,9 @@ class CampaignController extends Controller
             'replied' => $campaign->prospects()->where('status', 'replied')->count(),
             'converted' => $campaign->prospects()->whereNotNull('lead_id')->count(),
         ];
+
+        $senderAddress = $integrations->outboundSmtpConfig()['from_address']
+            ?? ($integrations->emailInboxConfig()['address'] ?: (string) config('mail.from.address', 'info@itmbusinesssolutions.co.zw'));
 
         return view('pages.admin.campaigns.show', [
             'campaign' => $campaign,
@@ -212,6 +226,7 @@ class CampaignController extends Controller
             'recentLogs' => $campaign->logs()->with('prospect')->latest('sent_at')->limit(15)->get(),
             'hasDedicatedSmtp' => $integrations->outboundSmtpConfig() !== null,
             'hasGeminiAi' => $integrations->geminiConfig() !== null,
+            'senderAddress' => $senderAddress,
         ]);
     }
 
@@ -663,6 +678,96 @@ class CampaignController extends Controller
         return redirect()
             ->route('admin.leads.show', $lead)
             ->with('status', sprintf('Converted %s into ITM Lead %s.', $prospect->company_name, $lead->reference));
+    }
+
+    public function sendAllReady(Request $request, GtmCampaign $campaign, OutreachSender $sender, IntegrationStore $integrations): RedirectResponse
+    {
+        $remaining = max(0, $campaign->daily_limit - $campaign->sentTodayCount());
+        if ($remaining === 0) {
+            return back()
+                ->with('status', sprintf('Daily send limit (%d/day) already reached for %s today.', $campaign->daily_limit, $campaign->name))
+                ->with('status_variant', 'attention');
+        }
+
+        $ready = $campaign->prospects()
+            ->with('campaign')
+            ->whereNotNull('email')
+            ->where('email', '!=', '')
+            ->whereIn('status', ['new', 'drafted'])
+            ->where('current_step', 0)
+            ->orderByRaw("CASE WHEN custom_body IS NOT NULL AND custom_body != '' THEN 0 ELSE 1 END")
+            ->orderBy('id')
+            ->limit($remaining)
+            ->get();
+
+        if ($ready->isEmpty()) {
+            return back()
+                ->with('status', 'No unsent prospects with an email address are waiting in this campaign.')
+                ->with('status_variant', 'info');
+        }
+
+        $sent = 0;
+        $failed = 0;
+        $lastError = null;
+
+        foreach ($ready as $prospect) {
+            try {
+                $log = $sender->sendNextStep($prospect, (int) $request->user()->id);
+                if ($log !== null) {
+                    $sent++;
+                }
+            } catch (Throwable $exception) {
+                $failed++;
+                $lastError = $exception->getMessage();
+            }
+        }
+
+        $from = $integrations->outboundSmtpConfig()['from_address']
+            ?? ($integrations->emailInboxConfig()['address'] ?: (string) config('mail.from.address', 'info@itmbusinesssolutions.co.zw'));
+
+        $message = sprintf('Sent %d email(s) from %s and mirrored them into /admin/inbox.', $sent, $from);
+        if ($failed > 0) {
+            $message .= sprintf(' %d failed (%s).', $failed, (string) $lastError);
+        }
+
+        return back()
+            ->with('status', $message)
+            ->with('status_variant', $failed > 0 && $sent === 0 ? 'attention' : 'success');
+    }
+
+    public function enrichMissing(GtmCampaign $campaign, ProspectEnricher $enricher): RedirectResponse
+    {
+        $targets = $campaign->prospects()
+            ->whereNotNull('domain')
+            ->where('domain', '!=', '')
+            ->where(fn ($q) => $q->whereNull('email')->orWhere('email', ''))
+            ->orderBy('id')
+            ->limit(10)
+            ->get();
+
+        if ($targets->isEmpty()) {
+            return back()->with('status', 'All prospects with domains already have an email address.');
+        }
+
+        $enriched = 0;
+        $emailsFound = 0;
+
+        foreach ($targets as $prospect) {
+            try {
+                $result = $enricher->enrich($prospect);
+                $enriched++;
+                if (! empty($result['email'])) {
+                    $emailsFound++;
+                }
+            } catch (Throwable) {
+                // Skip unreachable websites without aborting the batch.
+            }
+        }
+
+        return back()->with(
+            'status',
+            sprintf('Scanned %d website(s): enriched %d profile(s) and discovered %d new email address(es).', $targets->count(), $enriched, $emailsFound),
+        );
     }
 
     public function runDue(): RedirectResponse

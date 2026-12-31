@@ -72,13 +72,14 @@
                         <x-ui.icon name="arrow-up-right" size="12px" />
                     </a>
                 @elseif ($conversation->contact_email)
-                    <a
-                        href="mailto:{{ $conversation->contact_email }}"
-                        class="inline-flex items-center gap-1.5 rounded-control border border-line px-3 py-1.5 text-xs font-semibold text-navy no-underline transition-colors hover:border-teal hover:text-teal hover:no-underline"
+                    <button
+                        type="button"
+                        @click="openComposeEmail(@js($conversation->contact_email), @js($conversation->contact_name ?? ''))"
+                        class="inline-flex items-center gap-1.5 rounded-control border border-line px-3 py-1.5 text-xs font-semibold text-navy transition-colors hover:border-teal hover:text-teal"
                     >
                         <x-ui.icon name="envelope-simple" size="14px" class="text-teal" />
                         <span>{{ __('Email contact') }}</span>
-                    </a>
+                    </button>
                 @endif
             </div>
         </div>

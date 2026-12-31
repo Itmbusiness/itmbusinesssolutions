@@ -7,6 +7,7 @@ use App\Mail\CampaignOutreachMail;
 use App\Models\GtmCampaign;
 use App\Models\GtmProspect;
 use App\Models\Integration;
+use App\Models\Lead;
 use App\Models\User;
 use App\Models\WhatsappTemplate;
 use App\Support\Inbox\IngestMessage;
@@ -274,5 +275,67 @@ class GtmCampaignsTest extends TestCase
             ->assertSee('/solutions')
             ->assertSee('/solutions/tender-smes')
             ->assertSee('/solutions/ngo-field-offices');
+    }
+
+    public function test_all_twenty_explee_descriptions_linkedin_urls_and_four_custom_drafts_are_seeded(): void
+    {
+        $this->assertSame(38, GtmProspect::query()->where('source', 'explee')->count());
+        $this->assertSame(20, GtmProspect::query()->where('source', 'explee')->whereNotNull('linkedin_url')->count());
+        $this->assertSame(4, GtmProspect::query()->where('source', 'explee')->whereNotNull('custom_body')->count());
+
+        $this->assertDatabaseHas('gtm_prospects', [
+            'email' => 'alisa@futurewingsfoundation.com',
+            'custom_subject' => 'Local registration',
+            'status' => 'drafted',
+            'linkedin_url' => 'https://linkedin.com/in/alisa-adams',
+        ]);
+    }
+
+    public function test_admin_can_send_all_ready_campaign_emails_in_one_click(): void
+    {
+        Mail::fake();
+
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $campaign = GtmCampaign::query()->where('slug', 'ngo-field-offices')->firstOrFail();
+
+        $this->actingAs($admin)
+            ->post(route('admin.campaigns.send-all', $campaign))
+            ->assertRedirect()
+            ->assertSessionHas('status');
+
+        // All 4 prospects with unmasked emails receive their custom drafted emails in one click.
+        Mail::assertSent(CampaignOutreachMail::class, 4);
+        Mail::assertSent(CampaignOutreachMail::class, fn (CampaignOutreachMail $m) => $m->hasTo('chitamboa@zach.org.zw'));
+        Mail::assertSent(CampaignOutreachMail::class, fn (CampaignOutreachMail $m) => $m->hasTo('chengetai_makuni@babyheroesafrica.org'));
+        Mail::assertSent(CampaignOutreachMail::class, fn (CampaignOutreachMail $m) => $m->hasTo('ian@purpletrust.org'));
+        Mail::assertSent(CampaignOutreachMail::class, fn (CampaignOutreachMail $m) => $m->hasTo('alisa@futurewingsfoundation.com'));
+    }
+
+    public function test_admin_lead_email_button_opens_site_shared_inbox_instead_of_external_mailto(): void
+    {
+        $admin = User::factory()->create(['role' => UserRole::Admin]);
+        $lead = Lead::factory()->create([
+            'name' => 'Tatenda Gumbo',
+            'email' => 'tatenda@example.co.zw',
+            'phone' => '+263775999888',
+            'preferred_channel' => 'email',
+        ]);
+
+        $this->actingAs($admin)
+            ->get(route('admin.leads.show', $lead))
+            ->assertOk()
+            ->assertSee('Email client in Inbox')
+            ->assertDontSee('mailto:tatenda@example.co.zw');
+
+        $this->actingAs($admin)
+            ->get(route('admin.inbox.index', [
+                'compose' => 'email',
+                'to_email' => 'tatenda@example.co.zw',
+                'to_name' => 'Tatenda Gumbo',
+                'subject' => 'Your ITM Business Solutions request '.$lead->reference,
+            ]))
+            ->assertOk()
+            ->assertSee('value="tatenda@example.co.zw"', false)
+            ->assertSee('value="Tatenda Gumbo"', false);
     }
 }

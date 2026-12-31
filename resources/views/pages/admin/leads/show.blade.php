@@ -248,14 +248,38 @@
 
             <x-ui.card>
                 <h2 class="card-title">{{ __('Reply') }}</h2>
+                @php
+                    $emailConversation = $lead->inboxConversations->firstWhere('channel', 'email');
+                    $whatsappConversation = $lead->inboxConversations->firstWhere('channel', 'whatsapp');
+                    $inboxEmailUrl = $emailConversation
+                        ? route('admin.inbox.show', $emailConversation)
+                        : route('admin.inbox.index', [
+                            'compose' => 'email',
+                            'to_email' => $lead->email,
+                            'to_name' => $lead->name,
+                            'subject' => 'Your ITM Business Solutions request '.$lead->reference,
+                        ]);
+                    $inboxWhatsappUrl = $whatsappConversation
+                        ? route('admin.inbox.show', $whatsappConversation)
+                        : route('admin.inbox.index', [
+                            'compose' => 'whatsapp',
+                            'to_phone' => $lead->phone,
+                            'to_name' => $lead->name,
+                        ]);
+                @endphp
                 <div class="mt-3 flex flex-col gap-2">
-                    <x-ui.button variant="secondary" href="mailto:{{ $lead->email }}?subject={{ rawurlencode('Your ITM Business Solutions request '.$lead->reference) }}">
-                        {{ __('Email this person') }}
+                    <x-ui.button variant="primary" icon="envelope-simple" :href="$inboxEmailUrl">
+                        {{ $emailConversation ? __('Reply by Email in Inbox') : __('Email client in Inbox') }}
                     </x-ui.button>
                     @if ($lead->phone)
+                        <x-ui.button variant="secondary" icon="whatsapp-logo" :href="$inboxWhatsappUrl">
+                            {{ $whatsappConversation ? __('Reply on WhatsApp in Inbox') : __('WhatsApp template in Inbox') }}
+                        </x-ui.button>
                         <x-ui.button variant="whatsapp" icon="whatsapp-logo"
-                            href="https://wa.me/{{ preg_replace('/\D/', '', $lead->phone) }}?text={{ rawurlencode('Hello '.$lead->name.', regarding your ITM Business Solutions request '.$lead->reference.':') }}">
-                            {{ __('Open WhatsApp') }}
+                            href="https://wa.me/{{ preg_replace('/\D/', '', $lead->phone) }}?text={{ rawurlencode('Hello '.$lead->name.', regarding your ITM Business Solutions request '.$lead->reference.':') }}"
+                            target="_blank"
+                            rel="noopener">
+                            {{ __('Open WhatsApp Web') }}
                         </x-ui.button>
                         @if ($reviewWhatsappUrl = \App\Support\WhatsAppLink::reviewRequestForLead($lead))
                             <x-ui.button variant="secondary" icon="star"

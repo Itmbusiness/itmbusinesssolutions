@@ -163,7 +163,7 @@
                             type="email"
                             required
                             autocomplete="email"
-                            value="{{ old('to_email') }}"
+                            value="{{ old('to_email', request()->query('to_email')) }}"
                             placeholder="client@company.co.zw"
                             class="input text-sm"
                         >
@@ -181,7 +181,7 @@
                             name="to_name"
                             type="text"
                             autocomplete="name"
-                            value="{{ old('to_name') }}"
+                            value="{{ old('to_name', request()->query('to_name')) }}"
                             placeholder="e.g. Tendai Moyo"
                             class="input text-sm"
                         >
@@ -200,7 +200,7 @@
                         name="subject"
                         type="text"
                         required
-                        value="{{ old('subject') }}"
+                        value="{{ old('subject', request()->query('subject')) }}"
                         placeholder="e.g. Company Registration Requirements & Quotation"
                         class="input text-sm"
                     >
@@ -337,7 +337,7 @@
                             name="to_phone"
                             type="tel"
                             required
-                            value="{{ old('to_phone') }}"
+                            value="{{ old('to_phone', request()->query('to_phone')) }}"
                             placeholder="+263775423197"
                             class="input text-sm"
                         >
@@ -354,7 +354,7 @@
                             id="compose-wa-name"
                             name="to_name"
                             type="text"
-                            value="{{ old('to_name') }}"
+                            value="{{ old('to_name', request()->query('to_name')) }}"
                             placeholder="e.g. Tendai Moyo"
                             class="input text-sm"
                         >

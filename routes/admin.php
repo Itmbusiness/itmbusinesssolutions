@@ -65,6 +65,8 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::post('campaigns/{campaign}/prospects', [CampaignController::class, 'storeProspect'])->name('campaigns.prospects.store');
         Route::post('campaigns/{campaign}/prospects/import', [CampaignController::class, 'importCsv'])->name('campaigns.prospects.import');
         Route::get('campaigns/{campaign}/prospects/export', [CampaignController::class, 'exportCsv'])->name('campaigns.prospects.export');
+        Route::post('campaigns/{campaign}/send-all', [CampaignController::class, 'sendAllReady'])->name('campaigns.send-all');
+        Route::post('campaigns/{campaign}/enrich-all', [CampaignController::class, 'enrichMissing'])->name('campaigns.enrich-all');
         Route::put('campaigns/{campaign}/prospects/{prospect}/draft', [CampaignController::class, 'saveDraft'])->name('campaigns.prospects.draft');
         Route::post('campaigns/{campaign}/prospects/{prospect}/generate-draft', [CampaignController::class, 'generateDraft'])->name('campaigns.prospects.generate-draft');
         Route::post('campaigns/{campaign}/prospects/{prospect}/enrich', [CampaignController::class, 'enrichProspect'])->name('campaigns.prospects.enrich');

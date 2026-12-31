@@ -30,6 +30,19 @@
             </x-ui.button>
         </form>
 
+        @if ($stats['ready_to_send'] > 0)
+            <form
+                method="POST"
+                action="{{ route('admin.campaigns.send-all', $campaign) }}"
+                onsubmit="return confirm('{{ __('Send up to :count ready outreach email(s) from :from now? Every email is logged in /admin/inbox and includes a 1-click unsubscribe link.', ['count' => min($stats['ready_to_send'], max(0, $campaign->daily_limit - $stats['sent_today'])), 'from' => $senderAddress]) }}')"
+            >
+                @csrf
+                <x-ui.button type="submit" icon="paper-plane-tilt">
+                    {{ __('Send all ready emails (:count)', ['count' => $stats['ready_to_send']]) }}
+                </x-ui.button>
+            </form>
+        @endif
+
         @if ($campaign->public_published)
             <x-ui.button variant="quiet" href="{{ route('solutions.show', $campaign) }}" target="_blank" rel="noopener" icon="arrow-square-out">
                 {{ __('Public landing page') }}
@@ -106,6 +119,14 @@
             </form>
 
             <div class="flex flex-wrap items-center gap-2">
+                @if ($stats['needs_enrichment'] > 0)
+                    <form method="POST" action="{{ route('admin.campaigns.enrich-all', $campaign) }}">
+                        @csrf
+                        <x-ui.button type="submit" variant="secondary" icon="globe" class="min-h-10 px-3.5 py-1.5 text-meta">
+                            {{ __('Enrich missing emails (:count)', ['count' => $stats['needs_enrichment']]) }}
+                        </x-ui.button>
+                    </form>
+                @endif
                 <x-ui.button variant="quiet" href="{{ route('admin.campaigns.prospects.export', $campaign) }}" icon="download-simple" class="min-h-10 px-3.5 py-1.5 text-meta">
                     {{ __('Export CSV') }}
                 </x-ui.button>
@@ -208,7 +229,14 @@
                             </p>
                         </th>
                         <td>
-                            <p class="text-meta font-medium text-navy">{{ $prospect->contact_name ?: '—' }}</p>
+                            <p class="text-meta font-medium text-navy">
+                                {{ $prospect->contact_name ?: '—' }}
+                                @if ($prospect->linkedin_url)
+                                    <a href="{{ $prospect->linkedin_url }}" target="_blank" rel="noopener" class="ms-1 inline-flex items-center text-xs text-teal hover:underline" title="{{ __('View LinkedIn profile') }}">
+                                        <x-ui.icon name="linkedin-logo" size="14px" />
+                                    </a>
+                                @endif
+                            </p>
                             @if ($prospect->job_title)
                                 <p class="text-xs text-muted">{{ $prospect->job_title }}</p>
                             @endif
@@ -341,6 +369,12 @@
                             </div>
 
                             <div class="flex flex-wrap items-center gap-2">
+                                @if ($selectedProspect->linkedin_url)
+                                    <x-ui.button href="{{ $selectedProspect->linkedin_url }}" target="_blank" rel="noopener" variant="quiet" icon="linkedin-logo" class="min-h-9 px-3 py-1.5 text-xs">
+                                        {{ __('LinkedIn') }}
+                                    </x-ui.button>
+                                @endif
+
                                 @if ($selectedProspect->domain)
                                     <form method="POST" action="{{ route('admin.campaigns.prospects.enrich', [$campaign, $selectedProspect]) }}">
                                         @csrf

@@ -17,11 +17,19 @@
     'fromEmail' => 'info@itmbusinesssolutions.co.zw',
 ])
 
+@php
+    $composeParam = request()->string('compose')->toString();
+    $initialComposeOpen = $errors->compose->any()
+        || $errors->composeWhatsapp->any()
+        || in_array($composeParam, ['email', 'whatsapp'], true);
+    $initialComposeChannel = ($errors->composeWhatsapp->any() || $composeParam === 'whatsapp') ? 'whatsapp' : 'email';
+@endphp
+
 <div
     x-data="{
         detailsOpen: false,
-        composeOpen: @js($errors->compose->any() || $errors->composeWhatsapp->any()),
-        composeChannel: @js($errors->composeWhatsapp->any() ? 'whatsapp' : 'email'),
+        composeOpen: @js($initialComposeOpen),
+        composeChannel: @js($initialComposeChannel),
         openComposeEmail(email = '', name = '') {
             this.composeChannel = 'email';
             this.composeOpen = true;
