@@ -59,6 +59,7 @@ this release.
 | Lead notification / confirmation emails | `app/Mail/{NewLeadReceived,LeadConfirmation}.php` + `resources/views/emails/`. Sent from `QuoteRequestController@store` and `LeadController@store`, queued — see `docs/running-locally.md` for running a worker |
 | Lead statuses | `app/Enums/LeadStatus.php` |
 | ITM-owned omnichannel inbox | `Admin/InboxController`, `MetaInboxWebhookController`, `Support/Inbox/`, `Console/Commands/SyncInboxEmail`, `pages/admin/inbox/`; setup in `docs/inbox-operations.md` |
+| Outbound GTM Campaigns, Prospects & ICP landing pages | `Admin/CampaignController`, `SolutionController`, `GtmUnsubscribeController`, `Support/Gtm/`, `Console/Commands/SendDueGtmOutreach`, `pages/admin/campaigns/`, `pages/public/solutions/`; hourly `gtm:send-due` in `routes/console.php`; auto-stops on reply in `IngestMessage` |
 | Operational document templates | `Admin/DocumentTemplateController`, `Support/Documents/RenderTemplate`, `document_templates` and `generated_documents`; create drafts from an admin lead record |
 | ITM customers and A4 financial documents | `Admin/CustomerController`, `Admin/BusinessDocumentController`, `Support/Documents/{DocumentLayout,BusinessPdfRenderer}`, `customers` and `business_documents`; link a lead to a customer, choose and save an A4 design, prepare a quotation, create its invoice once, then record confirmed partial or full payments as receipts. A manual invoice can also be created directly. The protected PDF routes provide downloadable files for native device sharing; the PDF uses `business-pdf.blade.php`. |
 | ITM lead ownership and first-response queue | `app/Http/Controllers/Admin/LeadController.php`, `Admin/DashboardController.php`, `pages/admin/leads/`, `pages/admin/dashboard.blade.php`; assignees are admins only |
@@ -132,6 +133,7 @@ Migrations in `database/migrations/`. Content tables are in
 | `articles` | `Article` | Guidance articles; `body` is Markdown |
 | `packages` | `Package` | Bundled offerings |
 | `tools` | `Tool` | Seeded interactive calculators & checklists (`slug` fixed to Blade/JS engines; order, visibility, copy, FAQs, SEO & related services editable in `/admin/tools`) |
+| `gtm_campaigns`, `gtm_campaign_steps`, `gtm_prospects`, `gtm_outreach_logs` | `GtmCampaign`, `GtmCampaignStep`, `GtmProspect`, `GtmOutreachLog` | Outbound GTM ICP segments, 3-step automated Email/WhatsApp sequences, target companies & decision makers (with 1-click unsubscribe & lead conversion), and public `/solutions/{slug}` landing pages |
 | `pages` | `Page` | Editable static pages. `is_system` = has a fixed route, cannot be deleted |
 | `faqs` | `Faq` | **Polymorphic**: attached to a service, or `faqable_type = null` for the site-wide `/faq` page |
 | `settings` | `Setting` | Key/value, cached. Read via `Setting::get()` / `Setting::values()` |

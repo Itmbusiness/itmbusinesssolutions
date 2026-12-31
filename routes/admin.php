@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Admin\ArticleController;
 use App\Http\Controllers\Admin\BusinessDocumentController;
+use App\Http\Controllers\Admin\CampaignController;
 use App\Http\Controllers\Admin\CatalogueController;
 use App\Http\Controllers\Admin\ClientQuoteController;
 use App\Http\Controllers\Admin\ComplianceController;
@@ -52,6 +53,25 @@ Route::middleware(['auth', 'verified', 'admin', PreventPrivateCaching::class])
         Route::post('business-documents/{document}/invoice', [BusinessDocumentController::class, 'convert'])->name('business-documents.convert');
         Route::patch('business-documents/{document}/layout', [BusinessDocumentController::class, 'updateLayout'])->name('business-documents.layout');
         Route::get('inbox', [InboxController::class, 'index'])->name('inbox.index');
+
+        // Outbound GTM Campaigns, Prospects & Multi-step Sequences
+        Route::get('campaigns', [CampaignController::class, 'index'])->name('campaigns.index');
+        Route::post('campaigns', [CampaignController::class, 'store'])->name('campaigns.store');
+        Route::post('campaigns/run-due', [CampaignController::class, 'runDue'])->name('campaigns.run-due');
+        Route::get('campaigns/{campaign}', [CampaignController::class, 'show'])->name('campaigns.show');
+        Route::put('campaigns/{campaign}', [CampaignController::class, 'update'])->name('campaigns.update');
+        Route::patch('campaigns/{campaign}/status', [CampaignController::class, 'updateStatus'])->name('campaigns.status');
+        Route::put('campaigns/{campaign}/steps', [CampaignController::class, 'updateSteps'])->name('campaigns.steps.update');
+        Route::post('campaigns/{campaign}/prospects', [CampaignController::class, 'storeProspect'])->name('campaigns.prospects.store');
+        Route::post('campaigns/{campaign}/prospects/import', [CampaignController::class, 'importCsv'])->name('campaigns.prospects.import');
+        Route::get('campaigns/{campaign}/prospects/export', [CampaignController::class, 'exportCsv'])->name('campaigns.prospects.export');
+        Route::put('campaigns/{campaign}/prospects/{prospect}/draft', [CampaignController::class, 'saveDraft'])->name('campaigns.prospects.draft');
+        Route::post('campaigns/{campaign}/prospects/{prospect}/generate-draft', [CampaignController::class, 'generateDraft'])->name('campaigns.prospects.generate-draft');
+        Route::post('campaigns/{campaign}/prospects/{prospect}/enrich', [CampaignController::class, 'enrichProspect'])->name('campaigns.prospects.enrich');
+        Route::match(['post', 'put'], 'campaigns/{campaign}/prospects/{prospect}/send-email', [CampaignController::class, 'sendEmailNow'])->name('campaigns.prospects.send-email');
+        Route::post('campaigns/{campaign}/prospects/{prospect}/send-whatsapp', [CampaignController::class, 'sendWhatsAppNow'])->name('campaigns.prospects.send-whatsapp');
+        Route::post('campaigns/{campaign}/prospects/{prospect}/enroll', [CampaignController::class, 'enrollSequence'])->name('campaigns.prospects.enroll');
+        Route::post('campaigns/{campaign}/prospects/{prospect}/convert-lead', [CampaignController::class, 'convertToLead'])->name('campaigns.prospects.convert-lead');
         Route::get('catalogue', [CatalogueController::class, 'index'])->name('catalogue.index');
         Route::post('catalogue', [CatalogueController::class, 'store'])->name('catalogue.store');
         Route::patch('catalogue/{item}', [CatalogueController::class, 'update'])->name('catalogue.update');

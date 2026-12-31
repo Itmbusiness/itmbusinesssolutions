@@ -10,3 +10,4 @@ Artisan::command('inspire', function () {
 
 Schedule::command('compliance:send-reminders')->dailyAt('08:00')->timezone('Africa/Harare')->withoutOverlapping();
 Schedule::command('inbox:sync-email')->everyFiveMinutes()->withoutOverlapping();
+Schedule::command('gtm:send-due')->hourly()->timezone('Africa/Harare')->withoutOverlapping();

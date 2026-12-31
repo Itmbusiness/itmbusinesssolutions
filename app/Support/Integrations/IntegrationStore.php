@@ -315,4 +315,45 @@ class IntegrationStore
     {
         return str_starts_with(trim($token), 'IG') ? 'graph.instagram.com' : 'graph.facebook.com';
     }
+
+    /**
+     * Optional dedicated SMTP credentials for outbound GTM campaigns.
+     *
+     * @return array{host: string, port: int, encryption: string, username: string, password: string, from_address: string, from_name: string, reply_to: string}|null
+     */
+    public function outboundSmtpConfig(): ?array
+    {
+        if (! $this->isConfigured('outbound_smtp')) {
+            return null;
+        }
+
+        return [
+            'host' => (string) ($this->value('outbound_smtp', 'host') ?? ''),
+            'port' => (int) ($this->value('outbound_smtp', 'port') ?: 465),
+            'encryption' => (string) ($this->value('outbound_smtp', 'encryption') ?: 'smtps'),
+            'username' => (string) ($this->value('outbound_smtp', 'username') ?? ''),
+            'password' => (string) ($this->value('outbound_smtp', 'password') ?? ''),
+            'from_address' => (string) ($this->value('outbound_smtp', 'from_address') ?? ''),
+            'from_name' => (string) ($this->value('outbound_smtp', 'from_name') ?: config('app.name')),
+            'reply_to' => (string) ($this->value('outbound_smtp', 'reply_to') ?? ''),
+        ];
+    }
+
+    /**
+     * Optional Gemini API configuration for AI draft personalization.
+     *
+     * @return array{api_key: string, model: string}|null
+     */
+    public function geminiConfig(): ?array
+    {
+        $key = (string) ($this->value('gemini_ai', 'api_key') ?? '');
+        if ($key === '') {
+            return null;
+        }
+
+        return [
+            'api_key' => $key,
+            'model' => (string) ($this->value('gemini_ai', 'model') ?: 'gemini-2.5-flash'),
+        ];
+    }
 }

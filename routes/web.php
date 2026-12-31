@@ -6,6 +6,7 @@ use App\Http\Controllers\ClientComplianceController;
 use App\Http\Controllers\ClientQuoteController;
 use App\Http\Controllers\ConsultationController;
 use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\GtmUnsubscribeController;
 use App\Http\Controllers\HomeController;
 use App\Http\Controllers\InboxAttachmentController;
 use App\Http\Controllers\LeadController;
@@ -15,6 +16,7 @@ use App\Http\Controllers\PageController;
 use App\Http\Controllers\QuoteRequestController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\SitemapController;
+use App\Http\Controllers\SolutionController;
 use App\Http\Controllers\ToolController;
 use App\Http\Controllers\TrackApplicationController;
 use App\Http\Middleware\PreventPrivateCaching;
@@ -48,6 +50,20 @@ Route::get('tools', [ToolController::class, 'index'])->name('tools.index');
 Route::get('tools/{tool}', [ToolController::class, 'show'])
     ->where('tool', '[a-z0-9-]+')
     ->name('tools.show');
+
+Route::get('solutions', [SolutionController::class, 'index'])->name('solutions.index');
+Route::get('solutions/{campaign}', [SolutionController::class, 'show'])
+    ->where('campaign', '[a-z0-9-]+')
+    ->name('solutions.show');
+
+Route::get('outreach/unsubscribe/{token}', [GtmUnsubscribeController::class, 'show'])
+    ->whereAlphaNumeric('token')
+    ->middleware('throttle:30,1')
+    ->name('outreach.unsubscribe.show');
+Route::post('outreach/unsubscribe/{token}', [GtmUnsubscribeController::class, 'store'])
+    ->whereAlphaNumeric('token')
+    ->middleware('throttle:10,1')
+    ->name('outreach.unsubscribe.store');
 
 Route::get('request-a-quotation', [QuoteRequestController::class, 'create'])->middleware(PreventPrivateCaching::class)->name('quote.create');
 Route::post('request-a-quotation', [QuoteRequestController::class, 'store'])

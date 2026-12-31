@@ -3,12 +3,14 @@
 namespace App\Http\Controllers;
 
 use App\Models\Article;
+use App\Models\GtmCampaign;
 use App\Models\Page;
 use App\Models\Service;
 use App\Models\ServiceCategory;
 use App\Support\Seo;
 use App\Support\ToolCatalog;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Schema;
 
 class SitemapController extends Controller
 {
@@ -76,6 +78,25 @@ class SitemapController extends Controller
                     'priority' => '0.8',
                     'lastmod' => $updatedAt instanceof \DateTimeInterface ? $updatedAt->format(\DateTimeInterface::ATOM) : null,
                 ];
+            }
+        }
+
+        if (Schema::hasTable('gtm_campaigns')) {
+            $solutions = GtmCampaign::query()->publicPublished()->ordered()->get();
+            if ($solutions->isNotEmpty()) {
+                $urls[] = [
+                    'loc' => route('solutions.index'),
+                    'priority' => '0.8',
+                    'lastmod' => null,
+                ];
+
+                foreach ($solutions as $solution) {
+                    $urls[] = [
+                        'loc' => route('solutions.show', $solution),
+                        'priority' => '0.8',
+                        'lastmod' => $solution->updated_at?->toAtomString(),
+                    ];
+                }
             }
         }
 

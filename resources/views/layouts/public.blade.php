@@ -229,6 +229,7 @@
                     <ul class="mt-4 flex flex-col gap-2.5 text-meta">
                         @foreach ([
                             'Packages & Prices' => ['packages', null],
+                            'Solutions by Business' => ['solutions.index', null],
                             'Statutory Fees Guide' => ['statutory-fees-guide', null],
                             'Interactive Tools' => ['tools.index', null],
                             'Consultations' => ['consultations.index', null],

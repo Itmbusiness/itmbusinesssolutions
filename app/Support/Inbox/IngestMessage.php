@@ -3,10 +3,12 @@
 namespace App\Support\Inbox;
 
 use App\Models\ConsultationBooking;
+use App\Models\GtmProspect;
 use App\Models\InboxConversation;
 use App\Models\InboxMessage;
 use App\Models\Lead;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class IngestMessage
 {
@@ -33,6 +35,8 @@ class IngestMessage
             $conversation->last_inbound_at = now();
             $conversation->save();
 
+            $this->pauseActiveOutreachOnReply($conversation, $channel, $contactKey, $email, $phone);
+
             return $conversation->messages()->create([
                 'channel' => $channel,
                 'external_id' => $externalId,
@@ -43,6 +47,43 @@ class IngestMessage
                 'occurred_at' => now(),
             ]);
         }, 3);
+    }
+
+    /**
+     * Automatically stop outbound GTM follow-up sequences the moment a prospect replies.
+     */
+    private function pauseActiveOutreachOnReply(
+        InboxConversation $conversation,
+        string $channel,
+        string $contactKey,
+        ?string $email,
+        ?string $phone,
+    ): void {
+        if (! Schema::hasTable('gtm_prospects')) {
+            return;
+        }
+
+        $normalizedEmail = $email ? strtolower(trim($email)) : ($channel === 'email' ? strtolower(trim($contactKey)) : null);
+        $digits = preg_replace('/\D+/', '', (string) ($phone ?: ($channel === 'whatsapp' ? $contactKey : ''))) ?? '';
+
+        GtmProspect::query()
+            ->whereIn('status', ['new', 'drafted', 'in_sequence'])
+            ->where(function ($query) use ($conversation, $normalizedEmail, $digits): void {
+                $query->where('inbox_conversation_id', $conversation->id);
+                if ($normalizedEmail && filter_var($normalizedEmail, FILTER_VALIDATE_EMAIL)) {
+                    $query->orWhereRaw('LOWER(email) = ?', [$normalizedEmail]);
+                }
+                if (strlen($digits) >= 9) {
+                    $tail = substr($digits, -9);
+                    $query->orWhere('phone', 'like', '%'.$tail);
+                }
+            })
+            ->update([
+                'status' => 'replied',
+                'replied_at' => now(),
+                'next_send_at' => null,
+                'inbox_conversation_id' => $conversation->id,
+            ]);
     }
 
     public function websiteLead(Lead $lead): InboxMessage

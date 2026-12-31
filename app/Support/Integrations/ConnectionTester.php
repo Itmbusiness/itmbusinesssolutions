@@ -29,6 +29,8 @@ class ConnectionTester
             'whatsapp_click_to_chat' => $this->testWhatsAppClickToChat(),
             'ga4' => $this->testGa4(),
             'google_business_profile' => $this->testGoogleBusinessProfile(),
+            'outbound_smtp' => $this->testOutboundSmtp(),
+            'gemini_ai' => $this->testGeminiAi(),
             default => ['status' => 'error', 'message' => 'Unknown integration connector.'],
         };
 
@@ -350,5 +352,66 @@ class ConnectionTester
         }
 
         return ['status' => 'ok', 'message' => implode(' · ', $parts).'.'];
+    }
+
+    /**
+     * @return array{status: 'ok'|'warning'|'error', message: string}
+     */
+    private function testOutboundSmtp(): array
+    {
+        $smtp = $this->store->outboundSmtpConfig();
+        if ($smtp === null) {
+            return ['status' => 'error', 'message' => 'Enter SMTP host, port, username, password, and from address first.'];
+        }
+
+        try {
+            $prefix = $smtp['port'] === 465 || $smtp['encryption'] === 'smtps' ? 'ssl://' : '';
+            $errno = 0;
+            $errstr = '';
+            $socket = @fsockopen($prefix.$smtp['host'], $smtp['port'], $errno, $errstr, 8);
+            if (! is_resource($socket)) {
+                return ['status' => 'error', 'message' => "Could not reach {$smtp['host']}:{$smtp['port']} ({$errstr})."];
+            }
+            fclose($socket);
+
+            return ['status' => 'ok', 'message' => "Reachable at {$smtp['host']}:{$smtp['port']} ({$smtp['from_address']}). Campaign emails will use this dedicated SMTP sender."];
+        } catch (Throwable $e) {
+            return ['status' => 'error', 'message' => 'SMTP connectivity check failed: '.$e->getMessage()];
+        }
+    }
+
+    /**
+     * @return array{status: 'ok'|'warning'|'error', message: string}
+     */
+    private function testGeminiAi(): array
+    {
+        $gemini = $this->store->geminiConfig();
+        if ($gemini === null) {
+            return ['status' => 'error', 'message' => 'Enter your Google Gemini API key first.'];
+        }
+
+        try {
+            $url = sprintf(
+                'https://generativelanguage.googleapis.com/v1beta/models/%s?key=%s',
+                rawurlencode($gemini['model']),
+                rawurlencode($gemini['api_key']),
+            );
+            $response = Http::timeout(10)->get($url);
+
+            if (! $response->successful()) {
+                $err = $response->json('error.message');
+
+                return [
+                    'status' => 'error',
+                    'message' => is_string($err) && $err !== ''
+                        ? "Gemini API rejected the key: {$err}"
+                        : 'Gemini API returned HTTP '.$response->status().'.',
+                ];
+            }
+
+            return ['status' => 'ok', 'message' => "Connected to Gemini ({$gemini['model']}). 1-click AI draft personalization is active in /admin/campaigns."];
+        } catch (Throwable $e) {
+            return ['status' => 'error', 'message' => 'Could not reach Gemini API: '.$e->getMessage()];
+        }
     }
 }
