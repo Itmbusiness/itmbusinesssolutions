@@ -70,6 +70,9 @@ Route::post('request-a-quotation', [QuoteRequestController::class, 'store'])
     ->middleware('throttle:10,1')
     ->name('quote.store');
 Route::get('request-received', [QuoteRequestController::class, 'received'])->middleware(PreventPrivateCaching::class)->name('quote.received');
+Route::get('request-a-quotation/{lead}/instant-pdf', [QuoteRequestController::class, 'instantPdf'])
+    ->middleware(['signed', 'throttle:30,1', PreventPrivateCaching::class])
+    ->name('quote.instant-pdf');
 
 Route::get('email-preferences/{token}', [MarketingPreferenceController::class, 'show'])
     ->whereAlphaNumeric('token')->middleware('throttle:30,1')->name('marketing.preferences.show');

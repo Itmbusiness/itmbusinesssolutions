@@ -11,9 +11,11 @@ use App\Models\Package;
 use App\Models\Service;
 use App\Models\Setting;
 use App\Support\Inbox\IngestMessage;
+use App\Support\InstantQuote;
 use App\Support\MarketingConsent;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -92,7 +94,7 @@ class QuoteRequestController extends Controller
             'package_versions.*' => ['required', 'string', 'size:64', 'alpha_num:ascii'],
             'goal' => ['nullable', Rule::enum(ServiceGoal::class)],
             'message' => ['nullable', 'string', 'max:2000'],
-            'preferred_channel' => ['required', 'in:whatsapp,email,phone'],
+            'preferred_channel' => ['nullable', 'in:whatsapp,email,phone'],
             'urgency' => ['nullable', 'in:exploring,this-month,urgent'],
             'consent' => ['accepted'],
             'marketing_opt_in' => ['sometimes', 'accepted'],
@@ -102,7 +104,9 @@ class QuoteRequestController extends Controller
             'consent.accepted' => 'Please confirm that ITM Business Solutions may contact you about this request.',
         ]);
 
-        [$lead, $subscription] = DB::transaction(function () use ($request, $validated, $marketingConsent): array {
+        $preferredChannel = $validated['preferred_channel'] ?? (filled($validated['phone'] ?? null) ? 'whatsapp' : 'email');
+
+        [$lead, $subscription] = DB::transaction(function () use ($request, $validated, $preferredChannel, $marketingConsent): array {
             $package = null;
 
             if (isset($validated['package_slug'])) {
@@ -133,7 +137,7 @@ class QuoteRequestController extends Controller
                 'organisation_status' => $validated['organisation_status'] ?? null,
                 'goal' => $validated['goal'] ?? null,
                 'message' => $validated['message'] ?? null,
-                'preferred_channel' => $validated['preferred_channel'],
+                'preferred_channel' => $preferredChannel,
                 'urgency' => $validated['urgency'] ?? null,
                 'consent_at' => now(),
                 'utm_source' => $request->session()->get('lead_attribution.utm_source') ?: null,
@@ -160,15 +164,39 @@ class QuoteRequestController extends Controller
 
         return redirect()
             ->route('quote.received')
+            ->with('lead_id', $lead->id)
             ->with('lead_reference', $lead->reference)
             ->with('marketing_confirmation_pending', $subscription !== null);
     }
 
     public function received(Request $request): View
     {
+        $leadId = $request->session()->get('lead_id');
+        $reference = $request->session()->get('lead_reference');
+
+        $lead = null;
+        if (is_numeric($leadId)) {
+            $lead = Lead::query()->with('service')->whereKey((int) $leadId)->first();
+        } elseif (is_string($reference) && $reference !== '') {
+            $lead = Lead::query()->with('service')->where('reference', $reference)->first();
+        }
+
         return view('pages.public.quote-received', [
-            'reference' => $request->session()->get('lead_reference'),
+            'reference' => is_string($reference) && $reference !== '' ? $reference : $lead?->reference,
+            'lead' => $lead,
+            'instantQuote' => $lead instanceof Lead ? InstantQuote::forLead($lead) : null,
             'marketingConfirmationPending' => $request->session()->get('marketing_confirmation_pending', false),
+        ]);
+    }
+
+    public function instantPdf(Lead $lead): Response
+    {
+        $bytes = InstantQuote::renderPdf($lead);
+        $filename = 'ITM-Instant-Quotation-'.$lead->reference.'.pdf';
+
+        return response($bytes, 200, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => 'attachment; filename="'.$filename.'"',
         ]);
     }
 }

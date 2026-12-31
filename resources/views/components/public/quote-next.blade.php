@@ -5,9 +5,9 @@
         </span>
         <h2 id="quote-next-heading" class="mt-5 text-h3 font-semibold text-white">{{ __('What happens next') }}</h2>
         <ol class="mt-6 flex flex-col gap-5">
-            @foreach ([['user', __('A consultant reviews your request')], ['file-text', __('You receive a written quotation')], ['check-circle', __('You approve before payment')]] as [$icon, $label])
+            @foreach ([['lightning', __('Instant price & PDF quote right away')], ['chats-circle', __('We gather extra details when we chat')], ['check-circle', __('You approve before payment')]] as [$icon, $label])
                 <li class="flex items-start gap-3">
-                    <span class="flex size-8 flex-none items-center justify-center rounded-full border border-white/15 bg-white/[0.06] text-teal-300">
+                    <span class="flex size-8 flex-none items-center justify-center rounded-full border border-white/15 bg-white/6 text-teal-300">
                         <x-ui.icon :name="$icon" size="16px" />
                     </span>
                     <span class="pt-1 text-meta font-semibold text-slate-100">{{ $label }}</span>
