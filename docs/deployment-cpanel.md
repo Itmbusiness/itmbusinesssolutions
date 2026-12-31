@@ -22,6 +22,15 @@ Confirmed ITM Business Solutions paths:
 
 Laravel's `public` path now links to the ITM domain web root, so compiled assets and dashboard image uploads use the directory actually served by cPanel. The domain's existing customised `index.php`, `.htaccess` and storage link were preserved.
 
+## Deployed on 31 December 2026: Native Outbound GTM Campaigns Suite, Automated Sequences & 6 Public ICP Landing Pages
+
+Commit `f9909f0` (plus `08fe88c` for the floating bottom-right radial-pulsing WhatsApp CTA) added the full ITM-owned Outbound GTM & ICP Solutions platform:
+- **Phase 1 (`/admin/campaigns`):** 6 Zimbabwe ICP target campaigns (`SME Founders`, `Tender SMEs`, `Trading SMEs`, `Professional Services`, `Brand New Ventures`, `NGO & PVO Field Offices`), a Companies & Decision Makers prospect directory with CSV import/export, SSRF-safe public website enrichment, 1-click conversion into ITM Leads, and an Explee-style split-pane **Draft & Send Workbench** preserving all 37 audited Explee prospects and 3 custom email drafts.
+- **Phase 2 (Automation & Deliverability):** Editable 3-step Email / WhatsApp Template drip sequences run hourly via `php artisan gtm:send-due`, per-campaign daily send caps, automatic sequence stop on inbound email/WhatsApp reply inside `IngestMessage`, signed 1-click `/outreach/unsubscribe/{token}` links + `List-Unsubscribe` headers, and optional **Dedicated Outbound SMTP** + **Gemini AI Outreach Personalizer** connectors in `/admin/integrations`.
+- **Phase 3 (Public SEO/AEO ICP Pages):** `/solutions` hub and 6 dedicated `/solutions/{slug}` landing pages with AEO summaries, matched live-priced ITM services, interactive tools, `Service` + `BreadcrumbList` JSON-LD, and automatic `/sitemap.xml` inclusion.
+
+Before activation, 252 local tests (1,740 assertions), Pint, PHPStan (0 errors), and the Vite production build (`app-DSUk3lAv.css`, `app-Bvy902YP.js`, 0 warnings) passed. Production PHP 8.3.38 linted all 30 staged PHP files, both archives matched their SHA-256 hashes (`/home/itmcvepp/itm-release-f9909f0-20261231`), and a fresh private backup was created at `/home/itmcvepp/itm-deployment-backups/20261231-f9909f0` (`database.sql` 351K, `pre-deploy-files.tar.gz` 3.0M, mode 600). Only `2026_12_31_100000_create_gtm_campaign_tables` migrated; live `.env`, `index.php` and `.htaccess` retained their exact checksums; all live counts were preserved untouched (`6` leads, `5` inbox conversations, `11` inbox messages, `1` user, `30` services) alongside `6` GTM campaigns, `18` sequence steps, `37` prospects, and `3` custom drafts. Live HTTPS verified `200` on `/`, `/solutions`, all 6 `/solutions/*` pages, `/sitemap.xml`, and `app-DSUk3lAv.css`, plus `302` on `/admin/campaigns`.
+
 ## Deployed on 23 December 2026: D-U-N-S and digital services
 
 Commit `268af43` added D-U-N-S Number Registration Support, Graphic Design and
